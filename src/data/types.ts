@@ -1,0 +1,94 @@
+export type Role = 'employe' | 'patron';
+
+export interface Utilisateur {
+  id: string;
+  prenom: string;
+  role: Role;
+  specialite?: '3D';
+  /** Couleur de la pastille / des barres de temps. */
+  couleur: string;
+  /** Libellé affiché sous le nom (ex. « Bijoutière »). */
+  titre: string;
+}
+
+export type TypeTravail = 'creation' | 'reparation' | 'transformation' | 'mise_a_taille' | 'autre';
+export type Statut = 'en_cours' | 'termine';
+/** Silhouette utilisée tant qu'aucune photo n'existe. */
+export type Forme = 'bague' | 'alliance' | 'pendentif' | 'creoles' | 'chevaliere' | 'bracelet' | 'autre';
+
+export interface Bijou {
+  id: string;
+  reference: string;
+  nom: string;
+  client: string;
+  typeTravail: TypeTravail;
+  forme: Forme;
+  dateLivraison: string; // ISO date
+  statut: Statut;
+  auteurId: string;
+  creeLe: string; // ISO datetime
+  termineLe?: string;
+  envoyeLe?: string;
+  notes: string;
+}
+
+export interface Pointage {
+  id: string;
+  bijouId: string;
+  utilisateurId: string;
+  date: string; // ISO date
+  minutes: number;
+  note?: string;
+}
+
+export type TypeMetal = 'or_jaune_18' | 'or_blanc_18' | 'or_rose_18' | 'platine_950' | 'argent_925';
+
+export interface Metal {
+  id: string;
+  bijouId: string;
+  ajoutePar: string;
+  type: TypeMetal;
+  poidsFinalGrammes: number;
+  precision?: string;
+}
+
+export interface Pierre {
+  id: string;
+  bijouId: string;
+  ajoutePar: string;
+  type: string;
+  nombre: number;
+  carats: number;
+  fourniePar: 'client' | 'atelier';
+}
+
+export interface Photo {
+  id: string;
+  bijouId: string;
+  ajoutePar: string;
+  moment: 'avant' | 'apres';
+  url: string; // data URL (mode local) ou URL de stockage
+  creeLe: string;
+}
+
+export interface Journal {
+  id: string;
+  bijouId: string;
+  utilisateurId: string;
+  action: string;
+  detail?: string;
+  date: string; // ISO datetime
+}
+
+export interface Base {
+  version: number;
+  utilisateurs: Utilisateur[];
+  bijoux: Bijou[];
+  pointages: Pointage[];
+  metaux: Metal[];
+  pierres: Pierre[];
+  photos: Photo[];
+  journal: Journal[];
+  /** Destinataire par défaut des fiches terminées. */
+  patron: { nom: string; telephone: string; email: string };
+}

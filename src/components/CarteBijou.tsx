@@ -1,0 +1,63 @@
+import { Link } from 'react-router-dom';
+import { useStore } from '../data/store';
+import { metauxDe, photoPrincipale, tempsDe, tempsTotal, utilisateur } from '../data/selectors';
+import type { Bijou } from '../data/types';
+import { fmtDuree, fmtJourCourt, livraisonRelative, METAUX, TRAVAUX } from '../lib/format';
+import { PastilleMetal } from './Bits';
+import { ICoche } from './Icons';
+import { Vignette } from './JewelArt';
+
+export function TagsMetaux({ bijouId }: { bijouId: string }) {
+  const { base } = useStore();
+  const types = [...new Set(metauxDe(base, bijouId).map((m) => m.type))];
+  if (!types.length) return null;
+  return (
+    <span className="tag">
+      <PastilleMetal type={types[0]} size={7} />
+      {types.map((t) => METAUX[t].court).join(' · ')}
+    </span>
+  );
+}
+
+export function TagLivraison({ b }: { b: Bijou }) {
+  const r = livraisonRelative(b.dateLivraison);
+  if (r.jours <= 1) return <span className="tag urgent">Livraison {r.texte.toLowerCase()}</span>;
+  return <span className="tag">Livraison {fmtJourCourt(b.dateLivraison)}</span>;
+}
+
+/** Carte bijou du téléphone (onglets En cours / Collègues / Terminés). */
+export function CarteBijou({ b, mode, classe = '' }: { b: Bijou; mode: 'mien' | 'collegue' | 'termine'; classe?: string }) {
+  const { base, moi } = useStore();
+  const photo = photoPrincipale(base, b.id)?.url;
+  const auteur = utilisateur(base, b.auteurId);
+  const sousTitre =
+    mode === 'mien'
+      ? `${b.client} · ${b.reference} · ${TRAVAUX[b.typeTravail]}`
+      : mode === 'collegue'
+        ? `Créé par ${auteur.prenom} · ${b.client}`
+        : `${b.client} · ${TRAVAUX[b.typeTravail]} · terminée le ${fmtJourCourt(b.termineLe ?? b.creeLe)}`;
+  const monTemps = tempsDe(base, b.id, moi.id);
+  return (
+    <Link to={mode === 'termine' && b.auteurId === moi.id ? `/fiche/${b.id}/envoyer` : `/fiche/${b.id}`} className={`carte-bijou oj-card oj-rise ${classe}`}>
+      <Vignette forme={b.forme} photo={photo} />
+      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+          <span className="titre">{b.nom}</span>
+          <span className="temps">{fmtDuree(tempsTotal(base, b.id))}</span>
+        </span>
+        <span style={{ fontSize: 12, color: 'var(--gris)' }}>{sousTitre}</span>
+        <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
+          <TagsMetaux bijouId={b.id} />
+          {mode === 'mien' && <TagLivraison b={b} />}
+          {mode === 'collegue' && monTemps > 0 && <span className="tag">Vous : {fmtDuree(monTemps)}</span>}
+          {mode === 'termine' &&
+            (b.envoyeLe ? (
+              <span className="tag ok"><ICoche size={12} />Envoyée au patron</span>
+            ) : (
+              <span className="tag">À envoyer</span>
+            ))}
+        </span>
+      </span>
+    </Link>
+  );
+}

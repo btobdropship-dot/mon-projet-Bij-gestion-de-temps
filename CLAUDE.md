@@ -1,0 +1,82 @@
+# oJ — Origine Joaillier · Appli de suivi d'atelier
+
+Cahier des charges pour construire l'application à partir de la maquette du dossier `docs/maquette/`.
+Langue de l'interface : **français**.
+
+## But
+
+Un petit atelier de bijouterie (2 à 5 personnes) note, pour chaque bijou fabriqué :
+le temps passé par chacun, le poids final des métaux, les pierres, des photos avant/après.
+Quand le bijou est fini, la fiche est envoyée au patron (PDF par WhatsApp ou e-mail).
+
+## Utilisateurs et droits
+
+- **Bijoutier** (ex. Camille, Hugo) et **3D** (ex. Léa) : même rôle « employé ».
+- **Patron** : voit toutes les fiches (en cours / terminées), filtre par bijoutier, voit les livraisons proches. Il ne pointe pas.
+- Règle clé : seul **l'auteur** d'une fiche peut la modifier, la supprimer ou la marquer terminée.
+  Les **collègues** peuvent seulement **ajouter** sur la fiche d'un autre : leurs heures, un poids de métal, des photos.
+  Ils ne peuvent rien modifier ni supprimer de ce qu'un autre a saisi.
+
+## Données
+
+```
+Utilisateur { id, prenom, role: "employe" | "patron", specialite?: "3D" }
+
+Bijou (fiche) {
+  id, reference ("OJ-2611-024"), nom ("Bague solitaire"),
+  client, typeTravail: "creation" | "reparation" | "transformation" | "mise_a_taille" | "autre",
+  dateLivraison (ISO date), statut: "en_cours" | "termine",
+  auteurId, creeLe, termineLe?, envoyeLe?, notes
+}
+
+Pointage { id, bijouId, utilisateurId, date (ISO date), minutes, note? }      // un temps global, pas d'étapes
+Metal    { id, bijouId, ajoutePar, type: "or_jaune_18" | "or_blanc_18" | "or_rose_18" | "platine_950" | "argent_925", poidsFinalGrammes }
+Pierre   { id, bijouId, ajoutePar, type, nombre, carats, fourniePar: "client" | "atelier" }
+Photo    { id, bijouId, ajoutePar, moment: "avant" | "apres", url, creeLe }
+Journal  { id, bijouId, utilisateurId, action, date }                        // historique visible sur la fiche
+```
+
+Temps affiché au format `12 h 30`. Poids au format français `4,82 g`.
+
+## Écrans (voir `docs/maquette/`)
+
+| Fichier | Écran |
+|---|---|
+| `Main.dc.html` | Téléphone · Accueil : temps du jour, onglets En cours / Collègues / Terminés |
+| `Phone-Pointage.dc.html` | Téléphone · Pointage rapide : choix du bijou, temps (+/−, +15 min, +1 h…), poids final, photos avant/après, note |
+| `Phone-Calendrier.dc.html` | Téléphone · Calendrier du mois, une pastille (photo du bijou) par bijou travaillé chaque jour ; clic → fiche |
+| `Phone-Fiche.dc.html` | Téléphone · Fiche bijou : photos, temps par personne, métaux, pierres, notes, « Marquer comme terminée » |
+| `Phone-Partage.dc.html` | Téléphone · Export : aperçu de la fiche, envoi WhatsApp / e-mail |
+| `Desktop-Atelier.dc.html` | Ordinateur · Atelier : calendrier mensuel avec pastilles + listes en cours / collègues / terminés |
+| `Desktop-Patron.dc.html` | Ordinateur · Tableau de bord patron : livraisons à venir, cartes produits, filtre par bijoutier, en cours / terminées |
+| `Desktop-Fiche.dc.html` | Ordinateur · Fiche terminée au format document + panneau d'envoi + journal |
+
+Les fichiers `.dc.html` viennent d'un outil de maquette : `{{ … }}`, `<sc-if>`, `<sc-for>` et la classe
+`Component extends DCLogic` sont sa syntaxe de gabarit. Ils servent de **référence visuelle et de contenu**
+(mise en page, couleurs, textes, styles inline) ; ne pas réutiliser ce runtime, reconstruire en composants normaux.
+Les données affichées sont des exemples.
+
+## Identité visuelle
+
+- Couleurs : ivoire `#F7F2EA` (fond), papier `#FFFDF9` (cartes), bordeaux `#6E1A2B` (action principale),
+  bordeaux profond `#4A0F1C`, noir `#1A1416`, or `#B08D57` (filets, accents) / or foncé `#7A5C2E` (petits textes),
+  gris texte `#6B5E5A`, filets `#E9DFD1`.
+- Pastilles métal : or jaune `#C9A24A`, or blanc `#CFCBC3`, or rose `#D4A08A`, platine `#A9ADB3`, argent `#C0C4C8`.
+- Typo : **Cormorant Garamond** (titres, chiffres) + **Manrope** (texte, interface), Google Fonts.
+- Monogramme « oJ » en Cormorant italique, or sur bordeaux.
+- Animations douces : apparition en fondu + légère montée (0,6–0,8 s, `cubic-bezier(.2,.7,.2,1)`), cartes qui se soulèvent au survol,
+  barres de temps qui se remplissent. Respecter `prefers-reduced-motion`.
+- Cibles tactiles ≥ 44 px, contraste texte ≥ 4,5:1.
+
+## Fonctionnel
+
+- Pointage en quelques secondes depuis le téléphone (PWA recommandée, appareil photo pour les photos).
+- Calendrier : pour chaque jour, pastilles = miniatures photo des bijoux pointés ce jour-là.
+- Fiche terminée → génération d'un **PDF** propre (logo oJ, photos avant/après, client, réf, travail, métaux, pierres,
+  temps par personne, temps total, notes) puis partage via **WhatsApp** (lien `https://wa.me/?text=` ou partage natif `navigator.share` avec le fichier) ou **e-mail** (`mailto:` / partage natif).
+- Données partagées entre collègues en temps réel ou quasi réel (base de données hébergée + comptes).
+
+## Suggestion technique (à valider)
+
+Next.js ou Vite + React, Tailwind, Supabase (auth, base Postgres, stockage photos, règles RLS pour les droits auteur/collègue),
+génération PDF côté client (`@react-pdf/renderer`), PWA installable sur téléphone.

@@ -1,0 +1,54 @@
+import { useState, type ReactNode } from 'react';
+import { NavLink } from 'react-router-dom';
+import { useStore } from '../../data/store';
+import { Avatar, Monogramme } from '../../components/Bits';
+import { ICalendrier, IFiche, IGrille, IPlus } from '../../components/Icons';
+import { Profil } from '../../components/Profil';
+
+export function DeskLayout({ children }: { children: ReactNode }) {
+  const { moi } = useStore();
+  const [profil, setProfil] = useState(false);
+  const patron = moi.role === 'patron';
+  const cls = ({ isActive }: { isActive: boolean }) => (isActive ? 'actif' : '');
+  return (
+    <div className="desk">
+      <aside className={`sidebar no-print${patron ? ' patron' : ''}`}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 8px' }}>
+          <Monogramme size={42} variante="filet" />
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span className="serif" style={{ fontSize: 18, fontWeight: 600 }}>Origine Joaillier</span>
+            <span style={{ fontSize: 11, letterSpacing: '.14em', textTransform: 'uppercase', color: '#CDB9A8' }}>{patron ? 'Direction' : 'Atelier'}</span>
+          </div>
+        </div>
+        <nav aria-label="Menu">
+          {patron ? (
+            <>
+              <NavLink to="/" end className={cls}><IGrille size={18} style={{ color: 'var(--or-clair)' }} />Tableau de bord</NavLink>
+              <NavLink to="/fiches" className={cls}><IFiche size={18} />Fiches reçues</NavLink>
+              <NavLink to="/calendrier" className={cls}><ICalendrier size={18} />Calendrier atelier</NavLink>
+            </>
+          ) : (
+            <>
+              <NavLink to="/" end className={cls}><ICalendrier size={18} style={{ color: 'var(--or-clair)' }} />Mon atelier</NavLink>
+              <NavLink to="/fiches" className={cls}><IFiche size={18} />Fiches</NavLink>
+              <NavLink to="/pointage" className={cls}><IPlus size={18} />Pointer du temps</NavLink>
+            </>
+          )}
+        </nav>
+        <button
+          onClick={() => setProfil(true)}
+          aria-label="Changer d'utilisateur"
+          style={{ marginTop: 'auto', padding: 14, borderRadius: 14, border: '1px solid rgba(217,188,134,.3)', background: 'transparent', color: 'var(--ivoire)', display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left' }}
+        >
+          <Avatar u={moi} size={36} />
+          <span style={{ display: 'flex', flexDirection: 'column', fontSize: 13 }}>
+            <strong>{moi.prenom}</strong>
+            <span style={{ color: '#CDB9A8', fontSize: 12 }}>{moi.titre} · changer</span>
+          </span>
+        </button>
+      </aside>
+      <main className="desk-main">{children}</main>
+      {profil && <Profil onClose={() => setProfil(false)} />}
+    </div>
+  );
+}

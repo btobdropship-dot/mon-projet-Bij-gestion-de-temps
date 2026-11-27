@@ -1,0 +1,255 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { get, set } from 'idb-keyval';
+import { fmtDuree, fmtPoids, isoJour, METAUX, uid } from '../lib/format';
+import { creerBaseDemo, VERSION_BASE } from './seed';
+import { bijou as trouverBijou, peutAjouter, peutModifier, peutRetirer, utilisateur } from './selectors';
+import type { Base, Bijou, Journal, Metal, Photo, Pierre, Pointage, TypeMetal, Utilisateur } from './types';
+
+const CLE_BASE = 'oj-base';
+const CLE_MOI = 'oj-moi';
+
+export type NouveauBijou = Pick<Bijou, 'nom' | 'client' | 'typeTravail' | 'forme' | 'dateLivraison' | 'notes'>;
+
+export interface SaisieRapide {
+  bijouId: string;
+  minutes: number;
+  date?: string;
+  note?: string;
+  metaux?: { type: TypeMetal; poidsFinalGrammes: number }[];
+  photos?: { moment: 'avant' | 'apres'; url: string }[];
+}
+
+interface Store {
+  base: Base;
+  pret: boolean;
+  moi: Utilisateur;
+  changerUtilisateur: (id: string) => void;
+  creerBijou: (d: NouveauBijou) => string;
+  modifierBijou: (id: string, patch: Partial<NouveauBijou>) => void;
+  supprimerBijou: (id: string) => void;
+  terminer: (id: string) => void;
+  rouvrir: (id: string) => void;
+  marquerEnvoye: (id: string, canal: string) => void;
+  saisieRapide: (s: SaisieRapide) => void;
+  ajouterMetal: (bijouId: string, type: TypeMetal, g: number, precision?: string) => void;
+  ajouterPierre: (bijouId: string, p: Omit<Pierre, 'id' | 'bijouId' | 'ajoutePar'>) => void;
+  ajouterPhoto: (bijouId: string, moment: 'avant' | 'apres', url: string) => void;
+  retirer: (table: 'pointages' | 'metaux' | 'pierres' | 'photos', id: string) => void;
+  majPatron: (p: Base['patron']) => void;
+  reinitialiser: () => void;
+}
+
+const Ctx = createContext<Store | null>(null);
+
+export class Refus extends Error {}
+
+function prochaineReference(base: Base): string {
+  const d = new Date();
+  const prefixe = `OJ-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}-`;
+  const max = base.bijoux.reduce((m, b) => Math.max(m, Number(b.reference.split('-')[2]) || 0), 0);
+  return prefixe + String(max + 1).padStart(3, '0');
+}
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [base, setBase] = useState<Base>(() => creerBaseDemo());
+  const [pret, setPret] = useState(false);
+  const [moiId, setMoiId] = useState<string>(() => {
+    try {
+      return localStorage.getItem(CLE_MOI) ?? 'camille';
+    } catch {
+      return 'camille';
+    }
+  });
+  const canal = useRef<BroadcastChannel | null>(null);
+  const baseRef = useRef(base);
+  baseRef.current = base;
+
+  // Chargement initial + synchronisation entre onglets (quasi temps réel en local).
+  useEffect(() => {
+    let vivant = true;
+    const charger = async () => {
+      try {
+        const b = await get<Base>(CLE_BASE);
+        if (!vivant) return;
+        if (b && b.version === VERSION_BASE) setBase(b);
+        else await set(CLE_BASE, baseRef.current);
+      } catch {
+        /* IndexedDB indisponible : on garde la base en mémoire */
+      }
+      if (vivant) setPret(true);
+    };
+    charger();
+    if ('BroadcastChannel' in window) {
+      canal.current = new BroadcastChannel('oj');
+      canal.current.onmessage = () => charger();
+    }
+    return () => {
+      vivant = false;
+      canal.current?.close();
+    };
+  }, []);
+
+  const moi = utilisateur(base, moiId);
+
+  /** Applique une modification, l'enregistre et prévient les autres onglets. */
+  const maj = useCallback((f: (b: Base) => Base) => {
+    const suivante = f(baseRef.current);
+    baseRef.current = suivante;
+    setBase(suivante);
+    set(CLE_BASE, suivante)
+      .then(() => canal.current?.postMessage('maj'))
+      .catch(() => undefined);
+  }, []);
+
+  const journal = (bijouId: string, action: string, detail?: string): Journal => ({
+    id: uid(), bijouId, utilisateurId: moiId, action, detail, date: new Date().toISOString(),
+  });
+
+  const exiger = (ok: boolean, msg: string) => {
+    if (!ok) throw new Refus(msg);
+  };
+  const fiche = (id: string) => {
+    const b = trouverBijou(baseRef.current, id);
+    if (!b) throw new Refus('Fiche introuvable.');
+    return b;
+  };
+  const moiCourant = () => utilisateur(baseRef.current, moiId);
+
+  const store: Store = {
+    base,
+    pret,
+    moi,
+    changerUtilisateur: (id) => {
+      setMoiId(id);
+      try {
+        localStorage.setItem(CLE_MOI, id);
+      } catch {
+        /* ignoré */
+      }
+    },
+    creerBijou: (d) => {
+      exiger(moiCourant().role === 'employe', 'Seuls les membres de l’atelier créent des fiches.');
+      const id = uid();
+      maj((b) => ({
+        ...b,
+        bijoux: [
+          ...b.bijoux,
+          { ...d, id, reference: prochaineReference(b), statut: 'en_cours', auteurId: moiId, creeLe: new Date().toISOString() },
+        ],
+        journal: [...b.journal, journal(id, 'a créé la fiche')],
+      }));
+      return id;
+    },
+    modifierBijou: (id, patch) => {
+      exiger(peutModifier(fiche(id), moiCourant()), 'Seul l’auteur peut modifier cette fiche.');
+      maj((b) => ({
+        ...b,
+        bijoux: b.bijoux.map((x) => (x.id === id ? { ...x, ...patch } : x)),
+        journal: [...b.journal, journal(id, 'a modifié la fiche')],
+      }));
+    },
+    supprimerBijou: (id) => {
+      exiger(peutModifier(fiche(id), moiCourant()), 'Seul l’auteur peut supprimer cette fiche.');
+      maj((b) => ({
+        ...b,
+        bijoux: b.bijoux.filter((x) => x.id !== id),
+        pointages: b.pointages.filter((x) => x.bijouId !== id),
+        metaux: b.metaux.filter((x) => x.bijouId !== id),
+        pierres: b.pierres.filter((x) => x.bijouId !== id),
+        photos: b.photos.filter((x) => x.bijouId !== id),
+        journal: b.journal.filter((x) => x.bijouId !== id),
+      }));
+    },
+    terminer: (id) => {
+      exiger(peutModifier(fiche(id), moiCourant()), 'Seul l’auteur peut marquer la fiche terminée.');
+      maj((b) => ({
+        ...b,
+        bijoux: b.bijoux.map((x) => (x.id === id ? { ...x, statut: 'termine', termineLe: new Date().toISOString() } : x)),
+        journal: [...b.journal, journal(id, 'a marqué la fiche terminée')],
+      }));
+    },
+    rouvrir: (id) => {
+      exiger(peutModifier(fiche(id), moiCourant()), 'Seul l’auteur peut rouvrir la fiche.');
+      maj((b) => ({
+        ...b,
+        bijoux: b.bijoux.map((x) =>
+          x.id === id ? { ...x, statut: 'en_cours', termineLe: undefined, envoyeLe: undefined } : x
+        ),
+        journal: [...b.journal, journal(id, 'a rouvert la fiche')],
+      }));
+    },
+    marquerEnvoye: (id, canalEnvoi) => {
+      maj((b) => ({
+        ...b,
+        bijoux: b.bijoux.map((x) => (x.id === id ? { ...x, envoyeLe: new Date().toISOString() } : x)),
+        journal: [...b.journal, journal(id, 'a envoyé la fiche au patron', canalEnvoi)],
+      }));
+    },
+    saisieRapide: (s) => {
+      const bj = fiche(s.bijouId);
+      exiger(peutAjouter(bj, moiCourant()), 'Cette fiche n’accepte plus d’ajouts.');
+      const date = s.date ?? isoJour();
+      const pts: Pointage[] =
+        s.minutes > 0 ? [{ id: uid(), bijouId: bj.id, utilisateurId: moiId, date, minutes: s.minutes, note: s.note || undefined }] : [];
+      const mts: Metal[] = (s.metaux ?? []).map((m) => ({ id: uid(), bijouId: bj.id, ajoutePar: moiId, ...m }));
+      const phs: Photo[] = (s.photos ?? []).map((p) => ({
+        id: uid(), bijouId: bj.id, ajoutePar: moiId, moment: p.moment, url: p.url, creeLe: new Date().toISOString(),
+      }));
+      const morceaux: string[] = [];
+      if (s.minutes > 0) morceaux.push(fmtDuree(s.minutes));
+      for (const m of mts) morceaux.push(`${fmtPoids(m.poidsFinalGrammes)} ${METAUX[m.type].de}`);
+      if (phs.length) morceaux.push(phs.length === 1 ? `la photo ${phs[0].moment === 'avant' ? 'avant' : 'après'}` : `${phs.length} photos`);
+      if (!morceaux.length) return;
+      const action = 'a ajouté ' + (morceaux.length > 1 ? morceaux.slice(0, -1).join(', ') + ' et ' + morceaux.at(-1) : morceaux[0]);
+      maj((b) => ({
+        ...b,
+        pointages: [...b.pointages, ...pts],
+        metaux: [...b.metaux, ...mts],
+        photos: [...b.photos, ...phs],
+        journal: [...b.journal, journal(bj.id, action, s.note || undefined)],
+      }));
+    },
+    ajouterMetal: (bijouId, type, g, precision) => {
+      exiger(peutAjouter(fiche(bijouId), moiCourant()), 'Cette fiche n’accepte plus d’ajouts.');
+      maj((b) => ({
+        ...b,
+        metaux: [...b.metaux, { id: uid(), bijouId, ajoutePar: moiId, type, poidsFinalGrammes: g, precision }],
+        journal: [...b.journal, journal(bijouId, `a ajouté ${fmtPoids(g)} — ${METAUX[type].label}`)],
+      }));
+    },
+    ajouterPierre: (bijouId, p) => {
+      exiger(peutAjouter(fiche(bijouId), moiCourant()), 'Cette fiche n’accepte plus d’ajouts.');
+      maj((b) => ({
+        ...b,
+        pierres: [...b.pierres, { ...p, id: uid(), bijouId, ajoutePar: moiId }],
+        journal: [...b.journal, journal(bijouId, `a ajouté une pierre : ${p.type}`)],
+      }));
+    },
+    ajouterPhoto: (bijouId, moment, url) => {
+      exiger(peutAjouter(fiche(bijouId), moiCourant()), 'Cette fiche n’accepte plus d’ajouts.');
+      maj((b) => ({
+        ...b,
+        photos: [...b.photos, { id: uid(), bijouId, ajoutePar: moiId, moment, url, creeLe: new Date().toISOString() }],
+        journal: [...b.journal, journal(bijouId, `a ajouté la photo ${moment === 'avant' ? 'avant' : 'après'}`)],
+      }));
+    },
+    retirer: (table, id) => {
+      const ligne = (baseRef.current[table] as (Pointage | Metal | Pierre | Photo)[]).find((x) => x.id === id);
+      if (!ligne) return;
+      const auteur = 'utilisateurId' in ligne ? ligne.utilisateurId : ligne.ajoutePar;
+      exiger(peutRetirer(fiche(ligne.bijouId), auteur, moiCourant()), 'Vous ne pouvez retirer que vos propres saisies.');
+      maj((b) => ({ ...b, [table]: (b[table] as { id: string }[]).filter((x) => x.id !== id) }));
+    },
+    majPatron: (p) => maj((b) => ({ ...b, patron: p })),
+    reinitialiser: () => maj(() => creerBaseDemo()),
+  };
+
+  const valeur = useMemo(() => store, [base, pret, moiId]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <Ctx.Provider value={valeur}>{children}</Ctx.Provider>;
+}
+
+export function useStore(): Store {
+  const s = useContext(Ctx);
+  if (!s) throw new Error('useStore hors du StoreProvider');
+  return s;
+}

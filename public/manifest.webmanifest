@@ -1,0 +1,11 @@
+{
+  "name": "oJ · Origine Joaillier",
+  "short_name": "oJ Atelier",
+  "description": "Suivi d'atelier : temps, métaux, pierres et photos de chaque bijou.",
+  "lang": "fr",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F2EA",
+  "theme_color": "#4A0F1C",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
