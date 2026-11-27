@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter, MemoryRouter } from 'react-router-dom';
 import '@fontsource/cormorant-garamond/400.css';
 import '@fontsource/cormorant-garamond/500.css';
 import '@fontsource/cormorant-garamond/600.css';
@@ -14,18 +14,21 @@ import App from './App';
 import { StoreProvider } from './data/store';
 import { ToastProvider } from './components/Toast';
 
+const apercu = import.meta.env.VITE_APERCU === '1';
+const Router = apercu ? MemoryRouter : BrowserRouter;
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <BrowserRouter>
+    <Router>
       <StoreProvider>
         <ToastProvider>
           <App />
         </ToastProvider>
       </StoreProvider>
-    </BrowserRouter>
+    </Router>
   </React.StrictMode>
 );
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if ('serviceWorker' in navigator && import.meta.env.PROD && !apercu) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => undefined));
 }
