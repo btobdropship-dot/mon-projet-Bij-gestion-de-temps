@@ -5,7 +5,7 @@ import {
   bijou as trouver, metauxDe, peutAjouter, peutModifier, peutRetirer, photoPrincipale, photosDe, pierresDe,
   pointagesDe, tempsParPersonne, tempsTotal, utilisateur,
 } from '../../data/selectors';
-import { fmtCarats, fmtDuree, fmtJourCourt, fmtJourSemaine, fmtPoids, METAUX, TRAVAUX } from '../../lib/format';
+import { texteLivraison, fmtCarats, fmtDuree, fmtJourCourt, fmtJourSemaine, fmtPoids, METAUX, TRAVAUX } from '../../lib/format';
 import { AjoutMetal, AjoutPhotos, AjoutPierre } from '../../components/Ajouts';
 import { BarreTemps, PastilleMetal } from '../../components/Bits';
 import { FormFiche } from '../../components/FormFiche';
@@ -62,7 +62,7 @@ export default function Fiche() {
           <span className="eyebrow">{b.reference} · {libelleType(b)} · {TRAVAUX[b.typeTravail]}</span>
           <h1 className="h1" style={{ fontSize: 36 }}>{b.nom}</h1>
           <span style={{ fontSize: 13, color: 'var(--gris)' }}>
-            {b.client} · livraison {fmtJourSemaine(b.dateLivraison)}{!estAuteur ? ` · fiche de ${auteur.prenom}` : ''}
+            {b.client} · {texteLivraison(b.dateLivraison)}{!estAuteur ? ` · fiche de ${auteur.prenom}` : ''}
           </span>
         </div>
 

@@ -75,12 +75,14 @@ export function fmtJourLong(iso: string, annee = false): string {
   return `${cap(JOURS[d.getDay()])} ${d.getDate()} ${MOIS[d.getMonth()]}${annee ? ' ' + d.getFullYear() : ''}`;
 }
 /** « 4 déc. » (+ « 2026 ») */
-export function fmtJourCourt(iso: string, annee = false): string {
+export function fmtJourCourt(iso: string | undefined, annee = false): string {
+  if (!iso) return 'sans date';
   const d = jourVersDate(iso);
   return `${d.getDate()} ${MOIS_COURT[d.getMonth()]}${annee ? ' ' + d.getFullYear() : ''}`;
 }
 /** « ven. 4 déc. » */
-export function fmtJourSemaine(iso: string): string {
+export function fmtJourSemaine(iso: string | undefined): string {
+  if (!iso) return 'sans date';
   const d = jourVersDate(iso);
   return `${JOURS_COURT[d.getDay()]} ${d.getDate()} ${MOIS_COURT[d.getMonth()]}`;
 }
@@ -90,7 +92,8 @@ export function fmtMois(annee: number, mois: number): string {
 export const nomMois = (mois: number) => cap(MOIS[mois]);
 
 /** Libellé relatif d'une livraison : « Demain », « Dans 5 jours », « En retard de 2 jours »… */
-export function livraisonRelative(iso: string, aujourdhui = isoJour()): { texte: string; jours: number } {
+export function livraisonRelative(iso: string | undefined, aujourdhui = isoJour()): { texte: string; jours: number } {
+  if (!iso) return { texte: 'Sans date', jours: Infinity };
   const n = ecartJours(aujourdhui, iso);
   let texte: string;
   if (n === 0) texte = "Aujourd'hui";
@@ -124,3 +127,10 @@ export function nomCourt(nom: string): string {
   }
   return mots[0];
 }
+
+/** « livraison ven. 4 déc. » ou « sans date de livraison » */
+export const texteLivraison = (iso?: string) => (iso ? `livraison ${fmtJourSemaine(iso)}` : 'sans date de livraison');
+
+/** Tri par date de livraison, les fiches sans date à la fin. */
+export const cmpLivraison = (a: { dateLivraison?: string }, b: { dateLivraison?: string }) =>
+  (a.dateLivraison ?? '9999').localeCompare(b.dateLivraison ?? '9999');

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useStore } from '../../data/store';
 import { Avatar, Monogramme } from '../../components/Bits';
-import { ICalendrier, IFiche, IGrille, IPlus } from '../../components/Icons';
+import { ICalendrier, IEquipe, IFiche, IGrille, IPlus } from '../../components/Icons';
 import { Profil } from '../../components/Profil';
 
 export function DeskLayout({ children }: { children: ReactNode }) {
@@ -29,8 +29,10 @@ export function DeskLayout({ children }: { children: ReactNode }) {
             </>
           ) : (
             <>
-              <NavLink to="/" end className={cls}><ICalendrier size={18} style={{ color: 'var(--or-clair)' }} />Mon atelier</NavLink>
-              <NavLink to="/fiches" className={cls}><IFiche size={18} />Fiches</NavLink>
+              <NavLink to="/" end className={cls}><IGrille size={18} style={{ color: 'var(--or-clair)' }} />Accueil</NavLink>
+              <NavLink to="/fiches" className={cls}><IFiche size={18} />Mes fiches</NavLink>
+              <NavLink to="/atelier" className={cls}><IEquipe size={18} />Atelier</NavLink>
+              <NavLink to="/calendrier" className={cls}><ICalendrier size={18} />Calendrier</NavLink>
               <NavLink to="/heures" className={cls}><IPlus size={18} />Ajouter des heures</NavLink>
             </>
           )}

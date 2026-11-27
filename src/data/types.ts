@@ -26,7 +26,7 @@ export interface Bijou {
   forme: Forme;
   /** Nom de type libre quand le catalogue ne suffit pas (« Autre »). */
   typePerso?: string;
-  dateLivraison: string; // ISO date
+  dateLivraison?: string; // ISO date, facultative
   statut: Statut;
   auteurId: string;
   creeLe: string; // ISO datetime

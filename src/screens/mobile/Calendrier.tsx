@@ -7,13 +7,16 @@ import { IRetour, ISuivant } from '../../components/Icons';
 import { Pastille, Vignette } from '../../components/JewelArt';
 import { BottomNav } from '../../components/Phone';
 import { useMois } from '../../components/useMois';
+import { VueCalendrier } from '../../components/VueCalendrier';
+import { Avatar } from '../../components/Bits';
 
 export default function Calendrier() {
   const { base, moi } = useStore();
   const { annee, mois, cellules, precedent, suivant } = useMois();
   const aujourdhui = isoJour();
   const [sel, setSel] = useState(aujourdhui);
-  const qui = moi.role === 'patron' ? null : moi.id;
+  const [commun, setCommun] = useState(false);
+  const qui = moi.role === 'patron' || commun ? null : moi.id;
   const entrees = bijouxDuJour(base, sel, qui);
   const total = entrees.reduce((s, e) => s + e.minutes, 0);
 
@@ -30,6 +33,8 @@ export default function Calendrier() {
             <button className="icon-btn" aria-label="Mois suivant" onClick={suivant}><ISuivant size={18} /></button>
           </div>
         </div>
+
+        {moi.role !== 'patron' && <div className="oj-rise oj-d1"><VueCalendrier commun={commun} setCommun={setCommun} /></div>}
 
         <div className="panel oj-rise oj-d1" style={{ borderRadius: 24, padding: '14px 10px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div className="cal-grid" style={{ textAlign: 'center', fontSize: 11, fontWeight: 600, letterSpacing: '.06em', color: 'var(--gris)', paddingBottom: 4 }} aria-hidden="true">
@@ -80,6 +85,7 @@ export default function Calendrier() {
                   {b.client} · {b.statut === 'termine' ? 'terminé' : b.auteurId === moi.id ? 'ma fiche' : `fiche de ${utilisateur(base, b.auteurId).prenom}`}
                 </span>
               </span>
+              {!qui && <span style={{ display: 'flex' }}>{[...new Set(base.pointages.filter((p) => p.date === sel && p.bijouId === b.id).map((p) => p.utilisateurId))].map((id) => <span key={id} style={{ marginLeft: -6 }}><Avatar u={utilisateur(base, id)} size={24} bord="var(--papier)" /></span>)}</span>}
               <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--bordeaux-profond)' }}>{fmtDuree(minutes)}</span>
               <ISuivant size={16} style={{ color: 'var(--or)' }} />
             </Link>

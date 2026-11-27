@@ -5,7 +5,7 @@ import Pointage from './screens/Pointage';
 import Accueil from './screens/mobile/Accueil';
 import Calendrier from './screens/mobile/Calendrier';
 import Fiche from './screens/mobile/Fiche';
-import { AEnvoyer, Fiches } from './screens/mobile/Listes';
+import { AEnvoyer, AtelierCollegues, Fiches } from './screens/mobile/Listes';
 import Partage from './screens/mobile/Partage';
 import Atelier from './screens/desktop/Atelier';
 import CalendrierAtelier from './screens/desktop/CalendrierAtelier';
@@ -49,6 +49,7 @@ function Telephone() {
       <Route path="/calendrier" element={<Calendrier />} />
       <Route path="/fiches" element={<Fiches />} />
       <Route path="/envoyer" element={<AEnvoyer />} />
+      <Route path="/atelier" element={<AtelierCollegues />} />
       <Route path="/fiche/:id" element={<Fiche />} />
       <Route path="/fiche/:id/envoyer" element={<Partage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
@@ -76,7 +77,8 @@ function Ordinateur() {
     <DeskLayout>
       <Routes>
         <Route path="/" element={patron ? <Patron /> : <Atelier />} />
-        <Route path="/fiches" element={<Patron ongletInitial={patron ? 'fin' : 'cours'} />} />
+        <Route path="/fiches" element={patron ? <Patron ongletInitial="fin" /> : <Patron mode="mes" />} />
+        <Route path="/atelier" element={patron ? <Navigate to="/" replace /> : <Patron mode="atelier" />} />
         <Route path="/calendrier" element={patron ? <CalendrierAtelier /> : <CalendrierAtelier />} />
         <Route path="/heures" element={patron ? <Navigate to="/" replace /> : <Pointage ordinateur />} />
         <Route path="/envoyer" element={<Navigate to="/fiches" replace />} />

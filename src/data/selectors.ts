@@ -61,7 +61,7 @@ export const aContribue = (base: Base, bijouId: string, utilisateurId: string) =
   base.metaux.some((m) => m.bijouId === bijouId && m.ajoutePar === utilisateurId) ||
   base.photos.some((p) => p.bijouId === bijouId && p.ajoutePar === utilisateurId);
 
-const parLivraison = (a: Bijou, b: Bijou) => a.dateLivraison.localeCompare(b.dateLivraison);
+const parLivraison = (a: Bijou, b: Bijou) => (a.dateLivraison ?? '9999').localeCompare(b.dateLivraison ?? '9999');
 const parFin = (a: Bijou, b: Bijou) => (b.termineLe ?? '').localeCompare(a.termineLe ?? '');
 
 export function listesEmploye(base: Base, moiId: string) {
@@ -90,3 +90,22 @@ export const peutAjouter = (b: Bijou, moi: Utilisateur) => moi.role === 'employe
 /** On ne supprime que ce qu'on a saisi soi-même, sur une fiche en cours. */
 export const peutRetirer = (b: Bijou, ajoutePar: string, moi: Utilisateur) =>
   moi.role === 'employe' && b.statut === 'en_cours' && ajoutePar === moi.id;
+
+/** Les fiches du bijoutier : ses projets en cours (les siennes + celles où il a travaillé), puis celles qu'il a terminées. */
+export function fichesDuBijoutier(base: Base, moiId: string) {
+  return {
+    enCours: base.bijoux
+      .filter((b) => b.statut === 'en_cours' && (b.auteurId === moiId || aContribue(base, b.id, moiId)))
+      .sort(parLivraison),
+    terminees: base.bijoux.filter((b) => b.statut === 'termine' && b.auteurId === moiId).sort(parFin),
+  };
+}
+
+/** Onglet Atelier : les fiches des collègues. */
+export function fichesAtelier(base: Base, moiId: string) {
+  const autres = base.bijoux.filter((b) => b.auteurId !== moiId);
+  return {
+    enCours: autres.filter((b) => b.statut === 'en_cours').sort(parLivraison),
+    terminees: autres.filter((b) => b.statut === 'termine').sort(parFin),
+  };
+}

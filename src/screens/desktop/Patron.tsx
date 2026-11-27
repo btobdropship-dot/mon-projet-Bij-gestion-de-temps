@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../../data/store';
-import { equipe, listesAtelier, metauxDe, photoPrincipale, tempsTotal } from '../../data/selectors';
+import { equipe, fichesAtelier, fichesDuBijoutier, listesAtelier, metauxDe, photoPrincipale, tempsTotal } from '../../data/selectors';
 import type { Bijou } from '../../data/types';
 import { fmtDuree, fmtJourCourt, fmtJourLong, fmtJourSemaine, fmtPoids, isoJour, livraisonRelative, METAUX, TRAVAUX } from '../../lib/format';
 import { Avatar } from '../../components/Bits';
@@ -59,21 +59,22 @@ function CarteProduit({ b, i }: { b: Bijou; i: number }) {
 }
 
 /** Tableau de bord du patron (aussi « Fiches » pour l'atelier sur ordinateur). */
-export default function Patron({ ongletInitial = 'cours' }: { ongletInitial?: 'cours' | 'fin' }) {
+export default function Patron({ ongletInitial = 'cours', mode = 'patron' }: { ongletInitial?: 'cours' | 'fin'; mode?: 'patron' | 'mes' | 'atelier' }) {
   const { base, moi } = useStore();
   const [qui, setQui] = useState<string>('tous');
   const [onglet, setOnglet] = useState<'cours' | 'fin'>(ongletInitial);
   const [q, setQ] = useState('');
   const auj = isoJour();
-  const l = listesAtelier(base);
+  const src = mode === 'mes' ? fichesDuBijoutier(base, moi.id) : mode === 'atelier' ? fichesAtelier(base, moi.id) : null;
+  const l = src ? { enCours: src.enCours, termines: src.terminees } : listesAtelier(base);
   const filtre = (b: Bijou) =>
     (qui === 'tous' || equipe(base, b.id).some((u) => u.id === qui)) &&
     (!q || norm(`${b.nom} ${b.client} ${b.reference} ${libelleType(b)}`).includes(norm(q)));
   const enCours = l.enCours.filter(filtre);
   const termines = l.termines.filter(filtre);
   const items = onglet === 'cours' ? enCours : termines;
-  const livraisons = l.enCours.filter((b) => livraisonRelative(b.dateLivraison, auj).jours <= 21).slice(0, 4);
-  const employes = base.utilisateurs.filter((u) => u.role === 'employe');
+  const livraisons = l.enCours.filter((b) => b.dateLivraison && livraisonRelative(b.dateLivraison, auj).jours <= 21).slice(0, 4);
+  const employes = base.utilisateurs.filter((u) => u.role === 'employe' && (mode !== 'atelier' || u.id !== moi.id));
   const estPatron = moi.role === 'patron';
 
   return (
@@ -81,7 +82,7 @@ export default function Patron({ ongletInitial = 'cours' }: { ongletInitial?: 'c
       <header className="oj-rise" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-end', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span className="eyebrow" style={{ fontSize: 12 }}>{fmtJourLong(auj, true)}</span>
-          <h1 className="h1" style={{ fontSize: 'clamp(34px, 4vw, 46px)' }}>{estPatron ? "L'atelier en un regard" : 'Toutes les fiches'}</h1>
+          <h1 className="h1" style={{ fontSize: 'clamp(34px, 4vw, 46px)' }}>{estPatron ? "L'atelier en un regard" : mode === 'mes' ? 'Mes fiches' : "L'atelier"}</h1>
         </div>
         <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, padding: '0 16px', borderRadius: 14, border: '1px solid var(--filet-fort)', background: 'var(--papier)', minWidth: 260, fontSize: 14, color: 'var(--gris)' }}>
           <IRecherche size={18} />
@@ -90,7 +91,7 @@ export default function Patron({ ongletInitial = 'cours' }: { ongletInitial?: 'c
         </label>
       </header>
 
-      {livraisons.length > 0 && (
+      {livraisons.length > 0 && mode !== 'mes' && (
         <section className="oj-rise oj-d1" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <h2 className="eyebrow" style={{ margin: 0, fontSize: 12 }}>Livraisons à venir</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 12 }}>
@@ -120,7 +121,7 @@ export default function Patron({ ongletInitial = 'cours' }: { ongletInitial?: 'c
             <button role="tab" aria-selected={onglet === 'cours'} onClick={() => setOnglet('cours')} style={{ fontSize: 14, padding: '0 18px' }}>En cours · {enCours.length}</button>
             <button role="tab" aria-selected={onglet === 'fin'} onClick={() => setOnglet('fin')} style={{ fontSize: 14, padding: '0 18px' }}>Terminées · {termines.length}</button>
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }} role="group" aria-label="Filtrer par bijoutier">
+          {mode !== 'mes' && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }} role="group" aria-label="Filtrer par bijoutier">
             <span style={{ fontSize: 13, color: 'var(--gris)', marginRight: 4 }}>Bijoutier</span>
             {[{ id: 'tous', prenom: 'Tous', couleur: 'var(--or)', ini: 'oJ' }, ...employes.map((u) => ({ id: u.id, prenom: u.prenom + (u.specialite ? ` · ${u.specialite}` : ''), couleur: u.couleur, ini: u.prenom.charAt(0) }))].map((p) => {
               const on = qui === p.id;
@@ -136,7 +137,7 @@ export default function Patron({ ongletInitial = 'cours' }: { ongletInitial?: 'c
                 </button>
               );
             })}
-          </div>
+          </div>}
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(250px,1fr))', gap: 18 }}>
           {items.map((b, i) => <CarteProduit key={b.id} b={b} i={i} />)}

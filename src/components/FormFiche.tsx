@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { chercherTypes, FAMILLES, typeBijou } from '../data/catalogue';
 import type { NouveauBijou } from '../data/store';
 import type { TypeTravail } from '../data/types';
-import { ajouterJours, isoJour, TRAVAUX } from '../lib/format';
+import { TRAVAUX } from '../lib/format';
 import { Dialogue } from './Bits';
 import { IRecherche } from './Icons';
 import { JewelArt } from './JewelArt';
@@ -65,9 +65,9 @@ export function ChoixType({ valeur, onChange }: { valeur: string; onChange: (id:
 /** Création ou modification d'une fiche (réservé à l'auteur pour la modification). */
 export function FormFiche({ initial, titre, onClose, onValider }: { initial?: NouveauBijou; titre: string; onClose: () => void; onValider: (d: NouveauBijou) => void }) {
   const [d, setD] = useState<NouveauBijou>(
-    initial ?? { nom: '', client: '', typeTravail: 'creation', forme: 'bague', dateLivraison: ajouterJours(isoJour(), 14), notes: '', reference: '', typePerso: '' }
+    initial ?? { nom: '', client: '', typeTravail: 'creation', forme: 'bague', dateLivraison: '', notes: '', reference: '', typePerso: '' }
   );
-  const ok = d.nom.trim() && d.client.trim() && d.dateLivraison;
+  const ok = d.nom.trim() && d.client.trim();
   const set = <K extends keyof NouveauBijou>(k: K, v: NouveauBijou[K]) => setD((x) => ({ ...x, [k]: v }));
   return (
     <Dialogue titre={titre} surtitre="Fiche bijou" onClose={onClose}>
@@ -75,7 +75,7 @@ export function FormFiche({ initial, titre, onClose, onValider }: { initial?: No
         style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
         onSubmit={(e) => {
           e.preventDefault();
-          if (ok) onValider({ ...d, nom: d.nom.trim(), client: d.client.trim(), notes: d.notes.trim(), typePerso: d.typePerso?.trim() || undefined });
+          if (ok) onValider({ ...d, nom: d.nom.trim(), client: d.client.trim(), notes: d.notes.trim(), typePerso: d.typePerso?.trim() || undefined, dateLivraison: d.dateLivraison || undefined });
         }}
       >
         <label className="field bold">Nom du bijou
@@ -101,8 +101,8 @@ export function FormFiche({ initial, titre, onClose, onValider }: { initial?: No
               {(Object.keys(TRAVAUX) as TypeTravail[]).map((t) => <option key={t} value={t}>{TRAVAUX[t]}</option>)}
             </select>
           </label>
-          <label className="field bold" style={{ flex: '1 1 160px' }}>Livraison
-            <input className="input" type="date" required value={d.dateLivraison} onChange={(e) => set('dateLivraison', e.target.value)} />
+          <label className="field bold" style={{ flex: '1 1 160px' }}>Livraison <span style={{ fontWeight: 400 }}>· facultatif</span>
+            <input className="input" type="date" value={d.dateLivraison ?? ''} onChange={(e) => set('dateLivraison', e.target.value)} />
           </label>
         </div>
         <label className="field bold">Notes

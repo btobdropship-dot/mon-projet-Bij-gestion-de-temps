@@ -29,7 +29,7 @@ export function FicheDocument({ b }: { b: Bijou }) {
       <div style={{ height: 1, background: 'var(--or)', opacity: 0.45 }} />
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
         <h1 className="h1" style={{ fontSize: 'clamp(34px, 4vw, 48px)', lineHeight: 1 }}>{f.nom}</h1>
-        <span style={{ fontSize: 14, color: 'var(--gris)' }}>{f.type} · {f.client} · {f.travail} · livraison {f.livraison}</span>
+        <span style={{ fontSize: 14, color: 'var(--gris)' }}>{f.type} · {f.client} · {f.travail} · {f.livraison}</span>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 14 }}>

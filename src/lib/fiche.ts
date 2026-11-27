@@ -1,7 +1,7 @@
 import { metauxDe, photoPrincipale, pierresDe, tempsParPersonne, tempsTotal, utilisateur } from '../data/selectors';
 import type { Base, Bijou } from '../data/types';
 import { typeBijou } from '../data/catalogue';
-import { fmtCarats, fmtDuree, fmtJourCourt, fmtJourSemaine, fmtPoids, METAUX, TRAVAUX } from './format';
+import { fmtCarats, fmtDuree, fmtJourCourt, fmtPoids, METAUX, texteLivraison, TRAVAUX } from './format';
 
 /** Toutes les données d'une fiche, mises en forme pour l'affichage document et le PDF. */
 export function contenuFiche(base: Base, b: Bijou) {
@@ -11,7 +11,7 @@ export function contenuFiche(base: Base, b: Bijou) {
     client: b.client,
     travail: TRAVAUX[b.typeTravail],
     type: b.typePerso?.trim() || typeBijou(b.forme).label,
-    livraison: fmtJourSemaine(b.dateLivraison),
+    livraison: texteLivraison(b.dateLivraison),
     ouverteLe: fmtJourCourt(b.creeLe, true),
     termineeLe: b.termineLe ? fmtJourCourt(b.termineLe, true) : undefined,
     auteur: utilisateur(base, b.auteurId).prenom,

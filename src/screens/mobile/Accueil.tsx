@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useStore } from '../../data/store';
-import { aContribue, bijouxDuJour, listesEmploye, photoPrincipale, tempsDe } from '../../data/selectors';
-import { fmtDuree, fmtJourLong, isoJour, nomCourt } from '../../lib/format';
+import { fichesDuBijoutier } from '../../data/selectors';
+import { fmtJourLong, isoJour } from '../../lib/format';
 import { Monogramme } from '../../components/Bits';
 import { FormFiche } from '../../components/FormFiche';
-import { ICadenas, IHorloge, IPlus, ISuivant } from '../../components/Icons';
-import { Vignette } from '../../components/JewelArt';
+import { IPlus, ISuivant } from '../../components/Icons';
 import { BottomNav } from '../../components/Phone';
 import { PileProjets } from '../../components/PileProjets';
 import { Profil } from '../../components/Profil';
@@ -20,13 +19,9 @@ export default function Accueil() {
   const [profil, setProfil] = useState(params.get('profil') === '1');
   const nouveau = params.get('nouveau') === '1';
   const aujourdhui = isoJour();
-  const duJour = bijouxDuJour(base, aujourdhui, moi.id);
-  const total = duJour.reduce((s, x) => s + x.minutes, 0);
-  const l = listesEmploye(base, moi.id);
   // Projets sur lesquels je suis : mes fiches + celles des collègues où j'ai déjà travaillé.
-  const projets = [...l.enCours, ...l.collegues.filter((b) => aContribue(base, b.id, moi.id))].sort((a, c) => a.dateLivraison.localeCompare(c.dateLivraison));
-  const autres = l.collegues.filter((b) => !projets.includes(b));
-  const aEnvoyer = l.termines.filter((b) => b.auteurId === moi.id && !b.envoyeLe).length;
+  const { enCours: projets, terminees } = fichesDuBijoutier(base, moi.id);
+  const aEnvoyer = terminees.filter((b) => !b.envoyeLe).length;
 
   return (
     <div className="phone">
@@ -47,10 +42,6 @@ export default function Accueil() {
         <div className="oj-rise oj-d1" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={{ fontSize: 12, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--or-fonce)' }}>{fmtJourLong(aujourdhui)}</span>
           <h1 className="h1" style={{ fontSize: 34 }}>Bonjour {moi.prenom}</h1>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--gris)' }}>
-            <IHorloge size={16} style={{ color: 'var(--or-fonce)' }} />
-            {total > 0 ? <>Aujourd'hui <strong style={{ color: 'var(--bordeaux-profond)' }}>{fmtDuree(total)}</strong> · {duJour.map((x) => nomCourt(x.b.nom)).join(', ')}</> : 'Aucune heure notée aujourd’hui'}
-          </span>
         </div>
 
         <section className="oj-rise oj-d2" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -61,28 +52,13 @@ export default function Accueil() {
           <PileProjets key={projets.length} bijoux={projets} />
         </section>
 
-        {autres.length > 0 && (
-          <section className="oj-rise oj-d3" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <h2 className="label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><ICadenas size={15} style={{ color: 'var(--or-fonce)' }} />Autres fiches de l'atelier <span style={{ fontWeight: 400, color: 'var(--gris)' }}>· ajout seulement</span></h2>
-            {autres.map((b) => (
-              <Link key={b.id} to={`/fiche/${b.id}`} className="carte-bijou oj-card" style={{ padding: '10px 12px', borderRadius: 16, gap: 12, background: 'var(--sable-clair)' }}>
-                <Vignette forme={b.forme} photo={photoPrincipale(base, b.id)?.url} size={40} radius={12} art={26} />
-                <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: 14, fontWeight: 600 }}>{b.nom}</span>
-                  <span style={{ fontSize: 12, color: 'var(--gris)' }}>{b.client}{tempsDe(base, b.id, moi.id) ? ` · vous ${fmtDuree(tempsDe(base, b.id, moi.id))}` : ''}</span>
-                </span>
-                <ISuivant size={16} style={{ color: 'var(--or)' }} />
-              </Link>
-            ))}
-          </section>
-        )}
 
         <Link to="/envoyer" className="carte-bijou oj-card oj-rise oj-d4" style={{ padding: '14px 16px', borderRadius: 16 }}>
           <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span style={{ fontSize: 14, fontWeight: 600 }}>Fiches terminées</span>
             <span style={{ fontSize: 12, color: aEnvoyer ? 'var(--bordeaux)' : 'var(--gris)' }}>{aEnvoyer ? `${aEnvoyer} à envoyer au patron` : 'Tout est envoyé'}</span>
           </span>
-          <span className="tag">{l.termines.length}</span>
+          <span className="tag">{terminees.length}</span>
           <ISuivant size={16} style={{ color: 'var(--or)' }} />
         </Link>
       </div>

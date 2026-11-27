@@ -20,6 +20,7 @@ export function TagsMetaux({ bijouId }: { bijouId: string }) {
 }
 
 export function TagLivraison({ b }: { b: Bijou }) {
+  if (!b.dateLivraison) return null;
   const r = livraisonRelative(b.dateLivraison);
   if (r.jours <= 1) return <span className="tag urgent">Livraison {r.texte.toLowerCase()}</span>;
   return <span className="tag">Livraison {fmtJourCourt(b.dateLivraison)}</span>;
