@@ -10,7 +10,7 @@ import { AjoutMetal, AjoutPhotos, AjoutPierre } from '../../components/Ajouts';
 import { BarreTemps, PastilleMetal } from '../../components/Bits';
 import { FormFiche } from '../../components/FormFiche';
 import { ICorbeille, ICrayon, IEnvoyer, IEquipe, IFermer, IPhoto, IPlus } from '../../components/Icons';
-import { JewelArt } from '../../components/JewelArt';
+import { JewelArt, libelleType } from '../../components/JewelArt';
 import { EnteteRetour } from '../../components/Phone';
 import { useAction } from '../../components/Toast';
 import { TelechargerPdf } from '../../components/Envoi';
@@ -59,7 +59,7 @@ export default function Fiche() {
         />
 
         <div className="oj-rise oj-d1" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span className="eyebrow">{b.reference} · {TRAVAUX[b.typeTravail]}</span>
+          <span className="eyebrow">{b.reference} · {libelleType(b)} · {TRAVAUX[b.typeTravail]}</span>
           <h1 className="h1" style={{ fontSize: 36 }}>{b.nom}</h1>
           <span style={{ fontSize: 13, color: 'var(--gris)' }}>
             {b.client} · livraison {fmtJourSemaine(b.dateLivraison)}{!estAuteur ? ` · fiche de ${auteur.prenom}` : ''}
@@ -114,14 +114,14 @@ export default function Fiche() {
                 <BarreTemps pct={(t.minutes / total) * 100} couleur={t.u.couleur} />
               </div>
             ))}
-            {temps.length === 0 && <p style={{ margin: 0, fontSize: 13, color: 'var(--gris)' }}>Aucun temps pointé pour l'instant.</p>}
+            {temps.length === 0 && <p style={{ margin: 0, fontSize: 13, color: 'var(--gris)' }}>Aucune heure notée pour l’instant.</p>}
           </div>
           {ajout && (
-            <Link to={`/pointage?bijou=${b.id}`} className="btn btn-outline" style={{ minHeight: 46 }}><IPlus size={16} />Ajouter mon temps</Link>
+            <Link to={`/heures?bijou=${b.id}`} className="btn btn-outline" style={{ minHeight: 46 }}><IPlus size={16} />Ajouter mes heures</Link>
           )}
           {mesPointages.length > 0 && !fini && (
             <details>
-              <summary style={{ fontSize: 13, fontWeight: 600, color: 'var(--bordeaux)', cursor: 'pointer', minHeight: 32 }}>Mes pointages ({mesPointages.length})</summary>
+              <summary style={{ fontSize: 13, fontWeight: 600, color: 'var(--bordeaux)', cursor: 'pointer', minHeight: 32 }}>Mes heures ({mesPointages.length})</summary>
               <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {mesPointages.map((p) => (
                   <li key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
@@ -207,7 +207,7 @@ export default function Fiche() {
           </button>
         )}
         {!estAuteur && ajout && (
-          <Link to={`/pointage?bijou=${b.id}`} className="btn btn-primary btn-lg"><IPlus size={18} />Ajouter mon temps</Link>
+          <Link to={`/heures?bijou=${b.id}`} className="btn btn-primary btn-lg"><IPlus size={18} />Ajouter mes heures</Link>
         )}
         {!estAuteur && !ajout && <TelechargerPdf b={b} classe="btn btn-dark btn-lg" />}
       </div>
@@ -218,7 +218,7 @@ export default function Fiche() {
       {dlg === 'modifier' && (
         <FormFiche
           titre="Modifier la fiche"
-          initial={{ nom: b.nom, client: b.client, typeTravail: b.typeTravail, forme: b.forme, dateLivraison: b.dateLivraison, notes: b.notes }}
+          initial={{ nom: b.nom, client: b.client, reference: b.reference, typePerso: b.typePerso, typeTravail: b.typeTravail, forme: b.forme, dateLivraison: b.dateLivraison, notes: b.notes }}
           onClose={() => setDlg(null)}
           onValider={(d) => {
             agir(() => modifierBijou(b.id, d), 'Fiche modifiée');

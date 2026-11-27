@@ -1,4 +1,4 @@
-import type { Forme, TypeMetal, TypeTravail } from '../data/types';
+import type { TypeMetal, TypeTravail } from '../data/types';
 
 /** 750 → « 12 h 30 », 45 → « 45 min », 0 → « 0 h 00 ». */
 export function fmtDuree(minutes: number): string {
@@ -36,15 +36,6 @@ export const TRAVAUX: Record<TypeTravail, string> = {
   autre: 'Autre',
 };
 
-export const FORMES: Record<Forme, { label: string; fond: string; bord: string; trait: string }> = {
-  bague: { label: 'Bague', fond: '#F1E6D8', bord: '#D9C3A0', trait: '#8A6A35' },
-  alliance: { label: 'Alliance', fond: '#ECE9E4', bord: '#C9C4BB', trait: '#6B6660' },
-  pendentif: { label: 'Pendentif', fond: '#F3E3DD', bord: '#DDB7AA', trait: '#9A5A4A' },
-  creoles: { label: "Boucles d'oreilles", fond: '#ECEDEF', bord: '#C4C8CD', trait: '#6E737A' },
-  chevaliere: { label: 'Chevalière', fond: '#F1E6D8', bord: '#D9C3A0', trait: '#8A6A35' },
-  bracelet: { label: 'Bracelet', fond: '#ECEDEF', bord: '#C4C8CD', trait: '#6E737A' },
-  autre: { label: 'Autre', fond: '#EFE6D9', bord: '#D9C9B2', trait: '#7A5C2E' },
-};
 
 // ---------- Dates (toujours en heure locale) ----------
 

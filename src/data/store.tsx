@@ -8,7 +8,14 @@ import type { Base, Bijou, Journal, Metal, Photo, Pierre, Pointage, TypeMetal, U
 const CLE_BASE = 'oj-base';
 const CLE_MOI = 'oj-moi';
 
-export type NouveauBijou = Pick<Bijou, 'nom' | 'client' | 'typeTravail' | 'forme' | 'dateLivraison' | 'notes'>;
+export type NouveauBijou = Pick<Bijou, 'nom' | 'client' | 'typeTravail' | 'forme' | 'dateLivraison' | 'notes'> & {
+  typePerso?: string;
+  /** Référence choisie par l'atelier ; générée si vide. */
+  reference?: string;
+};
+
+const refLibre = (base: Base, ref: string, saufId?: string) =>
+  !base.bijoux.some((b) => b.id !== saufId && b.reference.toLowerCase() === ref.toLowerCase());
 
 export interface SaisieRapide {
   bijouId: string;
@@ -130,11 +137,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     creerBijou: (d) => {
       exiger(moiCourant().role === 'employe', 'Seuls les membres de l’atelier créent des fiches.');
       const id = uid();
+      const ref = d.reference?.trim();
+      exiger(!ref || refLibre(baseRef.current, ref), `La référence ${ref} existe déjà.`);
       maj((b) => ({
         ...b,
         bijoux: [
           ...b.bijoux,
-          { ...d, id, reference: prochaineReference(b), statut: 'en_cours', auteurId: moiId, creeLe: new Date().toISOString() },
+          { ...d, id, reference: ref || prochaineReference(b), statut: 'en_cours', auteurId: moiId, creeLe: new Date().toISOString() },
         ],
         journal: [...b.journal, journal(id, 'a créé la fiche')],
       }));
@@ -142,6 +151,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     modifierBijou: (id, patch) => {
       exiger(peutModifier(fiche(id), moiCourant()), 'Seul l’auteur peut modifier cette fiche.');
+      const ref = patch.reference?.trim();
+      exiger(!ref || refLibre(baseRef.current, ref, id), `La référence ${ref} existe déjà.`);
+      if (!ref) delete patch.reference;
       maj((b) => ({
         ...b,
         bijoux: b.bijoux.map((x) => (x.id === id ? { ...x, ...patch } : x)),

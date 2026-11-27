@@ -45,7 +45,7 @@ function Telephone() {
   return (
     <Routes>
       <Route path="/" element={<Accueil />} />
-      <Route path="/pointage" element={<Pointage />} />
+      <Route path="/heures" element={<Pointage />} />
       <Route path="/calendrier" element={<Calendrier />} />
       <Route path="/fiches" element={<Fiches />} />
       <Route path="/envoyer" element={<AEnvoyer />} />
@@ -78,7 +78,7 @@ function Ordinateur() {
         <Route path="/" element={patron ? <Patron /> : <Atelier />} />
         <Route path="/fiches" element={<Patron ongletInitial={patron ? 'fin' : 'cours'} />} />
         <Route path="/calendrier" element={patron ? <CalendrierAtelier /> : <CalendrierAtelier />} />
-        <Route path="/pointage" element={patron ? <Navigate to="/" replace /> : <Pointage ordinateur />} />
+        <Route path="/heures" element={patron ? <Navigate to="/" replace /> : <Pointage ordinateur />} />
         <Route path="/envoyer" element={<Navigate to="/fiches" replace />} />
         <Route path="/fiche/:id" element={<FicheDesk />} />
         <Route path="/fiche/:id/envoyer" element={<FicheDesk />} />

@@ -12,7 +12,7 @@ import { useAction, useToast } from '../components/Toast';
 
 type LigneMetal = { type: TypeMetal; poids: string };
 
-/** Pointage rapide : bijou, temps, poids final, photos, note. Utilisé sur téléphone et ordinateur. */
+/** Ajout d’heures : bijou, temps, poids final, photos, note. Utilisé sur téléphone et ordinateur. */
 export default function Pointage({ ordinateur = false }: { ordinateur?: boolean }) {
   const { base, moi, saisieRapide, creerBijou } = useStore();
   const [params] = useSearchParams();
@@ -41,7 +41,7 @@ export default function Pointage({ ordinateur = false }: { ordinateur?: boolean 
   if (moi.role !== 'employe') {
     return (
       <div className="phone"><div className="phone-page">
-        <p className="empty">Le patron ne pointe pas. <Link to="/">Retour au tableau de bord</Link></p>
+        <p className="empty">Le patron ne note pas d’heures. <Link to="/">Retour au tableau de bord</Link></p>
       </div></div>
     );
   }
@@ -69,8 +69,8 @@ export default function Pointage({ ordinateur = false }: { ordinateur?: boolean 
         <div className="oj-rise" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <button className="icon-btn" aria-label="Retour" onClick={() => (history.length > 1 ? nav(-1) : nav('/'))}><IRetour size={20} /></button>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span className="eyebrow">Pointage rapide</span>
-            <h1 className="h1" style={{ fontSize: ordinateur ? 40 : 28 }}>Noter mon temps</h1>
+            <span className="eyebrow">Heures de travail</span>
+            <h1 className="h1" style={{ fontSize: ordinateur ? 40 : 28 }}>Ajouter des heures</h1>
           </div>
         </div>
 

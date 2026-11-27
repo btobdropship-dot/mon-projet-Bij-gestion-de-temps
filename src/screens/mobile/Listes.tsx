@@ -4,6 +4,7 @@ import { listesEmploye } from '../../data/selectors';
 import { CarteBijou } from '../../components/CarteBijou';
 import { IRecherche } from '../../components/Icons';
 import { BottomNav } from '../../components/Phone';
+import { libelleType } from '../../components/JewelArt';
 
 /** Onglet « Fiches » : toutes les fiches de l'atelier, avec recherche. */
 export function Fiches() {
@@ -13,7 +14,7 @@ export function Fiches() {
   const n = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
   const liste = base.bijoux
     .filter((b) => b.statut === statut)
-    .filter((b) => !q || n(`${b.nom} ${b.client} ${b.reference}`).includes(n(q)))
+    .filter((b) => !q || n(`${b.nom} ${b.client} ${b.reference} ${libelleType(b)}`).includes(n(q)))
     .sort((a, c) => a.dateLivraison.localeCompare(c.dateLivraison));
   return (
     <div className="phone">
@@ -25,7 +26,7 @@ export function Fiches() {
         <label className="oj-rise oj-d1" style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, padding: '0 14px', borderRadius: 14, border: '1px solid var(--filet-fort)', background: 'var(--papier)', color: 'var(--gris)' }}>
           <IRecherche size={18} />
           <span className="sr">Rechercher</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Client, référence, bijou…" style={{ border: 0, outline: 0, background: 'transparent', fontSize: 15, flex: 1, color: 'var(--noir)', minHeight: 44 }} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Client, référence, type (ex. diadème)…" style={{ border: 0, outline: 0, background: 'transparent', fontSize: 15, flex: 1, color: 'var(--noir)', minHeight: 44 }} />
         </label>
         <div className="seg oj-rise oj-d2" role="tablist" style={{ gridTemplateColumns: '1fr 1fr' }}>
           <button role="tab" aria-selected={statut === 'en_cours'} onClick={() => setStatut('en_cours')}>En cours · {base.bijoux.filter((b) => b.statut === 'en_cours').length}</button>

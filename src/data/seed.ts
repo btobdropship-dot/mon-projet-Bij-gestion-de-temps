@@ -1,7 +1,7 @@
 import { isoJour, jourVersDate, uid } from '../lib/format';
 import type { Base, Bijou, Journal, Metal, Pierre, Pointage, Utilisateur } from './types';
 
-export const VERSION_BASE = 1;
+export const VERSION_BASE = 2;
 
 export const UTILISATEURS: Utilisateur[] = [
   { id: 'camille', prenom: 'Camille', role: 'employe', couleur: '#6E1A2B', titre: 'Bijoutière' },
@@ -39,6 +39,7 @@ export function creerBaseDemo(): Base {
     { id: 'all', reference: ref(19), nom: 'Alliance pavée', client: 'M. Bernard', typeTravail: 'creation', forme: 'alliance', dateLivraison: dansJours(1), statut: 'en_cours', auteurId: 'camille', creeLe: at(jourOuvre(11), 9), notes: 'Pavage de 18 diamants sur la moitié supérieure. Taille 62.' },
     { id: 'pen', reference: ref(27), nom: 'Pendentif goutte', client: 'Mme Lefèvre', typeTravail: 'transformation', forme: 'pendentif', dateLivraison: dansJours(13), statut: 'en_cours', auteurId: 'hugo', creeLe: at(jourOuvre(3), 9), notes: "Transformation d'une ancienne broche en pendentif. Garder la bélière d'origine." },
     { id: 'cre', reference: ref(31), nom: 'Créoles', client: 'Mme Roux', typeTravail: 'reparation', forme: 'creoles', dateLivraison: dansJours(5), statut: 'en_cours', auteurId: 'hugo', creeLe: at(jourOuvre(0), 9), notes: 'Fermoir cassé sur la créole gauche.' },
+    { id: 'dia', reference: ref(33), nom: 'Diadème « Glycine »', client: 'Mlle Garnier', typeTravail: 'creation', forme: 'diademe', dateLivraison: dansJours(24), statut: 'en_cours', auteurId: 'hugo', creeLe: at(jourOuvre(4), 9), notes: 'Diadème de mariée, feuillage en or blanc, perles fines fournies par la cliente.' },
     { id: 'che', reference: ref(11), nom: 'Chevalière', client: 'M. Petit', typeTravail: 'mise_a_taille', forme: 'chevaliere', dateLivraison: jourOuvre(1), statut: 'termine', auteurId: 'camille', creeLe: at(jourOuvre(6), 9), termineLe: at(jourOuvre(3), 17), envoyeLe: at(jourOuvre(3), 17), notes: 'Passée de 60 à 63. Gravure conservée.' },
     { id: 'jon', reference: ref(7), nom: 'Bracelet jonc', client: 'Mme Moreau', typeTravail: 'creation', forme: 'bracelet', dateLivraison: dansJours(3), statut: 'termine', auteurId: 'camille', creeLe: at(jourOuvre(16), 9), termineLe: at(jourOuvre(7), 18), notes: 'Jonc ouvrant, finition satinée.' },
   ];
@@ -55,6 +56,8 @@ export function creerBaseDemo(): Base {
     P('all', 'lea', 10, 120, 'Modélisation 3D'),
     // Pendentif goutte : Hugo 4 h 15 · Camille 1 h 30
     P('pen', 'hugo', 1, 120), P('pen', 'hugo', 2, 135), P('pen', 'camille', 0, 90, 'Polissage'),
+    // Diadème : Léa 3 h 00 · Hugo 2 h 30
+    P('dia', 'lea', 3, 180, 'Modélisation 3D'), P('dia', 'hugo', 1, 150),
     // Créoles : Hugo 1 h 30
     P('cre', 'hugo', 0, 90),
     // Chevalière : Camille 3 h 00
@@ -70,11 +73,12 @@ export function creerBaseDemo(): Base {
   const metaux: Metal[] = [
     M('sol', 'camille', 'or_jaune_18', 4.82), M('sol', 'hugo', 'platine_950', 1.1, 'griffes'),
     M('all', 'camille', 'or_blanc_18', 3.4), M('pen', 'hugo', 'or_rose_18', 2.15),
-    M('cre', 'hugo', 'argent_925', 6.3), M('che', 'camille', 'or_jaune_18', 8.6), M('jon', 'camille', 'platine_950', 18.4),
+    M('cre', 'hugo', 'argent_925', 6.3), M('dia', 'hugo', 'or_blanc_18', 11.2), M('che', 'camille', 'or_jaune_18', 8.6), M('jon', 'camille', 'platine_950', 18.4),
   ];
 
   const pierres: Pierre[] = [
     { id: uid(), bijouId: 'sol', ajoutePar: 'camille', type: 'Diamant rond brillant', nombre: 1, carats: 0.5, fourniePar: 'client' },
+    { id: uid(), bijouId: 'dia', ajoutePar: 'hugo', type: 'Perles fines', nombre: 9, carats: 0.4, fourniePar: 'client' },
     { id: uid(), bijouId: 'all', ajoutePar: 'camille', type: 'Diamants ronds', nombre: 18, carats: 0.02, fourniePar: 'atelier' },
   ];
 
@@ -90,6 +94,8 @@ export function creerBaseDemo(): Base {
     J('pen', 'hugo', at(jourOuvre(3), 9), 'a créé la fiche'),
     J('pen', 'camille', at(jourOuvre(0), 11), 'a ajouté 1 h 30', 'polissage'),
     J('cre', 'hugo', at(jourOuvre(0), 9), 'a créé la fiche'),
+    J('dia', 'hugo', at(jourOuvre(4), 9), 'a créé la fiche'),
+    J('dia', 'lea', at(jourOuvre(3), 17), 'a ajouté 3 h 00', 'modélisation 3D'),
     J('che', 'camille', at(jourOuvre(6), 9), 'a créé la fiche'),
     J('che', 'camille', at(jourOuvre(3), 17), 'a marqué la fiche terminée'),
     J('che', 'camille', at(jourOuvre(3), 17), 'a envoyé la fiche au patron', 'WhatsApp'),

@@ -29,7 +29,7 @@ export function FicheDocument({ b }: { b: Bijou }) {
       <div style={{ height: 1, background: 'var(--or)', opacity: 0.45 }} />
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
         <h1 className="h1" style={{ fontSize: 'clamp(34px, 4vw, 48px)', lineHeight: 1 }}>{f.nom}</h1>
-        <span style={{ fontSize: 14, color: 'var(--gris)' }}>{f.client} · {f.travail} · livraison {f.livraison}</span>
+        <span style={{ fontSize: 14, color: 'var(--gris)' }}>{f.type} · {f.client} · {f.travail} · livraison {f.livraison}</span>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 14 }}>
@@ -74,7 +74,7 @@ export function FicheDocument({ b }: { b: Bijou }) {
               <BarreTemps pct={(t.minutes / total) * 100} couleur={t.couleur} h={5} />
             </div>
           ))}
-          {f.temps.length === 0 && <span className="muted" style={{ fontSize: 13 }}>Aucun temps pointé.</span>}
+          {f.temps.length === 0 && <span className="muted" style={{ fontSize: 13 }}>Aucune heure notée.</span>}
         </section>
       </div>
 
@@ -120,6 +120,7 @@ export function FicheApercu({ b }: { b: Bijou }) {
       </div>
       <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 14px', fontSize: 12 }}>
         <dt className="muted">Client</dt><dd style={{ margin: 0, textAlign: 'right' }}>{f.client}</dd>
+        <dt className="muted">Type</dt><dd style={{ margin: 0, textAlign: 'right' }}>{f.type}</dd>
         <dt className="muted">Travail</dt><dd style={{ margin: 0, textAlign: 'right' }}>{f.travail}</dd>
         <dt className="muted">Métaux</dt><dd style={{ margin: 0, textAlign: 'right' }}>{f.metaux.map((m) => `${m.court} ${m.poids}`).join(' · ') || '—'}</dd>
         <dt className="muted">Pierres</dt><dd style={{ margin: 0, textAlign: 'right' }}>{f.pierres.map((p) => `${p.label} ${p.detail}`).join(' · ') || '—'}</dd>

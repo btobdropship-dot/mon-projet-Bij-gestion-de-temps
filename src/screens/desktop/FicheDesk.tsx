@@ -57,7 +57,7 @@ export default function FicheDesk() {
               </p>
               {ajout && (
                 <>
-                  <Link to={`/pointage?bijou=${b.id}`} className="btn btn-primary"><IPlus size={18} />Ajouter mon temps</Link>
+                  <Link to={`/heures?bijou=${b.id}`} className="btn btn-primary"><IPlus size={18} />Ajouter mes heures</Link>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 8 }}>
                     <button className="btn btn-ghost" style={{ padding: '0 8px', fontSize: 13 }} onClick={() => setDlg('metal')}>+ Métal</button>
                     <button className="btn btn-ghost" style={{ padding: '0 8px', fontSize: 13 }} onClick={() => setDlg('pierre')}>+ Pierre</button>
@@ -110,7 +110,7 @@ export default function FicheDesk() {
       {dlg === 'modifier' && (
         <FormFiche
           titre="Modifier la fiche"
-          initial={{ nom: b.nom, client: b.client, typeTravail: b.typeTravail, forme: b.forme, dateLivraison: b.dateLivraison, notes: b.notes }}
+          initial={{ nom: b.nom, client: b.client, reference: b.reference, typePerso: b.typePerso, typeTravail: b.typeTravail, forme: b.forme, dateLivraison: b.dateLivraison, notes: b.notes }}
           onClose={() => setDlg(null)}
           onValider={(d) => {
             agir(() => modifierBijou(b.id, d), 'Fiche modifiée');

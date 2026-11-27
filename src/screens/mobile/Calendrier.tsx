@@ -84,7 +84,7 @@ export default function Calendrier() {
               <ISuivant size={16} style={{ color: 'var(--or)' }} />
             </Link>
           ))}
-          {entrees.length === 0 && <p className="empty">Rien de pointé ce jour-là.</p>}
+          {entrees.length === 0 && <p className="empty">Aucune heure notée ce jour-là.</p>}
         </section>
       </div>
       <BottomNav />

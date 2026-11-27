@@ -8,7 +8,7 @@ export function BottomNav() {
     <nav className="bottom-nav no-print" aria-label="Navigation principale">
       <NavLink to="/" end className={cls}><IAccueil size={22} />Accueil</NavLink>
       <NavLink to="/calendrier" className={cls}><ICalendrier size={22} />Calendrier</NavLink>
-      <Link to="/pointage" className="fab" aria-label="Pointer du temps"><IPlus size={24} /></Link>
+      <Link to="/?nouveau=1" className="fab" aria-label="Nouveau bijou"><IPlus size={24} /></Link>
       <NavLink to="/envoyer" className={cls}><IEnvoyer size={22} />Envoyer</NavLink>
       <NavLink to="/fiches" className={cls}><IFiche size={22} />Fiches</NavLink>
     </nav>

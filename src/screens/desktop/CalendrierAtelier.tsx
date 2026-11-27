@@ -42,7 +42,7 @@ export default function CalendrierAtelier() {
               </Link>
             );
           })}
-          {lignes.length === 0 && <p className="empty">Rien de pointé ce jour-là.</p>}
+          {lignes.length === 0 && <p className="empty">Aucune heure notée ce jour-là.</p>}
         </section>
       </div>
     </>

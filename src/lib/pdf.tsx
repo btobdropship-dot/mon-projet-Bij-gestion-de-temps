@@ -80,7 +80,7 @@ function FichePdf({ f }: { f: ContenuFiche }) {
         <View style={s.filetOr} />
         <Text style={s.titre}>{f.nom}</Text>
         <Text style={s.sousTitre}>
-          {f.client} · {f.travail} · livraison {f.livraison} · fiche de {f.auteur}
+          {f.type} · {f.client} · {f.travail} · livraison {f.livraison} · fiche de {f.auteur}
         </Text>
 
         <View style={s.photos}>
@@ -128,7 +128,7 @@ function FichePdf({ f }: { f: ContenuFiche }) {
           </View>
           <View style={s.col}>
             <Text style={s.rubrique}>Temps par personne</Text>
-            {f.temps.length === 0 && <Text style={s.petit}>Aucun temps pointé.</Text>}
+            {f.temps.length === 0 && <Text style={s.petit}>Aucune heure notée.</Text>}
             {f.temps.map((t, i) => (
               <View key={i}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

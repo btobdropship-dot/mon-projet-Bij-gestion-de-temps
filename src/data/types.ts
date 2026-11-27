@@ -14,7 +14,8 @@ export interface Utilisateur {
 export type TypeTravail = 'creation' | 'reparation' | 'transformation' | 'mise_a_taille' | 'autre';
 export type Statut = 'en_cours' | 'termine';
 /** Silhouette utilisée tant qu'aucune photo n'existe. */
-export type Forme = 'bague' | 'alliance' | 'pendentif' | 'creoles' | 'chevaliere' | 'bracelet' | 'autre';
+/** Identifiant d'un type du catalogue (voir data/catalogue.ts). */
+export type Forme = string;
 
 export interface Bijou {
   id: string;
@@ -23,6 +24,8 @@ export interface Bijou {
   client: string;
   typeTravail: TypeTravail;
   forme: Forme;
+  /** Nom de type libre quand le catalogue ne suffit pas (« Autre »). */
+  typePerso?: string;
   dateLivraison: string; // ISO date
   statut: Statut;
   auteurId: string;

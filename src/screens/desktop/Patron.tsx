@@ -7,7 +7,8 @@ import { fmtDuree, fmtJourCourt, fmtJourLong, fmtJourSemaine, fmtPoids, isoJour,
 import { Avatar } from '../../components/Bits';
 import { IRecherche } from '../../components/Icons';
 import { JewelArt } from '../../components/JewelArt';
-import { FORMES } from '../../lib/format';
+import { familleDe } from '../../data/catalogue';
+import { libelleType } from '../../components/JewelArt';
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
@@ -25,13 +26,13 @@ function CarteProduit({ b, i }: { b: Bijou; i: number }) {
       className="oj-card oj-rise carte-produit"
       style={{ background: 'var(--papier)', border: '1px solid var(--filet)', borderRadius: 22, overflow: 'hidden', textDecoration: 'none', display: 'flex', flexDirection: 'column', animationDelay: `${(0.05 + i * 0.07).toFixed(2)}s` }}
     >
-      <div style={{ height: 170, background: FORMES[b.forme].fond, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
+      <div style={{ height: 170, background: familleDe(b.forme).fond, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
         {photo ? <img src={photo} alt="" className="art" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span className="art" style={{ display: 'flex' }}><JewelArt forme={b.forme} size={96} sw={1.1} /></span>}
         <span style={{ position: 'absolute', top: 12, left: 12, fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 999, background: fini ? 'var(--noir)' : urgent ? 'var(--bordeaux)' : 'var(--papier)', color: fini ? 'var(--or-clair)' : urgent ? 'var(--papier)' : 'var(--gris-fonce)' }}>{badge}</span>
         <span style={{ position: 'absolute', bottom: 12, right: 12, fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 999, background: 'rgba(255,253,249,.9)', color: 'var(--bordeaux-profond)' }}>{fmtDuree(tempsTotal(base, b.id))}</span>
       </div>
       <div style={{ padding: '16px 18px 18px', display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
-        <span style={{ fontSize: 11, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--or-fonce)' }}>{b.reference} · {TRAVAUX[b.typeTravail]}</span>
+        <span style={{ fontSize: 11, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--or-fonce)' }}>{b.reference} · {libelleType(b)} · {TRAVAUX[b.typeTravail]}</span>
         <span className="serif" style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.1 }}>{b.nom}</span>
         <span style={{ fontSize: 13, color: 'var(--gris)' }}>{b.client}</span>
         <span style={{ fontSize: 12, color: 'var(--gris-fonce)', display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -67,7 +68,7 @@ export default function Patron({ ongletInitial = 'cours' }: { ongletInitial?: 'c
   const l = listesAtelier(base);
   const filtre = (b: Bijou) =>
     (qui === 'tous' || equipe(base, b.id).some((u) => u.id === qui)) &&
-    (!q || norm(`${b.nom} ${b.client} ${b.reference}`).includes(norm(q)));
+    (!q || norm(`${b.nom} ${b.client} ${b.reference} ${libelleType(b)}`).includes(norm(q)));
   const enCours = l.enCours.filter(filtre);
   const termines = l.termines.filter(filtre);
   const items = onglet === 'cours' ? enCours : termines;
@@ -85,7 +86,7 @@ export default function Patron({ ongletInitial = 'cours' }: { ongletInitial?: 'c
         <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, padding: '0 16px', borderRadius: 14, border: '1px solid var(--filet-fort)', background: 'var(--papier)', minWidth: 260, fontSize: 14, color: 'var(--gris)' }}>
           <IRecherche size={18} />
           <span className="sr">Rechercher</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Client, référence, bijou…" style={{ border: 0, outline: 0, background: 'transparent', fontSize: 14, flex: 1, color: 'var(--noir)', minHeight: 44 }} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Client, référence, type (ex. diadème)…" style={{ border: 0, outline: 0, background: 'transparent', fontSize: 14, flex: 1, color: 'var(--noir)', minHeight: 44 }} />
         </label>
       </header>
 

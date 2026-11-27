@@ -5,7 +5,7 @@ import type { Bijou } from '../data/types';
 import { fmtDuree, fmtJourCourt, livraisonRelative, METAUX, TRAVAUX } from '../lib/format';
 import { PastilleMetal } from './Bits';
 import { ICoche } from './Icons';
-import { Vignette } from './JewelArt';
+import { libelleType, Vignette } from './JewelArt';
 
 export function TagsMetaux({ bijouId }: { bijouId: string }) {
   const { base } = useStore();
@@ -32,7 +32,7 @@ export function CarteBijou({ b, mode, classe = '' }: { b: Bijou; mode: 'mien' | 
   const auteur = utilisateur(base, b.auteurId);
   const sousTitre =
     mode === 'mien'
-      ? `${b.client} · ${b.reference} · ${TRAVAUX[b.typeTravail]}`
+      ? `${b.client} · ${libelleType(b)} · ${TRAVAUX[b.typeTravail]}`
       : mode === 'collegue'
         ? `Créé par ${auteur.prenom} · ${b.client}`
         : `${b.client} · ${TRAVAUX[b.typeTravail]} · terminée le ${fmtJourCourt(b.termineLe ?? b.creeLe)}`;

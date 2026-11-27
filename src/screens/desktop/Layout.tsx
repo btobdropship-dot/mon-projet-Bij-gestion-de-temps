@@ -31,7 +31,7 @@ export function DeskLayout({ children }: { children: ReactNode }) {
             <>
               <NavLink to="/" end className={cls}><ICalendrier size={18} style={{ color: 'var(--or-clair)' }} />Mon atelier</NavLink>
               <NavLink to="/fiches" className={cls}><IFiche size={18} />Fiches</NavLink>
-              <NavLink to="/pointage" className={cls}><IPlus size={18} />Pointer du temps</NavLink>
+              <NavLink to="/heures" className={cls}><IPlus size={18} />Ajouter des heures</NavLink>
             </>
           )}
         </nav>

@@ -1,4 +1,9 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { aContribue } from '../../data/selectors';
+import { FormFiche } from '../../components/FormFiche';
+import { PileProjets } from '../../components/PileProjets';
+import { useAction } from '../../components/Toast';
 import { useStore } from '../../data/store';
 import { bijouxDuJour, listesEmploye, metauxDe, photoPrincipale, tempsDe, tempsTotal, utilisateur } from '../../data/selectors';
 import { fmtDuree, fmtJourCourt, fmtJourLong, isoJour, livraisonRelative, METAUX, TRAVAUX } from '../../lib/format';
@@ -33,9 +38,13 @@ function Ligne({ b, collegue }: { b: Bijou; collegue?: boolean }) {
 }
 
 export default function Atelier() {
-  const { base, moi } = useStore();
+  const { base, moi, creerBijou } = useStore();
+  const agir = useAction();
+  const [nouveau, setNouveau] = useState(false);
   const auj = isoJour();
   const l = listesEmploye(base, moi.id);
+  const projets = [...l.enCours, ...l.collegues.filter((b) => aContribue(base, b.id, moi.id))].sort((a, c) => a.dateLivraison.localeCompare(c.dateLivraison));
+  const autres = l.collegues.filter((b) => !projets.includes(b));
   const total = bijouxDuJour(base, auj, moi.id).reduce((s, x) => s + x.minutes, 0);
   return (
     <>
@@ -49,7 +58,7 @@ export default function Atelier() {
             <span style={{ fontSize: 12, color: 'var(--gris)' }}>Aujourd'hui</span>
             <strong className="serif" style={{ fontSize: 24, color: 'var(--bordeaux-profond)' }}>{fmtDuree(total)}</strong>
           </div>
-          <Link to="/pointage" className="btn btn-primary" style={{ minHeight: 50 }}><IPlus size={18} />Pointer du temps</Link>
+          <button className="btn btn-primary" style={{ minHeight: 50 }} onClick={() => setNouveau(true)}><IPlus size={18} />Nouveau bijou</button>
         </div>
       </header>
 
@@ -59,14 +68,13 @@ export default function Atelier() {
         </div>
         <div style={{ flex: '2 1 340px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 22 }}>
           <section className="oj-rise oj-d2" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <h2 className="h1" style={{ fontSize: 26 }}>En cours <span style={{ fontFamily: 'var(--sans)', fontSize: 13, color: 'var(--gris)' }}>· mes fiches</span></h2>
-            {l.enCours.map((b) => <Ligne key={b.id} b={b} />)}
-            {l.enCours.length === 0 && <p className="empty">Aucune fiche en cours.</p>}
+            <h2 className="h1" style={{ fontSize: 26 }}>Mes projets <span style={{ fontFamily: 'var(--sans)', fontSize: 13, color: 'var(--gris)' }}>· {projets.length} en cours</span></h2>
+            <PileProjets key={projets.length} bijoux={projets} />
           </section>
           <section className="oj-rise oj-d3" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <h2 className="h1" style={{ fontSize: 26 }}>Collègues <span style={{ fontFamily: 'var(--sans)', fontSize: 13, color: 'var(--gris)' }}>· ajout seulement</span></h2>
-            {l.collegues.map((b) => <Ligne key={b.id} b={b} collegue />)}
-            {l.collegues.length === 0 && <p className="empty">Aucune fiche de collègue en cours.</p>}
+            <h2 className="h1" style={{ fontSize: 26 }}>Autres fiches <span style={{ fontFamily: 'var(--sans)', fontSize: 13, color: 'var(--gris)' }}>· ajout seulement</span></h2>
+            {autres.map((b) => <Ligne key={b.id} b={b} collegue />)}
+            {autres.length === 0 && <p className="empty">Vous travaillez sur toutes les fiches en cours.</p>}
           </section>
           <section className="oj-rise oj-d4" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <h2 className="h1" style={{ fontSize: 26 }}>Terminés</h2>
@@ -86,6 +94,23 @@ export default function Atelier() {
           </section>
         </div>
       </div>
+      {nouveau && (
+        <FormFiche
+          titre="Nouveau bijou"
+          onClose={() => setNouveau(false)}
+          onValider={(d) => {
+            const id = agir(() => creerBijou(d), 'Fiche créée');
+            if (id) {
+              try {
+                localStorage.setItem('oj-projet-ouvert', id);
+              } catch {
+                /* ignoré */
+              }
+            }
+            setNouveau(false);
+          }}
+        />
+      )}
     </>
   );
 }
