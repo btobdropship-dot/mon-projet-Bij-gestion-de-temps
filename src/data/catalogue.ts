@@ -1,132 +1,200 @@
 /**
- * Catalogue des types de bijoux : libellé, famille, mots-clés pour la recherche
- * et petite icône au trait (viewBox 64 × 64, trait hérité du parent).
+ * Catalogue des types de bijoux : libellé, famille, mots du nom qui le désignent
+ * et dessin au trait fin (viewBox 64 × 64). Le trait vient du parent ;
+ * les reflets utilisent `currentColor`, que le parent règle sur la même couleur.
  */
 export interface TypeBijou {
   id: string;
   label: string;
   famille: string;
-  mots?: string;
+  /** Mots (sans accents, minuscules) qui, trouvés dans le nom du bijou, désignent ce type. */
+  mots: string[];
   svg: string;
 }
 
 export const FAMILLES: { id: string; label: string; fond: string; bord: string; trait: string }[] = [
   { id: 'bagues', label: 'Bagues', fond: '#F1E6D8', bord: '#D9C3A0', trait: '#8A6A35' },
-  { id: 'cou', label: 'Colliers et pendentifs', fond: '#F3E3DD', bord: '#DDB7AA', trait: '#9A5A4A' },
-  { id: 'oreilles', label: "Boucles d'oreilles", fond: '#ECEDEF', bord: '#C4C8CD', trait: '#6E737A' },
-  { id: 'poignet', label: 'Bracelets', fond: '#E8ECE4', bord: '#C2CCBA', trait: '#5E6B57' },
-  { id: 'tete', label: 'Tête et cheveux', fond: '#EEE6F0', bord: '#D3C2D8', trait: '#7A5A82' },
-  { id: 'broches', label: 'Broches et épingles', fond: '#EFE6D9', bord: '#D9C9B2', trait: '#7A5C2E' },
-  { id: 'homme', label: 'Accessoires et montres', fond: '#E6E9EE', bord: '#C3CAD4', trait: '#4E5A6B' },
-  { id: 'corps', label: 'Corps et piercing', fond: '#F2E8E0', bord: '#DCCBBB', trait: '#8A6A55' },
-  { id: 'symboles', label: 'Médailles et symboles', fond: '#F1E6D8', bord: '#D9C3A0', trait: '#8A6A35' },
+  { id: 'colliers', label: 'Colliers', fond: '#F3E3DD', bord: '#DDB7AA', trait: '#9A5A4A' },
+  { id: 'pendentifs', label: 'Pendentifs', fond: '#EEDFE8', bord: '#D6BACB', trait: '#83506E' },
+  { id: 'oreilles', label: "Boucles d'oreilles", fond: '#ECEDEF', bord: '#C4C8CD', trait: '#5E646B' },
+  { id: 'bracelets', label: 'Bracelets', fond: '#E8ECE4', bord: '#C2CCBA', trait: '#55634F' },
+  { id: 'speciaux', label: 'Bijoux spéciaux', fond: '#E6E9EE', bord: '#C3CAD4', trait: '#4E5A6B' },
   { id: 'autres', label: 'Autres', fond: '#EFE6D9', bord: '#D9C9B2', trait: '#7A5C2E' },
 ];
 
-/** Perles réparties le long d'un cercle ou d'une courbe. */
-const perlesCercle = (cx: number, cy: number, r: number, n: number, t: number, de = 0, a = Math.PI * 2) =>
-  Array.from({ length: n }, (_, i) => {
-    const ang = de + (a * i) / (a >= Math.PI * 2 ? n : n - 1);
-    return `<circle cx="${(cx + r * Math.cos(ang)).toFixed(1)}" cy="${(cy + r * Math.sin(ang)).toFixed(1)}" r="${t}"/>`;
+// ---------- petits éléments de dessin ----------
+/** Teinte légère (reflet de métal) */
+const T = 'fill="currentColor" fill-opacity=".13" stroke="none"';
+/** Éclat (petite étoile de reflet) */
+const eclat = (x: number, y: number, r = 2.6) =>
+  `<path d="M${x} ${y - r}L${x + r * 0.28} ${y - r * 0.28}L${x + r} ${y}L${x + r * 0.28} ${y + r * 0.28}L${x} ${y + r}L${x - r * 0.28} ${y + r * 0.28}L${x - r} ${y}L${x - r * 0.28} ${y - r * 0.28}Z" fill="currentColor" fill-opacity=".55" stroke="none"/>`;
+/** Reflet en arc, trait léger */
+const reflet = (d: string) => `<path d="${d}" stroke-opacity=".45" stroke-width=".9" fill="none"/>`;
+/** Ellipse en chemin (pour remplir un anneau en evenodd) */
+const ell = (cx: number, cy: number, rx: number, ry: number) =>
+  `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`;
+/** Anneau de bague (bande teintée + contours) */
+const anneau = (cx: number, cy: number, rx: number, ry: number, ep: number) =>
+  `<path d="${ell(cx, cy, rx, ry)} ${ell(cx, cy, rx - ep, ry - ep)}" fill-rule="evenodd" ${T}/>` +
+  `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx - ep}" ry="${ry - ep}"/>`;
+/** Brillant vu de profil : couronne, table, facettes, culasse */
+const brillant = (cx: number, top: number, w: number) => {
+  const h = w * 0.36;
+  const g = top + h;
+  const p = g + w * 0.5;
+  const l = cx - w / 2;
+  const r = cx + w / 2;
+  const tl = cx - w * 0.24;
+  const tr = cx + w * 0.24;
+  return (
+    `<path d="M${l} ${g}L${tl} ${top}H${tr}L${r} ${g}L${cx} ${p}Z" fill="currentColor" fill-opacity=".08"/>` +
+    `<path d="M${l} ${g}H${r}M${tl} ${top}L${cx - w * 0.1} ${g}L${cx} ${top}L${cx + w * 0.1} ${g}L${tr} ${top}M${cx - w * 0.1} ${g}L${cx} ${p}L${cx + w * 0.1} ${g}" stroke-width=".8"/>`
+  );
+};
+/** Pierre ronde vue de face : contour, table octogonale, rayons */
+const pierre = (cx: number, cy: number, r: number) => {
+  const t = r * 0.5;
+  const oct = Array.from({ length: 8 }, (_, i) => {
+    const a = (Math.PI / 4) * i + Math.PI / 8;
+    return `${(cx + t * Math.cos(a)).toFixed(2)} ${(cy + t * Math.sin(a)).toFixed(2)}`;
+  });
+  const rayons = Array.from({ length: 8 }, (_, i) => {
+    const a = (Math.PI / 4) * i + Math.PI / 8;
+    return `M${(cx + t * Math.cos(a)).toFixed(2)} ${(cy + t * Math.sin(a)).toFixed(2)}L${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
   }).join('');
-const perlesArc = (n: number, t: number, x0 = 12, x1 = 52, y0 = 14, creux = 34) =>
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="currentColor" fill-opacity=".07"/><path d="M${oct.join('L')}Z${rayons}" stroke-width=".7"/>`;
+};
+/** Maillons de chaîne le long d'une courbe y = f(x) */
+const maillons = (x0: number, x1: number, f: (x: number) => number, n: number, rx = 2.6, ry = 1.6) =>
   Array.from({ length: n }, (_, i) => {
-    const u = i / (n - 1);
-    const x = x0 + (x1 - x0) * u;
-    const y = y0 + creux * 4 * u * (1 - u);
-    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${t}"/>`;
+    const x = x0 + ((x1 - x0) * i) / (n - 1);
+    const y = f(x);
+    const a = (Math.atan((f(x + 0.5) - f(x - 0.5)) / 1) * 180) / Math.PI;
+    return `<ellipse cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" rx="${i % 2 ? rx : rx * 0.92}" ry="${i % 2 ? ry * 0.55 : ry}" transform="rotate(${a.toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})" stroke-width=".9"/>`;
   }).join('');
-
-const ANNEAU = '<circle cx="32" cy="42" r="14"/><circle cx="32" cy="42" r="10.5"/>';
+/** Perle avec son reflet */
+const perle = (cx: number, cy: number, r: number) =>
+  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="currentColor" fill-opacity=".09"/><circle cx="${(cx - r * 0.35).toFixed(2)}" cy="${(cy - r * 0.35).toFixed(2)}" r="${(r * 0.28).toFixed(2)}" fill="currentColor" fill-opacity=".45" stroke="none"/>`;
+const arc = (x0: number, x1: number, y0: number, creux: number) => (x: number) => {
+  const u = (x - x0) / (x1 - x0);
+  return y0 + creux * 4 * u * (1 - u);
+};
 
 export const TYPES: TypeBijou[] = [
-  // Bagues
-  { id: 'bague', label: 'Bague solitaire', famille: 'bagues', mots: 'diamant pierre', svg: '<circle cx="32" cy="40" r="15"/><circle cx="32" cy="40" r="11.5"/><path d="M25 24l7-10 7 10-7 5z"/><path d="M25 24h14"/>' },
-  { id: 'bague_fiancailles', label: 'Bague de fiançailles', famille: 'bagues', mots: 'halo entourage', svg: `${ANNEAU}<circle cx="32" cy="21" r="7"/><circle cx="32" cy="21" r="3"/>` },
-  { id: 'alliance', label: 'Alliance', famille: 'bagues', mots: 'mariage anneau pavée', svg: '<circle cx="32" cy="34" r="17"/><circle cx="32" cy="34" r="12.5"/><circle cx="20" cy="22" r="1.4"/><circle cx="26" cy="18.6" r="1.4"/><circle cx="32" cy="17.4" r="1.4"/><circle cx="38" cy="18.6" r="1.4"/><circle cx="44" cy="22" r="1.4"/>' },
-  { id: 'alliance_eternite', label: 'Alliance tour complet', famille: 'bagues', mots: 'éternité pavée', svg: `<circle cx="32" cy="32" r="19"/><circle cx="32" cy="32" r="12"/>${perlesCercle(32, 32, 15.5, 14, 1.4)}` },
-  { id: 'chevaliere', label: 'Chevalière', famille: 'bagues', mots: 'homme blason gravure', svg: '<rect x="21" y="14" width="22" height="15" rx="5"/><path d="M21 24c-6 4-9 9-9 15a20 20 0 0040 0c0-6-3-11-9-15"/><path d="M17 40a15 15 0 0030 0"/>' },
-  { id: 'toi_et_moi', label: 'Bague toi et moi', famille: 'bagues', mots: 'deux pierres duo', svg: `${ANNEAU}<circle cx="25" cy="24" r="5.5"/><circle cx="39" cy="24" r="5.5"/>` },
-  { id: 'trilogie', label: 'Bague trilogie', famille: 'bagues', mots: 'trois pierres', svg: `${ANNEAU}<circle cx="22" cy="27" r="4"/><circle cx="32" cy="22" r="5.5"/><circle cx="42" cy="27" r="4"/>` },
-  { id: 'bague_cocktail', label: 'Bague cocktail', famille: 'bagues', mots: 'grosse pierre', svg: `${ANNEAU}<ellipse cx="32" cy="24" rx="13" ry="8.5"/><ellipse cx="32" cy="24" rx="6.5" ry="4"/>` },
-  { id: 'bague_marquise', label: 'Bague marquise', famille: 'bagues', mots: 'navette', svg: `${ANNEAU}<path d="M19 26q13-15 26 0q-13 15-26 0z"/>` },
-  { id: 'bague_dome', label: 'Bague dôme', famille: 'bagues', mots: 'boule pavage', svg: `${ANNEAU}<path d="M19 31a13 13 0 0126 0z"/>` },
-  { id: 'bague_jonc', label: 'Bague jonc', famille: 'bagues', mots: 'anneau large bandeau', svg: '<ellipse cx="32" cy="34" rx="19" ry="17"/><ellipse cx="32" cy="34" rx="12.5" ry="11.5"/>' },
-  { id: 'bague_empilable', label: 'Bagues empilables', famille: 'bagues', mots: 'fines midi phalange', svg: '<ellipse cx="32" cy="42" rx="15" ry="5"/><ellipse cx="32" cy="32" rx="15" ry="5"/><ellipse cx="32" cy="22" rx="15" ry="5"/>' },
-  { id: 'bague_ouverte', label: 'Bague ouverte', famille: 'bagues', mots: 'réglable', svg: '<path d="M22 44a13 13 0 1 0 8-14"/><circle cx="29" cy="28" r="4"/><circle cx="20" cy="41" r="4"/>' },
-  // Cou
-  { id: 'pendentif', label: 'Pendentif', famille: 'cou', mots: 'goutte', svg: '<circle cx="32" cy="10" r="2.5"/><path d="M32 12.5v8"/><path d="M32 22c-8 10-11 15-11 20a11 11 0 0022 0c0-5-3-10-11-20z"/>' },
-  { id: 'collier', label: 'Collier', famille: 'cou', svg: '<path d="M10 12q22 44 44 0"/><circle cx="32" cy="35" r="3.5"/>' },
-  { id: 'ras_du_cou', label: 'Ras-du-cou', famille: 'cou', mots: 'choker', svg: '<path d="M12 18q20 20 40 0"/><path d="M12 25q20 20 40 0"/>' },
-  { id: 'sautoir', label: 'Sautoir', famille: 'cou', mots: 'long', svg: '<path d="M20 6q-8 42 12 52q20-10 12-52"/>' },
-  { id: 'chaine', label: 'Chaîne', famille: 'cou', mots: 'maille forçat gourmette', svg: '<ellipse cx="15" cy="32" rx="7" ry="4.5"/><ellipse cx="26.5" cy="32" rx="7" ry="4.5"/><ellipse cx="38" cy="32" rx="7" ry="4.5"/><ellipse cx="49.5" cy="32" rx="7" ry="4.5"/>' },
-  { id: 'collier_perles', label: 'Collier de perles', famille: 'cou', mots: 'rang perle', svg: perlesArc(11, 2.6, 10, 54, 12, 38) },
-  { id: 'riviere', label: 'Collier rivière', famille: 'cou', mots: 'diamants', svg: `<path d="M10 12q22 44 44 0"/>${perlesArc(9, 1.8, 14, 50, 19, 26)}` },
-  { id: 'medaillon', label: 'Médaillon', famille: 'cou', mots: 'ouvrant photo locket', svg: '<circle cx="32" cy="9" r="2.5"/><path d="M32 11.5v6"/><ellipse cx="32" cy="37" rx="13" ry="16"/><ellipse cx="32" cy="37" rx="8" ry="11"/>' },
-  { id: 'lariat', label: 'Collier en Y', famille: 'cou', mots: 'lariat', svg: '<path d="M12 10q20 30 40 0"/><path d="M32 25v22"/><circle cx="32" cy="51" r="3.5"/>' },
-  { id: 'plastron', label: 'Plastron', famille: 'cou', mots: 'collier de soirée', svg: '<path d="M10 12q22 22 44 0"/><path d="M14 18q18 26 36 0"/><path d="M21 27l3 12M32 31v15M43 27l-3 12"/>' },
-  { id: 'torque', label: 'Torque', famille: 'cou', mots: 'collier rigide', svg: '<path d="M13 18a19 19 0 0 0 38 0"/><circle cx="13" cy="18" r="3"/><circle cx="51" cy="18" r="3"/>' },
-  // Oreilles
-  { id: 'creoles', label: 'Créoles', famille: 'oreilles', mots: 'anneaux', svg: '<circle cx="21" cy="36" r="11"/><circle cx="43" cy="36" r="11"/><path d="M21 25v-6M43 25v-6"/>' },
-  { id: 'puces', label: "Puces d'oreilles", famille: 'oreilles', mots: 'clous boutons', svg: '<circle cx="21" cy="32" r="7"/><circle cx="43" cy="32" r="7"/><circle cx="21" cy="32" r="2.5"/><circle cx="43" cy="32" r="2.5"/>' },
-  { id: 'pendants', label: "Pendants d'oreilles", famille: 'oreilles', mots: 'pendantes', svg: '<circle cx="20" cy="12" r="2.5"/><circle cx="44" cy="12" r="2.5"/><path d="M20 15v10M44 15v10"/><path d="M20 25l-5 12 5 11 5-11z"/><path d="M44 25l-5 12 5 11 5-11z"/>' },
-  { id: 'dormeuses', label: 'Dormeuses', famille: 'oreilles', mots: 'crochet', svg: '<path d="M14 16a6 6 0 0 1 12 0v14"/><circle cx="26" cy="36" r="5"/><path d="M36 16a6 6 0 0 1 12 0v14"/><circle cx="48" cy="36" r="5"/>' },
-  { id: 'chandelier', label: 'Boucles chandelier', famille: 'oreilles', mots: 'lustre', svg: '<path d="M32 8v6"/><path d="M20 18h24l-4 10H24z"/><path d="M22 28v10M32 28v16M42 28v10"/><circle cx="22" cy="41" r="2.5"/><circle cx="32" cy="47" r="2.5"/><circle cx="42" cy="41" r="2.5"/>' },
-  { id: 'ear_cuff', label: "Bijou d'oreille", famille: 'oreilles', mots: 'ear cuff bague oreille', svg: '<path d="M40 8c-15 0-21 13-19 25 2 11 10 18 16 21"/><path d="M36 22a6 6 0 0 1 0 12"/>' },
-  { id: 'grimpeur', label: "Grimpant d'oreille", famille: 'oreilles', mots: 'ear climber', svg: '<circle cx="28" cy="52" r="3.5"/><circle cx="35" cy="41" r="3"/><circle cx="40" cy="30" r="2.6"/><circle cx="42" cy="19" r="2.2"/><path d="M28 48l6-5 5-9 2-11"/>' },
-  // Poignet
-  { id: 'bracelet', label: 'Bracelet jonc', famille: 'poignet', mots: 'rigide ouvrant', svg: '<ellipse cx="32" cy="32" rx="21" ry="13"/><ellipse cx="32" cy="32" rx="16" ry="9"/>' },
-  { id: 'manchette', label: 'Manchette', famille: 'poignet', mots: 'large', svg: '<path d="M11 22q21-10 42 0v20q-21 10-42 0z"/><path d="M11 32q21-8 42 0"/>' },
-  { id: 'gourmette', label: 'Gourmette', famille: 'poignet', mots: 'plaque gravure prénom', svg: '<path d="M6 38q26-16 52 0" stroke-dasharray="4 3"/><rect x="22" y="23" width="20" height="9" rx="2.5"/>' },
-  { id: 'bracelet_chaine', label: 'Bracelet chaîne', famille: 'poignet', mots: 'maille', svg: '<ellipse cx="32" cy="32" rx="21" ry="13" stroke-dasharray="6 3"/>' },
-  { id: 'breloques', label: 'Bracelet à breloques', famille: 'poignet', mots: 'charms', svg: '<ellipse cx="32" cy="24" rx="21" ry="10"/><path d="M20 33v6M32 34v6M44 33v6"/><circle cx="20" cy="42" r="3"/><path d="M29 43h6l-3 6z"/><rect x="41" y="39" width="6" height="6"/>' },
-  { id: 'tennis', label: 'Bracelet rivière', famille: 'poignet', mots: 'tennis diamants', svg: `<ellipse cx="32" cy="32" rx="21" ry="12"/>${Array.from({ length: 12 }, (_, i) => { const a = (Math.PI * 2 * i) / 12; return `<circle cx="${(32 + 21 * Math.cos(a)).toFixed(1)}" cy="${(32 + 12 * Math.sin(a)).toFixed(1)}" r="2"/>`; }).join('')}` },
-  { id: 'bracelet_perles', label: 'Bracelet de perles', famille: 'poignet', mots: 'perle', svg: perlesCercle(32, 32, 17, 12, 3.4) },
-  // Tête
-  { id: 'diademe', label: 'Diadème', famille: 'tete', mots: 'mariée cheveux', svg: '<path d="M10 46q22-12 44 0"/><path d="M14 42l6-12 6 8 6-16 6 16 6-8 6 12"/><circle cx="32" cy="18" r="2.5"/>' },
-  { id: 'tiare', label: 'Tiare', famille: 'tete', mots: 'mariée', svg: '<path d="M10 48q22-10 44 0"/><path d="M12 44q4-18 20-26q16 8 20 26"/><circle cx="32" cy="27" r="3.5"/><path d="M22 36q10-6 20 0"/>' },
-  { id: 'couronne', label: 'Couronne', famille: 'tete', svg: '<path d="M14 48h36"/><path d="M14 48l-2-26 10 10 10-16 10 16 10-10-2 26"/><circle cx="32" cy="14" r="2"/>' },
-  { id: 'peigne', label: 'Peigne de coiffure', famille: 'tete', mots: 'cheveux chignon', svg: '<path d="M12 20h40v9H12z"/><path d="M16 29v19M22 29v19M28 29v19M34 29v19M40 29v19M46 29v19"/>' },
-  { id: 'epingle_cheveux', label: 'Épingle à cheveux', famille: 'tete', mots: 'chignon', svg: '<path d="M27 56V22a5 5 0 0 1 10 0v34"/><circle cx="32" cy="13" r="6"/><circle cx="32" cy="13" r="2"/>' },
-  { id: 'barrette', label: 'Barrette', famille: 'tete', mots: 'pince cheveux', svg: '<rect x="9" y="25" width="46" height="13" rx="6.5"/><path d="M16 31.5h32"/>' },
-  { id: 'ferronniere', label: 'Ferronnière', famille: 'tete', mots: 'front', svg: '<path d="M8 22q24 9 48 0"/><path d="M32 30v4"/><path d="M32 34l-4 7 4 7 4-7z"/>' },
-  // Broches
-  { id: 'broche', label: 'Broche', famille: 'broches', svg: '<circle cx="32" cy="32" r="15"/><circle cx="32" cy="32" r="6"/><path d="M32 17v-6M32 53v-6M17 32h-6M53 32h-6M21.5 21.5l-4-4M42.5 42.5l4 4M42.5 21.5l4-4M21.5 42.5l-4 4"/>' },
-  { id: 'epingle', label: 'Épingle', famille: 'broches', mots: 'jabot', svg: '<path d="M12 52L48 16"/><circle cx="50" cy="14" r="5"/>' },
-  { id: 'epinglette', label: "Pin's", famille: 'broches', mots: 'épinglette insigne', svg: '<path d="M32 12l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/><path d="M32 46v10"/>' },
-  { id: 'fibule', label: 'Fibule', famille: 'broches', mots: 'antique', svg: '<path d="M12 42h40"/><path d="M12 42a20 20 0 0 1 40 0"/><circle cx="12" cy="42" r="3"/>' },
-  // Homme / montres
-  { id: 'boutons_manchette', label: 'Boutons de manchette', famille: 'homme', mots: 'chemise', svg: '<circle cx="21" cy="26" r="8"/><circle cx="43" cy="26" r="8"/><path d="M21 34v11M43 34v11M16 45h10M38 45h10"/>' },
-  { id: 'pince_cravate', label: 'Pince à cravate', famille: 'homme', svg: '<rect x="8" y="26" width="48" height="7" rx="3.5"/><path d="M14 33q18 6 36 0"/>' },
-  { id: 'epingle_cravate', label: 'Épingle de cravate', famille: 'homme', svg: '<path d="M32 18v40"/><circle cx="32" cy="13" r="5.5"/>' },
-  { id: 'montre', label: 'Montre', famille: 'homme', mots: 'bracelet montre horlogerie pile', svg: '<rect x="24" y="4" width="16" height="12" rx="2"/><rect x="24" y="48" width="16" height="12" rx="2"/><circle cx="32" cy="32" r="15"/><path d="M32 24v8l5 4"/>' },
-  { id: 'montre_gousset', label: 'Montre de gousset', famille: 'homme', mots: 'poche chaîne', svg: '<circle cx="30" cy="38" r="15"/><path d="M30 30v8l5 3"/><path d="M30 23v-5"/><circle cx="30" cy="15" r="3"/><path d="M33 15q12-6 20 4" stroke-dasharray="3 3"/>' },
-  { id: 'porte_cles', label: 'Porte-clés', famille: 'homme', svg: '<circle cx="21" cy="21" r="10"/><path d="M28 28l20 20M41 41l5-5M46 46l4-4"/>' },
-  // Corps
-  { id: 'anneau_nez', label: 'Anneau de nez', famille: 'corps', mots: 'piercing narine septum', svg: '<path d="M40 27a11 11 0 1 1-9 2"/><circle cx="31" cy="29" r="2.5"/>' },
-  { id: 'piercing_barre', label: 'Piercing barre', famille: 'corps', mots: 'barbell hélix', svg: '<path d="M18 32h28"/><circle cx="14" cy="32" r="4.5"/><circle cx="50" cy="32" r="4.5"/>' },
-  { id: 'piercing_nombril', label: 'Piercing nombril', famille: 'corps', svg: '<circle cx="32" cy="14" r="4.5"/><path d="M32 18.5v9"/><path d="M32 27l-6 10 6 12 6-12z"/>' },
-  { id: 'chaine_cheville', label: 'Chaîne de cheville', famille: 'corps', mots: 'cheville', svg: '<ellipse cx="32" cy="32" rx="22" ry="9" stroke-dasharray="4 3"/><circle cx="32" cy="45" r="3"/>' },
-  { id: 'chaine_taille', label: 'Chaîne de taille', famille: 'corps', mots: 'ventre', svg: '<path d="M6 22q26 16 52 0" stroke-dasharray="4 3"/><path d="M32 30v10"/><circle cx="32" cy="43" r="3"/>' },
-  { id: 'bague_orteil', label: "Bague d'orteil", famille: 'corps', mots: 'pied', svg: '<ellipse cx="32" cy="38" rx="13" ry="5.5"/><path d="M25 34l7-8 7 8"/>' },
-  // Symboles
-  { id: 'medaille', label: 'Médaille', famille: 'symboles', mots: 'baptême vierge gravure', svg: '<circle cx="32" cy="9" r="3"/><circle cx="32" cy="35" r="16"/><circle cx="32" cy="35" r="11"/>' },
-  { id: 'croix', label: 'Croix', famille: 'symboles', mots: 'religieux', svg: '<circle cx="32" cy="7" r="3"/><path d="M28 10h8v11h10v8H36v25h-8V29H18v-8h10z"/>' },
-  { id: 'chapelet', label: 'Chapelet', famille: 'symboles', mots: 'rosaire religieux', svg: `${perlesCercle(32, 22, 14, 14, 1.9)}<path d="M32 36v8M32 44v14M27 49h10"/>` },
-  { id: 'main_fatma', label: 'Main de Fatma', famille: 'symboles', mots: 'hamsa amulette', svg: '<path d="M21 52h22c4-6 5-14 5-22V18a3 3 0 0 0-6 0v12V12a3 3 0 0 0-6 0v18V12a3 3 0 0 0-6 0v18V18a3 3 0 0 0-6 0v12c0 8 0 16 3 22z"/><circle cx="32" cy="41" r="4"/>' },
-  { id: 'breloque', label: 'Breloque', famille: 'symboles', mots: 'charm coeur', svg: '<circle cx="32" cy="9" r="3"/><path d="M32 12v5"/><path d="M32 52S14 40 14 28a9 9 0 0 1 18-4 9 9 0 0 1 18 4c0 12-18 24-18 24z"/>' },
-  { id: 'etoile', label: 'Étoile', famille: 'symboles', mots: 'astre lune', svg: '<path d="M32 10l6 14 15 1-11 10 4 15-14-8-14 8 4-15-11-10 15-1z"/>' },
-  // Autres
-  { id: 'parure', label: 'Parure', famille: 'autres', mots: 'ensemble set', svg: '<path d="M12 12q20 22 40 0"/><circle cx="32" cy="26" r="3"/><circle cx="20" cy="45" r="9"/><circle cx="20" cy="45" r="6"/><path d="M44 37v5"/><circle cx="44" cy="46" r="4"/>' },
-  { id: 'objet', label: "Objet d'art", famille: 'autres', mots: 'boîte coffret orfèvrerie', svg: '<rect x="12" y="27" width="40" height="23" rx="3"/><path d="M10 27h44l-4-8H14z"/><circle cx="32" cy="38" r="3"/>' },
-  { id: 'lingot', label: 'Fonte / lingot', famille: 'autres', mots: 'recyclage métal', svg: '<path d="M12 46h40l-8-17H20z"/><path d="M20 29h24"/>' },
-  { id: 'autre', label: 'Autre', famille: 'autres', mots: 'divers', svg: '<path d="M32 12l14 14-14 26-14-26z"/><path d="M18 26h28M26 26l6-14 6 14-6 26"/>' },
+  // ---------- Bagues ----------
+  {
+    id: 'bague_simple', label: 'Bague', famille: 'bagues', mots: ['bague', 'anneau'],
+    svg: `${anneau(32, 36, 18, 19, 4.5)}${reflet('M17.5 31 A15 16 0 0 1 25 19.5')}${eclat(47, 18)}`,
+  },
+  {
+    id: 'bague', label: 'Solitaire', famille: 'bagues', mots: ['solitaire', 'bague de fiancailles', 'fiancailles'],
+    svg: `${anneau(32, 43, 14.5, 14, 3.2)}<path d="M24.5 23.5L28 30M39.5 23.5L36 30M27 31.5h10" stroke-width="1.1"/>${brillant(32, 12, 20)}${reflet('M20 42 A12 12 0 0 1 24.5 33.5')}${eclat(47, 12)}`,
+  },
+  {
+    id: 'alliance', label: 'Alliance', famille: 'bagues', mots: ['alliance'],
+    svg: `${anneau(32, 34, 19, 19, 5.5)}<ellipse cx="32" cy="34" rx="16.2" ry="16.2" stroke-width=".7" stroke-opacity=".55"/>${reflet('M16 28 A17 17 0 0 1 24 18.5')}${eclat(48, 17)}`,
+  },
+  {
+    id: 'chevaliere', label: 'Chevalière', famille: 'bagues', mots: ['chevaliere'],
+    svg: `<path d="M19 26c-6 4-9 9-9 15a22 21 0 0044 0c0-6-3-11-9-15" ${T}/><path d="M19 26c-6 4-9 9-9 15a22 21 0 0044 0c0-6-3-11-9-15"/><path d="M15.5 40a16.5 15 0 0033 0c0-4-2-8-5-11M20.5 29c-3 3-5 7-5 11"/><path d="M20 15h24a3 3 0 013 3v8a3 3 0 01-3 3H20a3 3 0 01-3-3v-8a3 3 0 013-3z" fill="currentColor" fill-opacity=".1"/><path d="M21.5 18.5h21v7h-21z" stroke-width=".7"/><path d="M27 24.5l2.5-5 2.5 5 2.5-5 2.5 5" stroke-width=".8"/>${eclat(49, 13)}`,
+  },
+  // ---------- Colliers ----------
+  {
+    id: 'collier', label: 'Collier', famille: 'colliers', mots: ['collier', 'chaine', 'chaine'],
+    svg: `${maillons(9, 55, arc(9, 55, 10, 34), 17)}<path d="M29.5 44.5l2.5 3 2.5-3-2.5-2.5z" fill="currentColor" fill-opacity=".18"/><circle cx="9" cy="9" r="1.6"/><circle cx="55" cy="9" r="1.6"/>${eclat(50, 30, 2.2)}`,
+  },
+  {
+    id: 'ras_du_cou', label: 'Ras-du-cou', famille: 'colliers', mots: ['ras du cou', 'ras-du-cou', 'choker'],
+    svg: `<path d="M9 20q23 22 46 0" /><path d="M9 26q23 22 46 0"/><path d="M9 20q23 22 46 0v6q-23 22-46 0z" ${T}/>${Array.from({ length: 7 }, (_, i) => { const x = 15 + i * 5.7; const y = arc(9, 55, 23, 22)(x); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.5" stroke-width=".7"/>`; }).join('')}<path d="M7 19v8M57 19v8"/>${eclat(32, 52, 2.4)}`,
+  },
+  {
+    id: 'sautoir', label: 'Sautoir', famille: 'colliers', mots: ['sautoir'],
+    svg: `<path d="M20 5q-9 30 6 40M44 5q9 30-6 40" stroke-dasharray="2.4 1.4"/><circle cx="32" cy="45.5" r="3.2" fill="currentColor" fill-opacity=".12"/><path d="M29.5 48l-2 10M31 48.5l-.8 10.5M33 48.5l.8 10.5M34.5 48l2 10" stroke-width=".8"/><path d="M27 58.5h10" stroke-width=".9"/>${eclat(50, 30, 2.2)}`,
+  },
+  {
+    id: 'collier_perles', label: 'Collier de perles', famille: 'colliers', mots: ['collier de perles', 'perles', 'perle'],
+    svg: `${Array.from({ length: 11 }, (_, i) => { const x = 10 + i * 4.4; return perle(x, arc(10, 54, 12, 34)(x), 2.4); }).join('')}<path d="M7.5 10.5l2 1M56.5 10.5l-2 1"/>`,
+  },
+  // ---------- Pendentifs ----------
+  {
+    id: 'pendentif', label: 'Pendentif', famille: 'pendentifs', mots: ['pendentif', 'medaille', 'medaillon', 'croix'],
+    svg: `<path d="M12 6l17 14M52 6L35 20" stroke-dasharray="2.2 1.3"/><path d="M29.5 17.5a2.8 3.6 0 015 0v5h-5z" fill="currentColor" fill-opacity=".12"/><path d="M32 24c-8 10-11 15-11 20a11 11 0 0022 0c0-5-3-10-11-20z" fill="currentColor" fill-opacity=".08"/><path d="M32 29v24M24.5 42l7.5 4.5 7.5-4.5M32 29l-6 12M32 29l6 12" stroke-width=".7"/>${reflet('M26 41 a7 7 0 0 0 1.5 7')}${eclat(45, 30)}`,
+  },
+  {
+    id: 'pendentif_entourage', label: 'Pendentif entourage', famille: 'pendentifs', mots: ['pendentif entourage', 'entourage'],
+    svg: `<path d="M12 5l17 13M52 5L35 18" stroke-dasharray="2.2 1.3"/><path d="M29.5 15.5a2.8 3.6 0 015 0v5h-5z" fill="currentColor" fill-opacity=".12"/>${pierre(32, 37, 7.5)}${Array.from({ length: 16 }, (_, i) => { const a = (Math.PI * 2 * i) / 16; return `<circle cx="${(32 + 12 * Math.cos(a)).toFixed(2)}" cy="${(37 + 12 * Math.sin(a)).toFixed(2)}" r="2" stroke-width=".7" fill="currentColor" fill-opacity=".08"/>`; }).join('')}<circle cx="32" cy="37" r="14.8" stroke-width=".8"/>${eclat(48, 22)}`,
+  },
+  // ---------- Boucles d'oreilles ----------
+  {
+    id: 'puces', label: "Puces d'oreilles", famille: 'oreilles', mots: ['puces', 'puce', 'clous', 'clou'],
+    svg: `${pierre(20, 30, 8)}${pierre(44, 30, 8)}<path d="M13.5 23.5l2 2M26.5 23.5l-2 2M13.5 36.5l2-2M26.5 36.5l-2-2M37.5 23.5l2 2M50.5 23.5l-2 2M37.5 36.5l2-2M50.5 36.5l-2-2" stroke-width="1.3"/><path d="M20 40v8M44 40v8" stroke-width="1"/><path d="M16.5 48h7M40.5 48h7" stroke-width="1.6"/>${eclat(54, 18)}`,
+  },
+  {
+    id: 'creoles', label: 'Créoles', famille: 'oreilles', mots: ['creoles', 'creole'],
+    svg: `${anneau(20, 37, 12, 13, 3)}${anneau(44, 37, 12, 13, 3)}<path d="M20 21v3M44 21v3" stroke-width="1.4"/>${reflet('M10.5 33 a10 11 0 0 1 4.5 -7')}${reflet('M34.5 33 a10 11 0 0 1 4.5 -7')}${eclat(56, 22)}`,
+  },
+  {
+    id: 'pendants', label: "Pendants d'oreilles", famille: 'oreilles', mots: ['pendants', 'pendantes', 'pendant'],
+    svg: `<circle cx="20" cy="10" r="3" fill="currentColor" fill-opacity=".1"/><circle cx="44" cy="10" r="3" fill="currentColor" fill-opacity=".1"/><path d="M20 13v8M44 13v8" stroke-dasharray="1.6 1.1"/><path d="M20 21l-6 13 6 14 6-14z" fill="currentColor" fill-opacity=".08"/><path d="M44 21l-6 13 6 14 6-14z" fill="currentColor" fill-opacity=".08"/><path d="M14 34h12M20 21v27M38 34h12M44 21v27" stroke-width=".7"/>${eclat(54, 26)}`,
+  },
+  {
+    id: 'dormeuses', label: 'Dormeuses', famille: 'oreilles', mots: ['dormeuses', 'dormeuse'],
+    svg: `<path d="M13 20a7 7 0 0114 0v12"/><path d="M37 20a7 7 0 0114 0v12"/><path d="M27 20h-3M51 20h-3" stroke-width="1.6"/>${perle(27, 38, 5.5)}${perle(51, 38, 5.5)}<path d="M27 32v.5M51 32v.5"/>`,
+  },
+  // ---------- Bracelets ----------
+  {
+    id: 'bracelet_chaine', label: 'Bracelet', famille: 'bracelets', mots: ['bracelet'],
+    svg: `${Array.from({ length: 16 }, (_, i) => { const a = (Math.PI * 2 * i) / 16; const x = 32 + 22 * Math.cos(a); const y = 33 + 13 * Math.sin(a); const ang = (Math.atan2(13 * Math.cos(a), -22 * Math.sin(a)) * 180) / Math.PI; return `<ellipse cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" rx="${i % 2 ? 2.8 : 2.6}" ry="${i % 2 ? 0.9 : 1.6}" transform="rotate(${ang.toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})" stroke-width=".9"/>`; }).join('')}<rect x="28" y="43.5" width="8" height="4" rx="1.5" fill="currentColor" fill-opacity=".12"/>${eclat(54, 18)}`,
+  },
+  {
+    id: 'bracelet', label: 'Jonc', famille: 'bracelets', mots: ['jonc', 'bracelet rigide'],
+    svg: `<path d="${ell(32, 32, 23, 14)} ${ell(32, 32, 18, 9.5)}" fill-rule="evenodd" ${T}/><ellipse cx="32" cy="32" rx="23" ry="14"/><ellipse cx="32" cy="32" rx="18" ry="9.5"/><path d="M9 32v4a23 14 0 0046 0v-4" />${reflet('M12 28 a20 11 0 0 1 12 -8')}${eclat(52, 16)}`,
+  },
+  {
+    id: 'gourmette', label: 'Gourmette', famille: 'bracelets', mots: ['gourmette', 'identite'],
+    svg: `${maillons(5, 20, (x) => 37 - (x - 5) * 0.25, 5, 2.8, 1.8)}${maillons(44, 59, (x) => 33 + (x - 44) * 0.25, 5, 2.8, 1.8)}<rect x="20" y="27" width="24" height="10" rx="5" fill="currentColor" fill-opacity=".1"/><path d="M25 31h14M27 33.5h10" stroke-width=".7"/>${reflet('M22 29.5 q2 -1.5 5 -1.5')}${eclat(48, 22)}`,
+  },
+  {
+    id: 'manchette', label: 'Manchette', famille: 'bracelets', mots: ['manchette'],
+    svg: `<path d="M10 22q22-12 44 0v20q-22 12-44 0z" ${T}/><path d="M10 22q22-12 44 0v20q-22 12-44 0z"/><path d="M14 26q18-9 36 0M14 38q18 9 36 0" stroke-width=".7"/><path d="M10 22v20M54 22v20" stroke-width="1.6"/>${reflet('M17 30 q8 -4 16 -4.5')}${eclat(50, 13)}`,
+  },
+  // ---------- Bijoux spéciaux ----------
+  {
+    id: 'broche', label: 'Broche', famille: 'speciaux', mots: ['broche', 'epingle'],
+    svg: `${Array.from({ length: 6 }, (_, i) => { const a = (i * 60 * Math.PI) / 180; const x = 32 + 11 * Math.cos(a); const y = 30 + 11 * Math.sin(a); return `<ellipse cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" rx="7.5" ry="4.5" transform="rotate(${i * 60} ${x.toFixed(2)} ${y.toFixed(2)})" fill="currentColor" fill-opacity=".07"/>`; }).join('')}${pierre(32, 30, 5.2)}<path d="M8 52L22 40" stroke-width="1.2"/><circle cx="7" cy="53" r="1.6"/>${eclat(50, 12)}`,
+  },
+  {
+    id: 'diademe', label: 'Diadème', famille: 'speciaux', mots: ['diademe', 'tiare', 'couronne'],
+    svg: `<path d="M8 48q24-12 48 0" /><path d="M8 48q24-12 48 0v4q-24-12-48 0z" ${T}/><path d="M12 45l5-12 5 9 5-16 5 12 5-12 5 16 5-9 5 12" fill="none"/>${brillant(32, 14, 7)}<circle cx="22" cy="31" r="1.6" stroke-width=".7"/><circle cx="42" cy="31" r="1.6" stroke-width=".7"/><circle cx="17" cy="34.5" r="1.2" stroke-width=".7"/><circle cx="47" cy="34.5" r="1.2" stroke-width=".7"/>${eclat(53, 20)}`,
+  },
+  {
+    id: 'boutons_manchette', label: 'Boutons de manchette', famille: 'speciaux', mots: ['boutons de manchette', 'bouton de manchette'],
+    svg: `<rect x="9" y="16" width="20" height="16" rx="4" fill="currentColor" fill-opacity=".1"/><rect x="12" y="19" width="14" height="10" rx="2" stroke-width=".7"/><circle cx="44" cy="24" r="10" fill="currentColor" fill-opacity=".1"/>${pierre(44, 24, 5)}<path d="M19 32v10M44 34v8"/><path d="M14 44h10M39 44h10" stroke-width="2"/>${reflet('M11.5 20 q1 -2 4 -2')}${eclat(56, 12)}`,
+  },
+  {
+    id: 'montre', label: 'Montre', famille: 'speciaux', mots: ['montre', 'pile'],
+    svg: `<path d="M24 4h16l-2 12H26zM26 48h12l2 12H24z" ${T}/><path d="M24 4h16l-2 12H26zM26 48h12l2 12H24z"/><circle cx="32" cy="32" r="15" fill="currentColor" fill-opacity=".06"/><circle cx="32" cy="32" r="12" stroke-width=".8"/><path d="M47 32h2.5" stroke-width="1.8"/>${Array.from({ length: 12 }, (_, i) => { const a = (Math.PI / 6) * i; const r1 = i % 3 ? 10.5 : 9.4; return `<path d="M${(32 + r1 * Math.cos(a)).toFixed(2)} ${(32 + r1 * Math.sin(a)).toFixed(2)}L${(32 + 11.5 * Math.cos(a)).toFixed(2)} ${(32 + 11.5 * Math.sin(a)).toFixed(2)}" stroke-width=".7"/>`; }).join('')}<path d="M32 32V24.5M32 32l5 3" stroke-width="1.1"/><circle cx="32" cy="32" r=".9" fill="currentColor"/>${reflet('M22 26 a11 11 0 0 1 5 -5')}`,
+  },
+  // ---------- Autres ----------
+  {
+    id: 'autre', label: 'Autre', famille: 'autres', mots: [],
+    svg: `${brillant(32, 16, 30)}${eclat(51, 14)}${eclat(14, 44, 2)}`,
+  },
 ];
 
 const PAR_ID = new Map(TYPES.map((t) => [t.id, t]));
 const FAM = new Map(FAMILLES.map((f) => [f.id, f]));
 
-export const typeBijou = (id: string): TypeBijou => PAR_ID.get(id) ?? PAR_ID.get('autre')!;
+/** Les anciens types (avant la réduction du catalogue) gardent un dessin proche. */
+const ANCIENS: Record<string, string> = {
+  bague_fiancailles: 'bague', alliance_eternite: 'alliance', toi_et_moi: 'bague', trilogie: 'bague', bague_cocktail: 'bague_simple',
+  bague_marquise: 'bague', bague_dome: 'bague_simple', bague_jonc: 'bague_simple', bague_empilable: 'bague_simple', bague_ouverte: 'bague_simple',
+  riviere: 'collier', medaillon: 'pendentif', lariat: 'collier', plastron: 'collier', torque: 'ras_du_cou', chaine: 'collier',
+  ear_cuff: 'creoles', grimpeur: 'pendants', chandelier: 'pendants', breloques: 'bracelet_chaine', tennis: 'bracelet_chaine',
+  bracelet_perles: 'bracelet_chaine', tiare: 'diademe', couronne: 'diademe', medaille: 'pendentif', croix: 'pendentif',
+};
+
+export const typeBijou = (id: string): TypeBijou => PAR_ID.get(id) ?? PAR_ID.get(ANCIENS[id] ?? '') ?? PAR_ID.get('autre')!;
 export const familleDe = (id: string) => FAM.get(typeBijou(id).famille)!;
 
 export const normaliser = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
@@ -134,5 +202,19 @@ export const normaliser = (s: string) => s.normalize('NFD').replace(/\p{Diacriti
 export function chercherTypes(q: string): TypeBijou[] {
   const n = normaliser(q.trim());
   if (!n) return TYPES;
-  return TYPES.filter((t) => normaliser(`${t.label} ${t.mots ?? ''} ${FAM.get(t.famille)!.label}`).includes(n));
+  return TYPES.filter((t) => normaliser(`${t.label} ${t.mots.join(' ')} ${FAM.get(t.famille)!.label}`).includes(n));
+}
+
+/** Type deviné d'après le nom du bijou : le mot connu le plus long l'emporte (« collier de perles » avant « collier »). */
+export function typeDepuisNom(nom: string): string | null {
+  const n = ` ${normaliser(nom).replace(/[^a-z0-9]+/g, ' ')} `;
+  let meilleur: { id: string; l: number } | null = null;
+  for (const t of TYPES) {
+    for (const m of t.mots) {
+      if (n.includes(` ${m} `) || n.includes(` ${m}s `)) {
+        if (!meilleur || m.length > meilleur.l) meilleur = { id: t.id, l: m.length };
+      }
+    }
+  }
+  return meilleur?.id ?? null;
 }

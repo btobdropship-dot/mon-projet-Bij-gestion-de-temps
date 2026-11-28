@@ -7,7 +7,7 @@ import { LogoTraces } from './Logo';
 export const ANIMATIONS = [
   { id: 'sceau', nom: 'Sceau de cire', texte: 'Un tampon presse la cire rouge et laisse le monogramme oJ doré.' },
   { id: 'eclat', nom: "Éclat d'or", texte: 'Le bijou apparaît dans un halo, des étincelles dorées jaillissent.' },
-  { id: 'ecrin', nom: 'Écrin', texte: "Le bijou descend dans son écrin, le couvercle se referme." },
+  { id: 'ecrin', nom: 'Écrin', texte: 'L’écrin fermé s’ouvre, le bijou apparaît dans des éclats d’or.' },
   { id: 'pluie', nom: "Pluie d'or", texte: 'Des paillettes dorées tombent sur tout l’écran.' },
   { id: 'aucune', nom: 'Aucune', texte: 'Simple message de confirmation.' },
 ] as const;
@@ -61,7 +61,7 @@ export function FinAnimation() {
 
   useEffect(() => {
     if (!etat) return;
-    const t = setTimeout(() => setEtat(null), etat.style === 'pluie' ? 3200 : etat.style === 'sceau' ? 3900 : 2700);
+    const t = setTimeout(() => setEtat(null), etat.style === 'pluie' ? 3200 : etat.style === 'sceau' ? 3900 : etat.style === 'ecrin' ? 3400 : 2700);
     return () => clearTimeout(t);
   }, [etat]);
 
@@ -220,14 +220,29 @@ function Sceau() {
   );
 }
 
+/** Écrin de velours bordeaux fermé : le couvercle s'ouvre, le bijou de la fiche apparaît dans des éclats d'or. */
 function Ecrin({ forme }: { forme: string }) {
   return (
     <div className="ecrin">
-      <span className="ecrin-bijou"><JewelArt forme={forme} size={64} stroke="#D9BC86" sw={2} /></span>
+      <span className="ecrin-ombre" />
       <div className="ecrin-boite">
-        <span className="ecrin-couvercle" />
-        <span className="ecrin-velours" />
-        <span className="ecrin-corps" />
+        <div className="ecrin-interieur">
+          <span className="ecrin-lumiere" />
+          <span className="ecrin-coussin" />
+        </div>
+        <div className="ecrin-couvercle">
+          <span className="face avant" />
+          <span className="face arriere" />
+        </div>
+        <div className="ecrin-corps"><span className="ecrin-fermoir" /></div>
+        <span className="ecrin-bijou"><JewelArt forme={forme} size={74} stroke="#C9A24A" sw={1.6} /></span>
+          <span className="ecrin-eclats">
+            {Array.from({ length: 12 }, (_, i) => (
+              <span key={i} className="eclat-etincelle" style={{ '--a': `${(360 / 12) * i + (i % 2) * 10}deg`, '--d': `${58 + (i % 3) * 20}px`, '--t': `${1.25 + (i % 4) * 0.05}s`, '--s': `${0.55 + (i % 3) * 0.22}` } as CSSProperties}>
+                <Etoile />
+              </span>
+            ))}
+          </span>
       </div>
     </div>
   );

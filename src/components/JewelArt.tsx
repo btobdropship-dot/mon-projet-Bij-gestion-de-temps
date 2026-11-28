@@ -10,6 +10,7 @@ export function JewelArt({ forme, size = 44, stroke, sw = 1.6, dashed = false }:
       height={size}
       viewBox="0 0 64 64"
       fill="none"
+      style={{ color: stroke ?? familleDe(forme).trait, display: 'block' }}
       stroke={stroke ?? familleDe(forme).trait}
       strokeWidth={sw}
       strokeLinejoin="round"

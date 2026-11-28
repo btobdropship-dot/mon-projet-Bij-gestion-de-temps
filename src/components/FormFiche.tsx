@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { chercherTypes, familleDe, FAMILLES, typeBijou } from '../data/catalogue';
+import { chercherTypes, familleDe, FAMILLES, typeBijou, typeDepuisNom } from '../data/catalogue';
 import { useStore, type NouveauBijou } from '../data/store';
 import type { TypeTravail } from '../data/types';
 import { TRAVAUX } from '../lib/format';
@@ -9,7 +9,7 @@ import { JewelArt } from './JewelArt';
 import { CouleurFiche } from './CouleurFiche';
 
 /** Liste déroulante des types de bijoux, avec recherche (« diadème », « créoles »…). */
-export function ChoixType({ valeur, onChange }: { valeur: string; onChange: (id: string) => void }) {
+export function ChoixType({ valeur, onChange, auto = false }: { valeur: string; onChange: (id: string) => void; auto?: boolean }) {
   const [ouvert, setOuvert] = useState(false);
   const [q, setQ] = useState('');
   const zone = useRef<HTMLDivElement>(null);
@@ -40,7 +40,7 @@ export function ChoixType({ valeur, onChange }: { valeur: string; onChange: (id:
 
   return (
     <div ref={zone} className="field bold" style={{ position: 'relative' }}>
-      <span id="type-bijou-label">Type de bijou</span>
+      <span id="type-bijou-label">Type de bijou{auto && <span style={{ fontWeight: 400, color: 'var(--gris)' }}> · deviné d'après le nom</span>}</span>
       <button type="button" className="select-type" aria-haspopup="listbox" aria-expanded={ouvert} aria-labelledby="type-bijou-label" onClick={() => setOuvert((o) => !o)}>
         <span className="vignette" style={{ width: 34, height: 34, borderRadius: 10, background: fam.fond }}><JewelArt forme={choisi.id} size={24} sw={2.2} /></span>
         <span style={{ flex: 1, textAlign: 'left', fontSize: 15, fontWeight: 500, color: 'var(--noir)' }}>{choisi.label}</span>
@@ -135,6 +135,9 @@ export function FormFiche({ initial, titre, onClose, onValider }: { initial?: No
     initial ?? { nom: '', client: '', typeTravail: 'creation', forme: 'bague', dateLivraison: '', notes: '', reference: '', typePerso: '' }
   );
   const ok = d.nom.trim() && d.client.trim();
+  // Le dessin suit le nom tant qu'on n'a pas choisi le type à la main.
+  const [typeManuel, setTypeManuel] = useState(!!initial);
+  const [typeAuto, setTypeAuto] = useState(false);
   const set = <K extends keyof NouveauBijou>(k: K, v: NouveauBijou[K]) => setD((x) => ({ ...x, [k]: v }));
   return (
     <Dialogue titre={titre} surtitre="Fiche bijou" onClose={onClose}>
@@ -146,9 +149,21 @@ export function FormFiche({ initial, titre, onClose, onValider }: { initial?: No
         }}
       >
         <label className="field bold">Nom du bijou
-          <input className="input" required value={d.nom} onChange={(e) => set('nom', e.target.value)} placeholder="Le nom que vous lui donnez à l'atelier" autoFocus />
+          <input
+            className="input"
+            required
+            value={d.nom}
+            onChange={(e) => {
+              const nom = e.target.value;
+              const devine = typeManuel ? null : typeDepuisNom(nom);
+              setD((x) => ({ ...x, nom, ...(devine ? { forme: devine } : {}) }));
+              if (!typeManuel) setTypeAuto(!!devine);
+            }}
+            placeholder="Le nom que vous lui donnez à l'atelier"
+            autoFocus
+          />
         </label>
-        <ChoixType valeur={d.forme} onChange={(id) => set('forme', id)} />
+        <ChoixType valeur={d.forme} auto={typeAuto && !typeManuel} onChange={(id) => { set('forme', id); setTypeManuel(true); }} />
         <CouleurFiche valeur={d.couleur} onChange={(c) => set('couleur', c)} />
         {d.forme === 'autre' && (
           <label className="field bold">Nom du type

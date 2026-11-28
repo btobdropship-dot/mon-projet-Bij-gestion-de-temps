@@ -423,18 +423,35 @@ textarea.input { padding: 12px; line-height: 1.5; resize: vertical; }
   .fin .cire-ecrasee, .fin .cire-logo, .fin .cire-deborde { opacity: 1; }
 }
 
-/* Écrin */
-.ecrin { position: relative; width: 190px; height: 190px; perspective: 600px; }
-.ecrin-bijou { position: absolute; left: 50%; top: 0; margin-left: -32px; z-index: 2; will-change: transform, opacity; animation: ecrinDescend .8s var(--ease-in-out) .1s both; }
-@keyframes ecrinDescend { 0% { opacity: 0; transform: translateY(-40px); } 30% { opacity: 1; } 100% { transform: translateY(78px) scale(.8); } }
-.ecrin-boite { position: absolute; left: 15px; right: 15px; bottom: 10px; height: 96px; transform-style: preserve-3d; }
-.ecrin-corps { position: absolute; inset: 22px 0 0; border-radius: 6px 6px 14px 14px; background: linear-gradient(#5A1424, #3A0A15); box-shadow: 0 20px 30px -18px rgba(0, 0, 0, .7); z-index: 3; }
-.ecrin-velours { position: absolute; left: 10px; right: 10px; top: 14px; height: 16px; border-radius: 50%; background: #2A0A12; z-index: 1; }
-.ecrin-couvercle {
-  position: absolute; left: 0; right: 0; top: -40px; height: 62px; border-radius: 14px 14px 6px 6px; background: linear-gradient(#7A2034, #5A1424);
-  border-bottom: 2px solid var(--or); transform-origin: 50% 100%; z-index: 4; will-change: transform; backface-visibility: hidden; animation: ecrinFerme .55s cubic-bezier(.6, 0, .3, 1.2) .85s both;
-}
-@keyframes ecrinFerme { from { transform: rotateX(-118deg); } to { transform: translateY(40px) rotateX(0deg); } }
+/* Écrin : fermé → le couvercle s'ouvre → le bijou apparaît avec des éclats d'or */
+.fin-ecrin { animation-duration: 3.4s; }
+.fin-ecrin .fin-texte { animation-delay: 1.65s; }
+.ecrin { position: relative; width: 220px; height: 220px; display: flex; align-items: flex-end; justify-content: center; }
+.ecrin-ombre { position: absolute; bottom: 2px; left: 50%; width: 200px; height: 34px; margin-left: -100px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0)); }
+.ecrin-boite { position: relative; width: 176px; height: 124px; margin-bottom: 14px; perspective: 700px; animation: ecrinArrive .5s cubic-bezier(.22, 1, .36, 1) both; will-change: transform, opacity; }
+@keyframes ecrinArrive { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.94); } to { opacity: 1; transform: none; } }
+.ecrin-corps { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; border-radius: 6px 6px 14px 14px; z-index: 3;
+  background: linear-gradient(180deg, #7C2234 0%, #5A1424 55%, #3E0B17 100%); box-shadow: inset 0 1px 0 rgba(255, 220, 200, .18), 0 18px 26px -18px rgba(0, 0, 0, .7); }
+.ecrin-corps::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, #8A6A35, #E9CC8C, #8A6A35); }
+.ecrin-fermoir { position: absolute; left: 50%; top: -4px; width: 22px; height: 12px; margin-left: -11px; border-radius: 3px; background: linear-gradient(180deg, #F0D9A4, #A8874D); box-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+.ecrin-interieur { position: absolute; left: 6px; right: 6px; bottom: 64px; height: 58px; z-index: 1; border-radius: 10px 10px 0 0; overflow: visible;
+  background: linear-gradient(180deg, #F3E7D3, #E2CFAF); box-shadow: inset 0 6px 10px -6px rgba(74, 15, 28, .45); }
+.ecrin-coussin { position: absolute; left: 14px; right: 14px; bottom: 6px; height: 22px; border-radius: 50%; background: radial-gradient(60% 70% at 50% 35%, #FFF7E8, #E5D2B3); box-shadow: inset 0 -3px 6px rgba(122, 92, 46, .25); }
+.ecrin-lumiere { position: absolute; left: 50%; bottom: -10px; width: 220px; height: 220px; margin-left: -110px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(246, 224, 170, .55), rgba(246, 224, 170, 0)); opacity: 0; animation: lumiere 1.4s ease 1s both; will-change: opacity, transform; }
+@keyframes lumiere { 0% { opacity: 0; transform: scale(.6); } 40% { opacity: 1; } 100% { opacity: .55; transform: scale(1); } }
+.ecrin-bijou { position: absolute; left: 50%; bottom: 70px; margin-left: -37px; z-index: 6; opacity: 0; will-change: transform, opacity;
+  animation: bijouSort .8s cubic-bezier(.2, 1.3, .35, 1) 1.1s both; }
+@keyframes bijouSort { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.55); } to { opacity: 1; transform: translate3d(0, -30px, 0) scale(1.12); } }
+.ecrin-eclats { position: absolute; left: 50%; bottom: 140px; width: 0; height: 0; z-index: 6; }
+.ecrin-eclats .eclat-etincelle { color: #E9CC8C; }
+.ecrin-couvercle { position: absolute; left: 0; right: 0; bottom: 64px; height: 58px; z-index: 4; transform-origin: 50% 0; transform-style: preserve-3d; will-change: transform;
+  animation: couvercle .75s cubic-bezier(.3, .9, .3, 1.08) .65s both; }
+@keyframes couvercle { 0% { transform: rotateX(0deg); } 12% { transform: rotateX(-6deg); } 100% { transform: rotateX(168deg); } }
+.ecrin-couvercle .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 14px 14px 4px 4px; }
+.ecrin-couvercle .avant { background: linear-gradient(180deg, #8C2A3E 0%, #6A1A2C 60%, #521222 100%); box-shadow: inset 0 2px 0 rgba(255, 220, 200, .2), inset 0 -2px 0 #3E0B17; }
+.ecrin-couvercle .avant::after { content: ''; position: absolute; left: 16px; top: 10px; width: 60px; height: 8px; border-radius: 8px; background: rgba(255, 235, 225, .14); }
+.ecrin-couvercle .arriere { transform: rotateX(180deg); background: linear-gradient(0deg, #F6EBD8, #E4D2B4); box-shadow: inset 0 0 0 3px #5A1424; }
 
 /* Pluie d'or */
 .pluie { position: absolute; inset: 0; pointer-events: none; }
@@ -452,8 +469,9 @@ textarea.input { padding: 12px; line-height: 1.5; resize: vertical; }
   .fin *, .fin *::before { animation: none !important; }
   .fin .paillette, .fin .eclat-etincelle, .fin .eclat-halo, .fin .sceau-reflet { display: none; }
   .fin { animation: finFond 2.7s ease both !important; }
-  .ecrin-couvercle { transform: translateY(40px); }
-  .ecrin-bijou { display: none; }
+  .ecrin-couvercle { transform: rotateX(168deg); }
+  .ecrin-bijou { opacity: 1; transform: translate3d(0, -30px, 0); }
+  .ecrin-lumiere { opacity: .5; }
 }
 
 /* Connexion */
