@@ -24,7 +24,7 @@ export function DeskLayout({ children }: { children: ReactNode }) {
           {patron ? (
             <>
               <NavLink to="/" end className={cls}><IGrille size={18} style={{ color: 'var(--or-clair)' }} />Tableau de bord</NavLink>
-              <NavLink to="/fiches" className={cls}><IFiche size={18} />Fiches reçues</NavLink>
+              <NavLink to="/fiches" className={cls}><IFiche size={18} />Fiches terminées</NavLink>
               <NavLink to="/calendrier" className={cls}><ICalendrier size={18} />Calendrier atelier</NavLink>
             </>
           ) : (

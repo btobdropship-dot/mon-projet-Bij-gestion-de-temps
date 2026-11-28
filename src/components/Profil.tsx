@@ -1,16 +1,12 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../data/store';
 import { Avatar, Dialogue } from './Bits';
 import { ICoche } from './Icons';
-import { useToast } from './Toast';
 
 /** Choix de l'utilisateur (mode démo), coordonnées du patron et remise à zéro. */
 export function Profil({ onClose }: { onClose: () => void }) {
-  const { base, moi, changerUtilisateur, majPatron, reinitialiser } = useStore();
-  const [patron, setPatron] = useState(base.patron);
+  const { base, moi, changerUtilisateur, reinitialiser } = useStore();
   const nav = useNavigate();
-  const toast = useToast();
   return (
     <Dialogue titre="Qui est à l'établi ?" surtitre="Profil" onClose={onClose}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -37,27 +33,6 @@ export function Profil({ onClose }: { onClose: () => void }) {
           </button>
         ))}
       </div>
-      <form
-        className="panel"
-        style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
-        onSubmit={(e) => {
-          e.preventDefault();
-          majPatron(patron);
-          toast('Coordonnées du patron enregistrées');
-        }}
-      >
-        <h3 className="h2" style={{ fontSize: 20 }}>Envoi des fiches</h3>
-        <label className="field bold">Nom du patron
-          <input className="input creme" value={patron.nom} onChange={(e) => setPatron({ ...patron, nom: e.target.value })} />
-        </label>
-        <label className="field bold">WhatsApp (numéro international)
-          <input className="input creme" inputMode="tel" placeholder="33612345678" value={patron.telephone} onChange={(e) => setPatron({ ...patron, telephone: e.target.value })} />
-        </label>
-        <label className="field bold">E-mail
-          <input className="input creme" type="email" placeholder="patron@exemple.fr" value={patron.email} onChange={(e) => setPatron({ ...patron, email: e.target.value })} />
-        </label>
-        <button className="btn btn-outline" type="submit">Enregistrer</button>
-      </form>
       <button
         className="btn-text"
         style={{ alignSelf: 'center', color: 'var(--gris)' }}

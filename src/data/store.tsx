@@ -36,13 +36,14 @@ interface Store {
   supprimerBijou: (id: string) => void;
   terminer: (id: string) => void;
   rouvrir: (id: string) => void;
-  marquerEnvoye: (id: string, canal: string) => void;
+  cocherVu: (id: string, vu: boolean) => void;
   saisieRapide: (s: SaisieRapide) => void;
   ajouterMetal: (bijouId: string, type: TypeMetal, g: number, precision?: string) => void;
   ajouterPierre: (bijouId: string, p: Omit<Pierre, 'id' | 'bijouId' | 'ajoutePar'>) => void;
   ajouterPhoto: (bijouId: string, moment: 'avant' | 'apres', url: string) => void;
   retirer: (table: 'pointages' | 'metaux' | 'pierres' | 'photos', id: string) => void;
-  majPatron: (p: Base['patron']) => void;
+  ajouterClient: (nom: string) => void;
+  retirerClient: (nom: string) => void;
   reinitialiser: () => void;
 }
 
@@ -185,16 +186,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       maj((b) => ({
         ...b,
         bijoux: b.bijoux.map((x) =>
-          x.id === id ? { ...x, statut: 'en_cours', termineLe: undefined, envoyeLe: undefined } : x
+          x.id === id ? { ...x, statut: 'en_cours', termineLe: undefined, vuLe: undefined } : x
         ),
         journal: [...b.journal, journal(id, 'a rouvert la fiche')],
       }));
     },
-    marquerEnvoye: (id, canalEnvoi) => {
+    cocherVu: (id, vu) => {
+      exiger(moiCourant().role === 'patron', 'Seul le patron coche les fiches terminées.');
+      exiger(fiche(id).statut === 'termine', 'La fiche n’est pas terminée.');
       maj((b) => ({
         ...b,
-        bijoux: b.bijoux.map((x) => (x.id === id ? { ...x, envoyeLe: new Date().toISOString() } : x)),
-        journal: [...b.journal, journal(id, 'a envoyé la fiche au patron', canalEnvoi)],
+        bijoux: b.bijoux.map((x) => (x.id === id ? { ...x, vuLe: vu ? new Date().toISOString() : undefined } : x)),
+        journal: [...b.journal, journal(id, vu ? 'a pris les informations' : 'a décoché la fiche')],
       }));
     },
     saisieRapide: (s) => {
@@ -252,7 +255,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       exiger(peutRetirer(fiche(ligne.bijouId), auteur, moiCourant()), 'Vous ne pouvez retirer que vos propres saisies.');
       maj((b) => ({ ...b, [table]: (b[table] as { id: string }[]).filter((x) => x.id !== id) }));
     },
-    majPatron: (p) => maj((b) => ({ ...b, patron: p })),
+    ajouterClient: (nom) => {
+      const n = nom.trim();
+      if (!n) return;
+      exiger(!baseRef.current.clients.some((c) => c.toLowerCase() === n.toLowerCase()), `Le client ${n} existe déjà.`);
+      maj((b) => ({ ...b, clients: [...b.clients, n].sort((x, y) => x.localeCompare(y, 'fr')) }));
+    },
+    retirerClient: (nom) => maj((b) => ({ ...b, clients: b.clients.filter((c) => c !== nom) })),
     reinitialiser: () => maj(() => creerBaseDemo()),
   };
 

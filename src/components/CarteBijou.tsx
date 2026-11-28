@@ -39,7 +39,7 @@ export function CarteBijou({ b, mode, classe = '' }: { b: Bijou; mode: 'mien' | 
         : `${b.client} · ${TRAVAUX[b.typeTravail]} · terminée le ${fmtJourCourt(b.termineLe ?? b.creeLe)}`;
   const monTemps = tempsDe(base, b.id, moi.id);
   return (
-    <Link to={mode === 'termine' && b.auteurId === moi.id ? `/fiche/${b.id}/envoyer` : `/fiche/${b.id}`} className={`carte-bijou oj-card oj-rise ${classe}`}>
+    <Link to={`/fiche/${b.id}`} className={`carte-bijou oj-card oj-rise ${classe}`}>
       <Vignette forme={b.forme} photo={photo} />
       <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
@@ -49,13 +49,12 @@ export function CarteBijou({ b, mode, classe = '' }: { b: Bijou; mode: 'mien' | 
         <span style={{ fontSize: 12, color: 'var(--gris)' }}>{sousTitre}</span>
         <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
           <TagsMetaux bijouId={b.id} />
-          {mode === 'mien' && <TagLivraison b={b} />}
           {mode === 'collegue' && monTemps > 0 && <span className="tag">Vous : {fmtDuree(monTemps)}</span>}
           {mode === 'termine' &&
-            (b.envoyeLe ? (
-              <span className="tag ok"><ICoche size={12} />Envoyée au patron</span>
+            (b.vuLe ? (
+              <span className="tag ok"><ICoche size={12} />Vue par le patron</span>
             ) : (
-              <span className="tag">À envoyer</span>
+              <span className="tag">En attente du patron</span>
             ))}
         </span>
       </span>

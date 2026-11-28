@@ -286,3 +286,65 @@ textarea.input { padding: 12px; line-height: 1.5; resize: vertical; }
 .oj-card { transition: transform 260ms var(--ease-out), box-shadow 260ms ease, border-color 260ms ease; }
 @media (hover: none) { .oj-card:hover { transform: none; box-shadow: none; } .carte-produit:hover { transform: none; box-shadow: none; } .carte-produit:hover .art { transform: none; } }
 .dossier-contenu .btn { padding: 0 12px; min-width: 0; }
+
+/* Accueil ordinateur */
+.accueil-grille { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 1180px) { .accueil-grille { grid-template-columns: minmax(0, 1fr); } }
+.ligne-fin { display: flex; align-items: center; gap: 12px; padding: 8px; margin: 0 -8px; border-radius: 14px; text-decoration: none; color: inherit; transition: background-color 160ms ease; }
+@media (hover: hover) and (pointer: fine) { .ligne-fin:hover { background: var(--ivoire); color: inherit; } }
+.raccourci { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border-radius: 18px; background: var(--papier); border: 1px solid var(--filet); text-decoration: none; color: inherit; }
+.raccourci strong { font-family: var(--serif); font-size: 21px; font-weight: 600; margin-top: 4px; }
+.raccourci span { font-size: 12px; color: var(--gris); }
+.raccourci .fleche { position: absolute; top: 16px; right: 16px; color: var(--or); }
+
+/* Tableau du patron : fiches terminées à cocher */
+.patron-grille { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+@media (max-width: 1100px) { .patron-grille { grid-template-columns: minmax(0, 1fr); } }
+.puce-filtre { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--filet-fort); display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; transition: background-color 200ms ease, color 200ms ease, transform 160ms var(--ease-out); }
+.puce-filtre:active { transform: scale(.97); }
+.liste-terminees { display: flex; flex-direction: column; gap: 8px; }
+.ligne-terminee {
+  display: grid; grid-template-columns: 44px 48px minmax(0, 1fr) auto auto auto 32px; align-items: center; gap: 14px;
+  padding: 10px 14px 10px 10px; border-radius: 18px; background: var(--papier); border: 1px solid var(--filet);
+  transition: opacity 200ms ease, background-color 200ms ease;
+}
+.ligne-terminee.vue { background: var(--sable-clair); }
+.ligne-terminee.vue .ligne-terminee-texte, .ligne-terminee.vue .ligne-terminee-meta { opacity: .6; }
+.ligne-terminee-texte { display: flex; flex-direction: column; min-width: 0; text-decoration: none; color: inherit; }
+.ligne-terminee-meta { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; color: var(--gris); white-space: nowrap; }
+.ligne-terminee-meta strong { font-size: 14px; color: var(--bordeaux-profond); }
+.ligne-terminee-equipe { display: flex; padding-right: 6px; }
+.client-pastille { font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: var(--sable); color: var(--gris-fonce); white-space: nowrap; }
+.case {
+  width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid #CDB894; background: var(--papier); color: var(--papier);
+  display: flex; align-items: center; justify-content: center; transition: background-color 160ms ease, border-color 160ms ease, transform 160ms var(--ease-out);
+}
+.case[aria-checked='true'] { background: var(--bordeaux); border-color: var(--bordeaux); }
+.case:active { transform: scale(.94); }
+@media (max-width: 760px) {
+  .ligne-terminee { grid-template-columns: 44px 44px minmax(0, 1fr) 28px; row-gap: 6px; }
+  .ligne-terminee .vignette { width: 44px !important; height: 44px !important; }
+  .client-pastille { grid-column: 3; justify-self: start; }
+  .ligne-terminee-equipe { display: none; }
+  .ligne-terminee-meta { grid-column: 3; align-items: flex-start; flex-direction: row; gap: 8px; }
+  .ligne-terminee > .mini-x { grid-row: 1; grid-column: 4; }
+}
+
+/* Liste déroulante des types de bijoux */
+.select-type {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 12px 6px 8px; border-radius: 12px;
+  border: 1px solid var(--filet-fort); background: var(--papier); transition: border-color 160ms ease;
+}
+.select-type[aria-expanded='true'] { border-color: var(--bordeaux); }
+.liste-types {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 5; background: var(--papier); border: 1px solid var(--filet-fort);
+  border-radius: 16px; box-shadow: 0 24px 44px -24px rgba(26, 20, 22, .45); overflow: hidden; transform-origin: top center;
+  animation: ojListe 180ms var(--ease-out) both;
+}
+@keyframes ojListe { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+.liste-types-defile { max-height: min(340px, 50dvh); overflow-y: auto; overscroll-behavior: contain; padding: 4px 0 8px; }
+.liste-types-famille { position: sticky; top: 0; background: var(--papier); padding: 10px 14px 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; z-index: 1; }
+.option-type { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 4px 14px; border: 0; background: transparent; font-size: 14px; color: var(--noir); text-align: left; }
+.option-type[aria-selected='true'] { background: #F6EDE6; font-weight: 600; }
+@media (hover: hover) and (pointer: fine) { .option-type:hover { background: var(--ivoire); } }
+@media (prefers-reduced-motion: reduce) { .liste-types { animation: none; } }

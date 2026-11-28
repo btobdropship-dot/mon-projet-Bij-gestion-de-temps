@@ -1,7 +1,9 @@
 import { isoJour, jourVersDate, uid } from '../lib/format';
 import type { Base, Bijou, Journal, Metal, Pierre, Pointage, Utilisateur } from './types';
 
-export const VERSION_BASE = 2;
+export const VERSION_BASE = 3;
+
+export const CLIENTS = ['Belfont', 'Trajent', 'Jar', 'Lançon'];
 
 export const UTILISATEURS: Utilisateur[] = [
   { id: 'camille', prenom: 'Camille', role: 'employe', couleur: '#6E1A2B', titre: 'Bijoutière' },
@@ -35,13 +37,13 @@ export function creerBaseDemo(): Base {
     `OJ-${String(d0.getFullYear()).slice(2)}${String(d0.getMonth() + 1).padStart(2, '0')}-${String(n).padStart(3, '0')}`;
 
   const bijoux: Bijou[] = [
-    { id: 'sol', reference: ref(24), nom: 'Bague solitaire', client: 'Mme Durand', typeTravail: 'creation', forme: 'bague', dateLivraison: dansJours(7), statut: 'en_cours', auteurId: 'camille', creeLe: at(jourOuvre(14), 9), notes: 'Corps en or jaune, griffes platine. Taille 53. Prévoir un écrin rouge.' },
-    { id: 'all', reference: ref(19), nom: 'Alliance pavée', client: 'M. Bernard', typeTravail: 'creation', forme: 'alliance', dateLivraison: dansJours(1), statut: 'en_cours', auteurId: 'camille', creeLe: at(jourOuvre(11), 9), notes: 'Pavage de 18 diamants sur la moitié supérieure. Taille 62.' },
-    { id: 'pen', reference: ref(27), nom: 'Pendentif goutte', client: 'Mme Lefèvre', typeTravail: 'transformation', forme: 'pendentif', dateLivraison: dansJours(13), statut: 'en_cours', auteurId: 'hugo', creeLe: at(jourOuvre(3), 9), notes: "Transformation d'une ancienne broche en pendentif. Garder la bélière d'origine." },
-    { id: 'cre', reference: ref(31), nom: 'Créoles', client: 'Mme Roux', typeTravail: 'reparation', forme: 'creoles', dateLivraison: dansJours(5), statut: 'en_cours', auteurId: 'hugo', creeLe: at(jourOuvre(0), 9), notes: 'Fermoir cassé sur la créole gauche.' },
-    { id: 'dia', reference: ref(33), nom: 'Diadème « Glycine »', client: 'Mlle Garnier', typeTravail: 'creation', forme: 'diademe', dateLivraison: dansJours(24), statut: 'en_cours', auteurId: 'hugo', creeLe: at(jourOuvre(4), 9), notes: 'Diadème de mariée, feuillage en or blanc, perles fines fournies par la cliente.' },
-    { id: 'che', reference: ref(11), nom: 'Chevalière', client: 'M. Petit', typeTravail: 'mise_a_taille', forme: 'chevaliere', dateLivraison: jourOuvre(1), statut: 'termine', auteurId: 'camille', creeLe: at(jourOuvre(6), 9), termineLe: at(jourOuvre(3), 17), envoyeLe: at(jourOuvre(3), 17), notes: 'Passée de 60 à 63. Gravure conservée.' },
-    { id: 'jon', reference: ref(7), nom: 'Bracelet jonc', client: 'Mme Moreau', typeTravail: 'creation', forme: 'bracelet', dateLivraison: dansJours(3), statut: 'termine', auteurId: 'camille', creeLe: at(jourOuvre(16), 9), termineLe: at(jourOuvre(7), 18), notes: 'Jonc ouvrant, finition satinée.' },
+    { id: 'sol', reference: ref(24), nom: 'Bague solitaire', client: 'Belfont', typeTravail: 'creation', forme: 'bague', dateLivraison: dansJours(7), statut: 'en_cours', auteurId: 'camille', creeLe: at(jourOuvre(14), 9), notes: 'Corps en or jaune, griffes platine. Taille 53. Prévoir un écrin rouge.' },
+    { id: 'all', reference: ref(19), nom: 'Alliance pavée', client: 'Trajent', typeTravail: 'creation', forme: 'alliance', dateLivraison: dansJours(1), statut: 'en_cours', auteurId: 'camille', creeLe: at(jourOuvre(11), 9), notes: 'Pavage de 18 diamants sur la moitié supérieure. Taille 62.' },
+    { id: 'pen', reference: ref(27), nom: 'Pendentif goutte', client: 'Jar', typeTravail: 'transformation', forme: 'pendentif', dateLivraison: dansJours(13), statut: 'en_cours', auteurId: 'hugo', creeLe: at(jourOuvre(3), 9), notes: "Transformation d'une ancienne broche en pendentif. Garder la bélière d'origine." },
+    { id: 'cre', reference: ref(31), nom: 'Créoles', client: 'Lançon', typeTravail: 'reparation', forme: 'creoles', dateLivraison: dansJours(5), statut: 'en_cours', auteurId: 'hugo', creeLe: at(jourOuvre(0), 9), notes: 'Fermoir cassé sur la créole gauche.' },
+    { id: 'dia', reference: ref(33), nom: 'Diadème « Glycine »', client: 'Belfont', typeTravail: 'creation', forme: 'diademe', dateLivraison: dansJours(24), statut: 'en_cours', auteurId: 'hugo', creeLe: at(jourOuvre(4), 9), notes: 'Diadème de mariée, feuillage en or blanc, perles fines fournies par la cliente.' },
+    { id: 'che', reference: ref(11), nom: 'Chevalière', client: 'Jar', typeTravail: 'mise_a_taille', forme: 'chevaliere', dateLivraison: jourOuvre(1), statut: 'termine', auteurId: 'camille', creeLe: at(jourOuvre(6), 9), termineLe: at(jourOuvre(3), 17), vuLe: at(jourOuvre(2), 10), notes: 'Passée de 60 à 63. Gravure conservée.' },
+    { id: 'jon', reference: ref(7), nom: 'Bracelet jonc', client: 'Trajent', typeTravail: 'creation', forme: 'bracelet', dateLivraison: dansJours(3), statut: 'termine', auteurId: 'camille', creeLe: at(jourOuvre(16), 9), termineLe: at(jourOuvre(7), 18), notes: 'Jonc ouvrant, finition satinée.' },
   ];
 
   const P = (bijouId: string, utilisateurId: string, jo: number, minutes: number, note?: string): Pointage => ({
@@ -98,7 +100,7 @@ export function creerBaseDemo(): Base {
     J('dia', 'lea', at(jourOuvre(3), 17), 'a ajouté 3 h 00', 'modélisation 3D'),
     J('che', 'camille', at(jourOuvre(6), 9), 'a créé la fiche'),
     J('che', 'camille', at(jourOuvre(3), 17), 'a marqué la fiche terminée'),
-    J('che', 'camille', at(jourOuvre(3), 17), 'a envoyé la fiche au patron', 'WhatsApp'),
+    J('che', 'patron', at(jourOuvre(2), 10), 'a pris les informations'),
     J('jon', 'camille', at(jourOuvre(16), 9), 'a créé la fiche'),
     J('jon', 'lea', at(jourOuvre(15), 17), 'a ajouté 3 h 00', 'modélisation 3D'),
     J('jon', 'camille', at(jourOuvre(7), 18), 'a marqué la fiche terminée'),
@@ -113,6 +115,6 @@ export function creerBaseDemo(): Base {
     pierres,
     photos: [],
     journal,
-    patron: { nom: 'le patron', telephone: '', email: '' },
+    clients: CLIENTS,
   };
 }

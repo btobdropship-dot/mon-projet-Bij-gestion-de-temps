@@ -9,7 +9,7 @@ import { texteLivraison, fmtCarats, fmtDuree, fmtJourCourt, fmtJourSemaine, fmtP
 import { AjoutMetal, AjoutPhotos, AjoutPierre } from '../../components/Ajouts';
 import { BarreTemps, PastilleMetal } from '../../components/Bits';
 import { FormFiche } from '../../components/FormFiche';
-import { ICorbeille, ICrayon, IEnvoyer, IEquipe, IFermer, IPhoto, IPlus } from '../../components/Icons';
+import { ICorbeille, ICrayon, IEquipe, IFermer, IPhoto, IPlus } from '../../components/Icons';
 import { JewelArt, libelleType } from '../../components/JewelArt';
 import { EnteteRetour } from '../../components/Phone';
 import { useAction } from '../../components/Toast';
@@ -62,7 +62,7 @@ export default function Fiche() {
           <span className="eyebrow">{b.reference} · {libelleType(b)} · {TRAVAUX[b.typeTravail]}</span>
           <h1 className="h1" style={{ fontSize: 36 }}>{b.nom}</h1>
           <span style={{ fontSize: 13, color: 'var(--gris)' }}>
-            {b.client} · {texteLivraison(b.dateLivraison)}{!estAuteur ? ` · fiche de ${auteur.prenom}` : ''}
+            {b.client}{b.dateLivraison ? ` · ${texteLivraison(b.dateLivraison)}` : ''}{!estAuteur ? ` · fiche de ${auteur.prenom}` : ''}
           </span>
         </div>
 
@@ -194,14 +194,11 @@ export default function Fiche() {
       </div>
 
       <div className="action-bar">
-        {estAuteur && fini && (
-          <Link to={`/fiche/${b.id}/envoyer`} className="btn btn-dark btn-lg"><IEnvoyer size={18} style={{ color: 'var(--or-clair)' }} />{b.envoyeLe ? 'Renvoyer la fiche au patron' : 'Envoyer la fiche au patron'}</Link>
-        )}
         {estAuteur && (
           <button
             className={`btn ${fini ? 'btn-outline' : 'btn-primary btn-lg'}`}
             style={fini ? { borderColor: 'var(--filet-fort)', minHeight: 46 } : undefined}
-            onClick={() => agir(() => (fini ? rouvrir(b.id) : terminer(b.id)), fini ? 'Fiche rouverte' : 'Fiche terminée — prête à envoyer')}
+            onClick={() => agir(() => (fini ? rouvrir(b.id) : terminer(b.id)), fini ? 'Fiche rouverte' : 'Fiche terminée — visible par le patron')}
           >
             {fini ? 'Rouvrir la fiche' : 'Marquer comme terminée'}
           </button>

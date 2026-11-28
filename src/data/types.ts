@@ -31,7 +31,8 @@ export interface Bijou {
   auteurId: string;
   creeLe: string; // ISO datetime
   termineLe?: string;
-  envoyeLe?: string;
+  /** Coché par le patron quand il a pris les informations de la fiche terminée. */
+  vuLe?: string;
   notes: string;
 }
 
@@ -92,6 +93,6 @@ export interface Base {
   pierres: Pierre[];
   photos: Photo[];
   journal: Journal[];
-  /** Destinataire par défaut des fiches terminées. */
-  patron: { nom: string; telephone: string; email: string };
+  /** Clients de l'atelier (liste modifiable par le patron). */
+  clients: string[];
 }

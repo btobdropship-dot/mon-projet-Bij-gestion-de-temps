@@ -21,7 +21,7 @@ export default function Accueil() {
   const aujourdhui = isoJour();
   // Projets sur lesquels je suis : mes fiches + celles des collègues où j'ai déjà travaillé.
   const { enCours: projets, terminees } = fichesDuBijoutier(base, moi.id);
-  const aEnvoyer = terminees.filter((b) => !b.envoyeLe).length;
+  const enAttente = terminees.filter((b) => !b.vuLe).length;
 
   return (
     <div className="phone">
@@ -53,10 +53,10 @@ export default function Accueil() {
         </section>
 
 
-        <Link to="/envoyer" className="carte-bijou oj-card oj-rise oj-d4" style={{ padding: '14px 16px', borderRadius: 16 }}>
+        <Link to="/fiches" className="carte-bijou oj-card oj-rise oj-d4" style={{ padding: '14px 16px', borderRadius: 16 }}>
           <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span style={{ fontSize: 14, fontWeight: 600 }}>Fiches terminées</span>
-            <span style={{ fontSize: 12, color: aEnvoyer ? 'var(--bordeaux)' : 'var(--gris)' }}>{aEnvoyer ? `${aEnvoyer} à envoyer au patron` : 'Tout est envoyé'}</span>
+            <span style={{ fontSize: 12, color: enAttente ? 'var(--bordeaux)' : 'var(--gris)' }}>{enAttente ? `${enAttente} en attente du patron` : 'Toutes vues par le patron'}</span>
           </span>
           <span className="tag">{terminees.length}</span>
           <ISuivant size={16} style={{ color: 'var(--or)' }} />

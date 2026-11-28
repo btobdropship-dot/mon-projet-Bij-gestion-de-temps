@@ -28,3 +28,4 @@ export const IFermer = ({ size, ...p }: P) => <svg {...base(size, 1.8)} {...p}><
 export const ICorbeille = ({ size, ...p }: P) => <svg {...base(size, 1.6)} {...p}><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>;
 export const ICrayon = ({ size, ...p }: P) => <svg {...base(size, 1.6)} {...p}><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>;
 export const IImprimer = ({ size, ...p }: P) => <svg {...base(size, 1.6)} {...p}><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3" /><rect x="7" y="14" width="10" height="7" /></svg>;
+export const IDescendre = ({ size, ...p }: P) => <svg {...base(size, 1.8)} {...p}><path d="M6 9l6 6 6-6" /></svg>;

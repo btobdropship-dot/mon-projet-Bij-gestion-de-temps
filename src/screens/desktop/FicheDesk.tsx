@@ -5,14 +5,14 @@ import { bijou as trouver, metauxDe, peutAjouter, peutModifier, peutRetirer, pho
 import { fmtCarats, fmtDuree, fmtJourCourt, fmtJourSemaine, fmtPoids, METAUX } from '../../lib/format';
 import { AjoutMetal, AjoutPhotos, AjoutPierre } from '../../components/Ajouts';
 import { FicheDocument, JournalFiche } from '../../components/Document';
-import { PanneauEnvoi, TelechargerPdf } from '../../components/Envoi';
+import { TelechargerPdf } from '../../components/Envoi';
 import { FormFiche } from '../../components/FormFiche';
 import { ICorbeille, ICrayon, IPhoto, IPlus } from '../../components/Icons';
 import { useAction } from '../../components/Toast';
 
 export default function FicheDesk() {
   const { id = '' } = useParams();
-  const { base, moi, terminer, rouvrir, retirer, modifierBijou, supprimerBijou } = useStore();
+  const { base, moi, terminer, rouvrir, retirer, modifierBijou, supprimerBijou, cocherVu } = useStore();
   const agir = useAction();
   const nav = useNavigate();
   const [dlg, setDlg] = useState<null | 'metal' | 'pierre' | 'photos' | 'modifier'>(null);
@@ -37,7 +37,7 @@ export default function FicheDesk() {
           <span style={{ color: 'var(--noir)' }}>{b.reference}</span>
         </nav>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span className={`pill ${fini ? 'pill-fin' : 'pill-cours'}`}>{fini ? `Terminée le ${fmtJourCourt(b.termineLe ?? b.creeLe)}` : `En cours · livraison ${fmtJourSemaine(b.dateLivraison)}`}</span>
+          <span className={`pill ${fini ? 'pill-fin' : 'pill-cours'}`}>{fini ? `Terminée le ${fmtJourCourt(b.termineLe ?? b.creeLe)}` : b.dateLivraison ? `En cours · livraison ${fmtJourSemaine(b.dateLivraison)}` : 'En cours'}</span>
           {auteur && !fini && <button className="btn btn-ghost" style={{ minHeight: 44 }} onClick={() => setDlg('modifier')}><ICrayon size={16} />Modifier</button>}
           <TelechargerPdf b={b} classe="btn btn-ghost" />
         </div>
@@ -48,7 +48,6 @@ export default function FicheDesk() {
           <FicheDocument b={b} />
         </div>
         <aside className="no-print" style={{ flex: '1 1 340px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {fini && auteur && <PanneauEnvoi b={b} />}
           {!fini && moi.role === 'employe' && (
             <section className="oj-rise oj-d1" style={{ background: 'var(--papier)', border: '1px solid var(--filet-fort)', borderRadius: 24, padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <h2 className="h1" style={{ fontSize: 28 }}>{auteur ? 'Ma fiche' : 'Fiche d’un collègue'}</h2>
@@ -79,9 +78,14 @@ export default function FicheDesk() {
                 </details>
               )}
               {auteur && (
-                <button className="btn btn-dark btn-lg" onClick={() => agir(() => terminer(b.id), 'Fiche terminée — prête à envoyer')}>Marquer comme terminée</button>
+                <button className="btn btn-dark btn-lg" onClick={() => agir(() => terminer(b.id), 'Fiche terminée — visible par le patron')}>Marquer comme terminée</button>
               )}
             </section>
+          )}
+          {fini && moi.role === 'patron' && (
+            <button className={`btn btn-lg ${b.vuLe ? 'btn-ghost' : 'btn-primary'}`} onClick={() => agir(() => cocherVu(b.id, !b.vuLe))}>
+              {b.vuLe ? `Informations prises le ${fmtJourCourt(b.vuLe)} · décocher` : 'J’ai pris les informations'}
+            </button>
           )}
           {fini && auteur && (
             <button className="btn btn-ghost" onClick={() => agir(() => rouvrir(b.id), 'Fiche rouverte')}>Rouvrir la fiche</button>

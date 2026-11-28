@@ -1,149 +1,227 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { familleDe, normaliser } from '../../data/catalogue';
 import { useStore } from '../../data/store';
 import { equipe, fichesAtelier, fichesDuBijoutier, listesAtelier, metauxDe, photoPrincipale, tempsTotal } from '../../data/selectors';
 import type { Bijou } from '../../data/types';
-import { fmtDuree, fmtJourCourt, fmtJourLong, fmtJourSemaine, fmtPoids, isoJour, livraisonRelative, METAUX, TRAVAUX } from '../../lib/format';
+import { fmtDuree, fmtJourCourt, fmtJourLong, fmtPoids, isoJour, METAUX, TRAVAUX } from '../../lib/format';
 import { Avatar } from '../../components/Bits';
-import { IRecherche } from '../../components/Icons';
-import { JewelArt } from '../../components/JewelArt';
-import { familleDe } from '../../data/catalogue';
-import { libelleType } from '../../components/JewelArt';
-
-const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+import { ICoche, IFermer, IRecherche, ISuivant } from '../../components/Icons';
+import { JewelArt, libelleType, Vignette } from '../../components/JewelArt';
+import { useAction } from '../../components/Toast';
 
 function CarteProduit({ b, i }: { b: Bijou; i: number }) {
   const { base } = useStore();
   const photo = photoPrincipale(base, b.id)?.url;
   const ms = metauxDe(base, b.id);
-  const r = livraisonRelative(b.dateLivraison);
   const fini = b.statut === 'termine';
-  const urgent = !fini && r.jours <= 1;
-  const badge = fini ? (b.envoyeLe ? 'Reçue' : 'Terminée') : urgent ? 'Urgent' : 'En cours';
   return (
     <Link
       to={`/fiche/${b.id}`}
       className="oj-card oj-rise carte-produit"
-      style={{ background: 'var(--papier)', border: '1px solid var(--filet)', borderRadius: 22, overflow: 'hidden', textDecoration: 'none', display: 'flex', flexDirection: 'column', animationDelay: `${(0.05 + i * 0.07).toFixed(2)}s` }}
+      style={{ background: 'var(--papier)', border: '1px solid var(--filet)', borderRadius: 22, overflow: 'hidden', textDecoration: 'none', display: 'flex', flexDirection: 'column', animationDelay: `${(0.05 + i * 0.05).toFixed(2)}s` }}
     >
-      <div style={{ height: 170, background: familleDe(b.forme).fond, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
-        {photo ? <img src={photo} alt="" className="art" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span className="art" style={{ display: 'flex' }}><JewelArt forme={b.forme} size={96} sw={1.1} /></span>}
-        <span style={{ position: 'absolute', top: 12, left: 12, fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 999, background: fini ? 'var(--noir)' : urgent ? 'var(--bordeaux)' : 'var(--papier)', color: fini ? 'var(--or-clair)' : urgent ? 'var(--papier)' : 'var(--gris-fonce)' }}>{badge}</span>
+      <div style={{ height: 160, background: familleDe(b.forme).fond, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
+        {photo ? <img src={photo} alt="" className="art" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span className="art" style={{ display: 'flex' }}><JewelArt forme={b.forme} size={92} sw={1.1} /></span>}
+        <span style={{ position: 'absolute', top: 12, left: 12, fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 999, background: fini ? 'var(--noir)' : 'var(--papier)', color: fini ? 'var(--or-clair)' : 'var(--gris-fonce)' }}>{fini ? 'Terminée' : 'En cours'}</span>
         <span style={{ position: 'absolute', bottom: 12, right: 12, fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 999, background: 'rgba(255,253,249,.9)', color: 'var(--bordeaux-profond)' }}>{fmtDuree(tempsTotal(base, b.id))}</span>
       </div>
       <div style={{ padding: '16px 18px 18px', display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
-        <span style={{ fontSize: 11, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--or-fonce)' }}>{b.reference} · {libelleType(b)} · {TRAVAUX[b.typeTravail]}</span>
+        <span style={{ fontSize: 11, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--or-fonce)' }}>{b.reference} · {libelleType(b)}</span>
         <span className="serif" style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.1 }}>{b.nom}</span>
-        <span style={{ fontSize: 13, color: 'var(--gris)' }}>{b.client}</span>
+        <span style={{ fontSize: 13, color: 'var(--gris)' }}>{b.client} · {TRAVAUX[b.typeTravail]}</span>
         <span style={{ fontSize: 12, color: 'var(--gris-fonce)', display: 'flex', alignItems: 'center', gap: 6 }}>
           {ms.length ? (
             <>
               <span className="dot" style={{ background: METAUX[ms[0].type].couleur }} />
-              {ms.length === 1 ? `${METAUX[ms[0].type].label} · ${fmtPoids(ms[0].poidsFinalGrammes)}` : ms.map((m) => `${METAUX[m.type].court} ${fmtPoids(m.poidsFinalGrammes)}`).join(' · ')}
+              {ms.map((m) => `${METAUX[m.type].court} ${fmtPoids(m.poidsFinalGrammes)}`).join(' · ')}
             </>
           ) : (
             <span className="muted">Poids non renseigné</span>
           )}
         </span>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, marginTop: 'auto', borderTop: '1px solid var(--filet-doux)' }}>
-          <span style={{ display: 'flex' }}>
-            {equipe(base, b.id).map((u) => <span key={u.id} style={{ marginRight: -6 }}><Avatar u={u} size={28} bord="var(--papier)" /></span>)}
-          </span>
-          <span style={{ fontSize: 12, fontWeight: 600, color: urgent ? 'var(--bordeaux)' : 'var(--gris-fonce)' }}>
-            {fini ? (b.envoyeLe ? `Reçue le ${fmtJourCourt(b.envoyeLe)}` : `Terminé le ${fmtJourCourt(b.termineLe ?? b.creeLe)}`) : urgent ? `Livraison ${r.texte.toLowerCase()}` : `Livraison ${fmtJourCourt(b.dateLivraison)}`}
-          </span>
+        <div style={{ display: 'flex', alignItems: 'center', paddingTop: 10, marginTop: 'auto', borderTop: '1px solid var(--filet-doux)' }}>
+          {equipe(base, b.id).map((u) => <span key={u.id} style={{ marginRight: -6 }}><Avatar u={u} size={28} bord="var(--papier)" /></span>)}
         </div>
       </div>
     </Link>
   );
 }
 
-/** Tableau de bord du patron (aussi « Fiches » pour l'atelier sur ordinateur). */
-export default function Patron({ ongletInitial = 'cours', mode = 'patron' }: { ongletInitial?: 'cours' | 'fin'; mode?: 'patron' | 'mes' | 'atelier' }) {
+/** Fiches terminées à cocher par le patron quand il a pris les informations. */
+function ListeTerminees({ items }: { items: Bijou[] }) {
+  const { base, cocherVu } = useStore();
+  const agir = useAction();
+  return (
+    <div className="liste-terminees" role="list">
+      {items.map((b) => {
+        const vu = !!b.vuLe;
+        return (
+          <div key={b.id} role="listitem" className={`ligne-terminee${vu ? ' vue' : ''}`}>
+            <button
+              className="case"
+              role="checkbox"
+              aria-checked={vu}
+              aria-label={`${b.nom} : informations prises`}
+              onClick={() => agir(() => cocherVu(b.id, !vu))}
+            >
+              {vu && <ICoche size={18} />}
+            </button>
+            <Vignette forme={b.forme} photo={photoPrincipale(base, b.id)?.url} size={48} radius={14} art={32} />
+            <Link to={`/fiche/${b.id}`} className="ligne-terminee-texte">
+              <span className="serif" style={{ fontSize: 20, fontWeight: 600, lineHeight: 1.15 }}>{b.nom}</span>
+              <span style={{ fontSize: 12, color: 'var(--gris)' }}>{b.reference} · {libelleType(b)} · {TRAVAUX[b.typeTravail]}</span>
+            </Link>
+            <span className="client-pastille">{b.client}</span>
+            <span className="ligne-terminee-equipe">{equipe(base, b.id).map((u) => <span key={u.id} style={{ marginRight: -6 }}><Avatar u={u} size={26} bord="var(--papier)" /></span>)}</span>
+            <span className="ligne-terminee-meta">
+              <strong>{fmtDuree(tempsTotal(base, b.id))}</strong>
+              <span>terminée le {fmtJourCourt(b.termineLe)}</span>
+            </span>
+            <Link to={`/fiche/${b.id}`} className="mini-x" aria-label={`Ouvrir ${b.nom}`}><ISuivant size={16} /></Link>
+          </div>
+        );
+      })}
+      {items.length === 0 && <p className="empty" style={{ padding: 28, borderRadius: 20 }}>Aucune fiche terminée pour ce filtre.</p>}
+    </div>
+  );
+}
+
+function GestionClients() {
+  const { base, ajouterClient, retirerClient } = useStore();
+  const agir = useAction();
+  const [nom, setNom] = useState('');
+  return (
+    <section className="panel" style={{ borderRadius: 22, padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <h2 className="h1" style={{ fontSize: 22 }}>Clients</h2>
+      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        {base.clients.map((c) => (
+          <li key={c} className="tag" style={{ fontSize: 13, padding: '4px 4px 4px 10px' }}>
+            {c}
+            <button className="mini-x" style={{ width: 26, height: 26 }} aria-label={`Retirer le client ${c}`} onClick={() => agir(() => retirerClient(c))}><IFermer size={12} /></button>
+          </li>
+        ))}
+      </ul>
+      <form
+        style={{ display: 'flex', gap: 8 }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (agir(() => { ajouterClient(nom); return true; }, `Client ${nom.trim()} ajouté`)) setNom('');
+        }}
+      >
+        <label className="sr" htmlFor="nouveau-client">Nouveau client</label>
+        <input id="nouveau-client" className="input creme" placeholder="Nouveau client" value={nom} onChange={(e) => setNom(e.target.value)} />
+        <button className="btn btn-outline" style={{ minHeight: 46, padding: '0 16px' }} disabled={!nom.trim()}>Ajouter</button>
+      </form>
+    </section>
+  );
+}
+
+function FiltreClients({ clients, valeur, onChange }: { clients: string[]; valeur: string; onChange: (c: string) => void }) {
+  return (
+    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }} role="group" aria-label="Filtrer par client">
+      <span style={{ fontSize: 13, color: 'var(--gris)', marginRight: 4 }}>Client</span>
+      {['tous', ...clients].map((c) => {
+        const on = valeur === c;
+        return (
+          <button key={c} aria-pressed={on} onClick={() => onChange(c)} className="puce-filtre" style={{ background: on ? 'var(--noir)' : 'var(--papier)', color: on ? 'var(--ivoire)' : 'var(--noir)', borderColor: on ? 'var(--noir)' : 'var(--filet-fort)' }}>
+            {c === 'tous' ? 'Tous' : c}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Tableau de bord du patron ; aussi « Mes fiches » et « Atelier » pour les bijoutiers sur ordinateur. */
+export default function Patron({ ongletInitial, mode = 'patron' }: { ongletInitial?: 'cours' | 'fin'; mode?: 'patron' | 'mes' | 'atelier' }) {
   const { base, moi } = useStore();
-  const [qui, setQui] = useState<string>('tous');
-  const [onglet, setOnglet] = useState<'cours' | 'fin'>(ongletInitial);
+  const estPatron = mode === 'patron';
+  const [onglet, setOnglet] = useState<'cours' | 'fin'>(ongletInitial ?? (estPatron ? 'fin' : 'cours'));
+  const [qui, setQui] = useState('tous');
+  const [client, setClient] = useState('tous');
+  const [masquerVues, setMasquerVues] = useState(false);
   const [q, setQ] = useState('');
-  const auj = isoJour();
   const src = mode === 'mes' ? fichesDuBijoutier(base, moi.id) : mode === 'atelier' ? fichesAtelier(base, moi.id) : null;
   const l = src ? { enCours: src.enCours, termines: src.terminees } : listesAtelier(base);
   const filtre = (b: Bijou) =>
     (qui === 'tous' || equipe(base, b.id).some((u) => u.id === qui)) &&
-    (!q || norm(`${b.nom} ${b.client} ${b.reference} ${libelleType(b)}`).includes(norm(q)));
+    (client === 'tous' || b.client === client) &&
+    (!q || normaliser(`${b.nom} ${b.client} ${b.reference} ${libelleType(b)}`).includes(normaliser(q)));
   const enCours = l.enCours.filter(filtre);
-  const termines = l.termines.filter(filtre);
-  const items = onglet === 'cours' ? enCours : termines;
-  const livraisons = l.enCours.filter((b) => b.dateLivraison && livraisonRelative(b.dateLivraison, auj).jours <= 21).slice(0, 4);
+  const termines = l.termines.filter(filtre).filter((b) => !(estPatron && masquerVues && b.vuLe));
+  const aVoir = l.termines.filter((b) => !b.vuLe).length;
   const employes = base.utilisateurs.filter((u) => u.role === 'employe' && (mode !== 'atelier' || u.id !== moi.id));
-  const estPatron = moi.role === 'patron';
+  const clients = [...new Set([...base.clients, ...[...l.enCours, ...l.termines].map((b) => b.client)])];
 
   return (
-    <>
+    <div style={{ width: '100%', maxWidth: 1240, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 26 }}>
       <header className="oj-rise" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-end', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span className="eyebrow" style={{ fontSize: 12 }}>{fmtJourLong(auj, true)}</span>
+          <span className="eyebrow" style={{ fontSize: 12 }}>{fmtJourLong(isoJour(), true)}</span>
           <h1 className="h1" style={{ fontSize: 'clamp(34px, 4vw, 46px)' }}>{estPatron ? "L'atelier en un regard" : mode === 'mes' ? 'Mes fiches' : "L'atelier"}</h1>
         </div>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, padding: '0 16px', borderRadius: 14, border: '1px solid var(--filet-fort)', background: 'var(--papier)', minWidth: 260, fontSize: 14, color: 'var(--gris)' }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, padding: '0 16px', borderRadius: 14, border: '1px solid var(--filet-fort)', background: 'var(--papier)', minWidth: 'min(260px, 100%)', fontSize: 14, color: 'var(--gris)' }}>
           <IRecherche size={18} />
           <span className="sr">Rechercher</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Client, référence, type (ex. diadème)…" style={{ border: 0, outline: 0, background: 'transparent', fontSize: 14, flex: 1, color: 'var(--noir)', minHeight: 44 }} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Client, référence, type (ex. diadème)…" style={{ border: 0, outline: 0, background: 'transparent', fontSize: 16, flex: 1, minWidth: 0, color: 'var(--noir)', minHeight: 44 }} />
         </label>
       </header>
 
-      {livraisons.length > 0 && mode !== 'mes' && (
-        <section className="oj-rise oj-d1" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <h2 className="eyebrow" style={{ margin: 0, fontSize: 12 }}>Livraisons à venir</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 12 }}>
-            {livraisons.map((b, i) => {
-              const r = livraisonRelative(b.dateLivraison, auj);
-              const urgent = r.jours <= 1;
-              return (
-                <Link
-                  key={b.id}
-                  to={`/fiche/${b.id}`}
-                  className="oj-card"
-                  style={{ padding: '16px 18px', borderRadius: 18, textDecoration: 'none', display: 'flex', flexDirection: 'column', gap: 4, background: urgent ? 'var(--bordeaux)' : 'var(--papier)', color: urgent ? 'var(--papier)' : 'inherit', border: urgent ? 0 : `1px solid ${i === 1 ? '#D9C3A0' : 'var(--filet)'}` }}
-                >
-                  <span style={{ fontSize: 12, color: urgent ? '#E8D9CC' : r.jours <= 5 ? 'var(--or-fonce)' : 'var(--gris)', fontWeight: r.jours <= 5 && !urgent ? 600 : 400 }}>{r.texte} · {fmtJourSemaine(b.dateLivraison)}</span>
-                  <span className="serif" style={{ fontSize: 22, fontWeight: 600 }}>{b.nom}</span>
-                  <span style={{ fontSize: 12, color: urgent ? '#E8D9CC' : 'var(--gris)' }}>{b.client} · {equipe(base, b.id).map((u) => u.prenom).join(', ')}</span>
-                </Link>
-              );
-            })}
+      <div className={estPatron ? 'patron-grille' : ''}>
+        <section className="oj-rise oj-d1" style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="seg" role="tablist" aria-label="Statut" style={{ display: 'flex' }}>
+              {estPatron ? (
+                <>
+                  <button role="tab" aria-selected={onglet === 'fin'} onClick={() => setOnglet('fin')} style={{ fontSize: 14, padding: '0 18px' }}>Terminées · {aVoir} à voir</button>
+                  <button role="tab" aria-selected={onglet === 'cours'} onClick={() => setOnglet('cours')} style={{ fontSize: 14, padding: '0 18px' }}>En cours · {l.enCours.length}</button>
+                </>
+              ) : (
+                <>
+                  <button role="tab" aria-selected={onglet === 'cours'} onClick={() => setOnglet('cours')} style={{ fontSize: 14, padding: '0 18px' }}>En cours · {enCours.length}</button>
+                  <button role="tab" aria-selected={onglet === 'fin'} onClick={() => setOnglet('fin')} style={{ fontSize: 14, padding: '0 18px' }}>Terminées · {termines.length}</button>
+                </>
+              )}
+            </div>
+            {estPatron && onglet === 'fin' && (
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--gris-fonce)', minHeight: 44, cursor: 'pointer' }}>
+                <input type="checkbox" checked={masquerVues} onChange={(e) => setMasquerVues(e.target.checked)} style={{ width: 18, height: 18, accentColor: 'var(--bordeaux)' }} />
+                Masquer les fiches cochées
+              </label>
+            )}
           </div>
-        </section>
-      )}
 
-      <section className="oj-rise oj-d2" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, justifyContent: 'space-between', alignItems: 'center' }}>
-          <div className="seg" role="tablist" aria-label="Statut" style={{ display: 'flex' }}>
-            <button role="tab" aria-selected={onglet === 'cours'} onClick={() => setOnglet('cours')} style={{ fontSize: 14, padding: '0 18px' }}>En cours · {enCours.length}</button>
-            <button role="tab" aria-selected={onglet === 'fin'} onClick={() => setOnglet('fin')} style={{ fontSize: 14, padding: '0 18px' }}>Terminées · {termines.length}</button>
-          </div>
-          {mode !== 'mes' && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }} role="group" aria-label="Filtrer par bijoutier">
-            <span style={{ fontSize: 13, color: 'var(--gris)', marginRight: 4 }}>Bijoutier</span>
-            {[{ id: 'tous', prenom: 'Tous', couleur: 'var(--or)', ini: 'oJ' }, ...employes.map((u) => ({ id: u.id, prenom: u.prenom + (u.specialite ? ` · ${u.specialite}` : ''), couleur: u.couleur, ini: u.prenom.charAt(0) }))].map((p) => {
-              const on = qui === p.id;
-              return (
-                <button
-                  key={p.id}
-                  aria-pressed={on}
-                  onClick={() => setQui(p.id)}
-                  style={{ height: 44, padding: '0 14px 0 6px', borderRadius: 999, border: `1px solid ${on ? 'var(--noir)' : 'var(--filet-fort)'}`, background: on ? 'var(--noir)' : 'var(--papier)', color: on ? 'var(--ivoire)' : 'var(--noir)', display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, transition: 'background .3s, color .3s' }}
-                >
-                  <span style={{ width: 30, height: 30, borderRadius: '50%', background: p.couleur, color: 'var(--papier)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>{p.ini}</span>
-                  {p.prenom}
-                </button>
-              );
-            })}
-          </div>}
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(250px,1fr))', gap: 18 }}>
-          {items.map((b, i) => <CarteProduit key={b.id} b={b} i={i} />)}
-        </div>
-        {items.length === 0 && <p className="empty" style={{ padding: 28, borderRadius: 20 }}>Aucune fiche pour ce filtre.</p>}
-      </section>
-    </>
+          <FiltreClients clients={clients} valeur={client} onChange={setClient} />
+
+          {mode !== 'mes' && (
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }} role="group" aria-label="Filtrer par bijoutier">
+              <span style={{ fontSize: 13, color: 'var(--gris)', marginRight: 4 }}>Bijoutier</span>
+              {[{ id: 'tous', prenom: 'Tous', couleur: 'var(--or)', ini: 'oJ' }, ...employes.map((u) => ({ id: u.id, prenom: u.prenom + (u.specialite ? ` · ${u.specialite}` : ''), couleur: u.couleur, ini: u.prenom.charAt(0) }))].map((p) => {
+                const on = qui === p.id;
+                return (
+                  <button key={p.id} aria-pressed={on} onClick={() => setQui(p.id)} className="puce-filtre" style={{ paddingLeft: 5, background: on ? 'var(--noir)' : 'var(--papier)', color: on ? 'var(--ivoire)' : 'var(--noir)', borderColor: on ? 'var(--noir)' : 'var(--filet-fort)' }}>
+                    <span style={{ width: 30, height: 30, borderRadius: '50%', background: p.couleur, color: 'var(--papier)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>{p.ini}</span>
+                    {p.prenom}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {estPatron && onglet === 'fin' ? (
+            <ListeTerminees items={termines} />
+          ) : (
+            <>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(240px,1fr))', gap: 18 }}>
+                {(onglet === 'cours' ? enCours : termines).map((b, i) => <CarteProduit key={b.id} b={b} i={i} />)}
+              </div>
+              {(onglet === 'cours' ? enCours : termines).length === 0 && <p className="empty" style={{ padding: 28, borderRadius: 20 }}>Aucune fiche pour ce filtre.</p>}
+            </>
+          )}
+        </section>
+        {estPatron && <aside className="oj-rise oj-d2" style={{ minWidth: 0 }}><GestionClients /></aside>}
+      </div>
+    </div>
   );
 }

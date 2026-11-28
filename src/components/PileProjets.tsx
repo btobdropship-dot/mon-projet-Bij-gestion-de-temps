@@ -4,7 +4,7 @@ import { familleDe } from '../data/catalogue';
 import { useStore } from '../data/store';
 import { photoPrincipale, tempsDe, tempsTotal, utilisateur } from '../data/selectors';
 import type { Bijou } from '../data/types';
-import { fmtDuree, fmtJourSemaine, livraisonRelative, TRAVAUX } from '../lib/format';
+import { fmtDuree, fmtJourSemaine, TRAVAUX } from '../lib/format';
 import { ISuivant } from './Icons';
 import { libelleType, Vignette } from './JewelArt';
 import { useAction } from './Toast';
@@ -53,7 +53,6 @@ function Dossier({ b, rang, ouvert, onChoisir }: { b: Bijou; rang: number; ouver
   const photo = photoPrincipale(base, b.id)?.url;
   const total = tempsTotal(base, b.id);
   const mien = tempsDe(base, b.id, moi.id);
-  const r = livraisonRelative(b.dateLivraison);
   const auteur = b.auteurId === moi.id ? null : utilisateur(base, b.auteurId).prenom;
 
   return (
@@ -64,7 +63,6 @@ function Dossier({ b, rang, ouvert, onChoisir }: { b: Bijou; rang: number; ouver
           <span className="serif dossier-nom">{b.nom}</span>
           <span className="dossier-sous">{auteur ? `Fiche de ${auteur} · ` : ''}{b.client}</span>
         </span>
-        {r.jours <= 1 && <span className="tag urgent">{r.texte}</span>}
         <span className="dossier-heures">{fmtDuree(total)}</span>
       </button>
       <div className="dossier-corps" aria-hidden={!ouvert}>
@@ -75,7 +73,7 @@ function Dossier({ b, rang, ouvert, onChoisir }: { b: Bijou; rang: number; ouver
               <dl className="dossier-infos">
                 <dt>Type</dt><dd>{libelleType(b)} · {TRAVAUX[b.typeTravail]}</dd>
                 <dt>Réf.</dt><dd>{b.reference}</dd>
-                <dt>Livraison</dt><dd style={{ color: r.jours <= 1 ? 'var(--bordeaux)' : undefined, fontWeight: r.jours <= 1 ? 600 : undefined }}>{fmtJourSemaine(b.dateLivraison)}</dd>
+                {b.dateLivraison && <><dt>Livraison</dt><dd>{fmtJourSemaine(b.dateLivraison)}</dd></>}
                 <dt>Heures</dt><dd>{fmtDuree(total)} <span className="muted">· vous {fmtDuree(mien)}</span></dd>
               </dl>
             </div>

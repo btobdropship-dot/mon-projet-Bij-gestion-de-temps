@@ -80,7 +80,7 @@ function FichePdf({ f }: { f: ContenuFiche }) {
         <View style={s.filetOr} />
         <Text style={s.titre}>{f.nom}</Text>
         <Text style={s.sousTitre}>
-          {f.type} · {f.client} · {f.travail} · {f.livraison} · fiche de {f.auteur}
+          {f.type} · {f.client} · {f.travail}{f.livraison ? ` · ${f.livraison}` : ''} · fiche de {f.auteur}
         </Text>
 
         <View style={s.photos}>

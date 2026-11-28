@@ -61,7 +61,8 @@ export const aContribue = (base: Base, bijouId: string, utilisateurId: string) =
   base.metaux.some((m) => m.bijouId === bijouId && m.ajoutePar === utilisateurId) ||
   base.photos.some((p) => p.bijouId === bijouId && p.ajoutePar === utilisateurId);
 
-const parLivraison = (a: Bijou, b: Bijou) => (a.dateLivraison ?? '9999').localeCompare(b.dateLivraison ?? '9999');
+/** Fiches en cours : les plus récentes d'abord (la livraison est donnée à l'oral). */
+const parLivraison = (a: Bijou, b: Bijou) => b.creeLe.localeCompare(a.creeLe);
 const parFin = (a: Bijou, b: Bijou) => (b.termineLe ?? '').localeCompare(a.termineLe ?? '');
 
 export function listesEmploye(base: Base, moiId: string) {

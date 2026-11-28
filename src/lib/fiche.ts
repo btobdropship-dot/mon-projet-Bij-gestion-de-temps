@@ -11,7 +11,7 @@ export function contenuFiche(base: Base, b: Bijou) {
     client: b.client,
     travail: TRAVAUX[b.typeTravail],
     type: b.typePerso?.trim() || typeBijou(b.forme).label,
-    livraison: texteLivraison(b.dateLivraison),
+    livraison: b.dateLivraison ? texteLivraison(b.dateLivraison) : '',
     ouverteLe: fmtJourCourt(b.creeLe, true),
     termineeLe: b.termineLe ? fmtJourCourt(b.termineLe, true) : undefined,
     auteur: utilisateur(base, b.auteurId).prenom,
@@ -42,7 +42,3 @@ export function contenuFiche(base: Base, b: Bijou) {
 export type ContenuFiche = ReturnType<typeof contenuFiche>;
 
 export const nomFichierPdf = (b: Bijou) => `Fiche_${b.reference}.pdf`;
-
-export function messageParDefaut(b: Bijou): string {
-  return `Bonjour, voici la fiche « ${b.nom} » de ${b.client} (${b.reference}), terminée.`;
-}

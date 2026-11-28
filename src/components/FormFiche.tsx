@@ -1,64 +1,130 @@
-import { useMemo, useState } from 'react';
-import { chercherTypes, FAMILLES, typeBijou } from '../data/catalogue';
-import type { NouveauBijou } from '../data/store';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { chercherTypes, familleDe, FAMILLES, typeBijou } from '../data/catalogue';
+import { useStore, type NouveauBijou } from '../data/store';
 import type { TypeTravail } from '../data/types';
 import { TRAVAUX } from '../lib/format';
 import { Dialogue } from './Bits';
-import { IRecherche } from './Icons';
+import { ICoche, IDescendre, IRecherche } from './Icons';
 import { JewelArt } from './JewelArt';
 
-/** Choix du type de bijou dans le catalogue, avec recherche (« diadème », « créoles »…). */
+/** Liste déroulante des types de bijoux, avec recherche (« diadème », « créoles »…). */
 export function ChoixType({ valeur, onChange }: { valeur: string; onChange: (id: string) => void }) {
+  const [ouvert, setOuvert] = useState(false);
   const [q, setQ] = useState('');
+  const zone = useRef<HTMLDivElement>(null);
   const resultats = useMemo(() => chercherTypes(q), [q]);
   const familles = FAMILLES.map((f) => ({ ...f, types: resultats.filter((t) => t.famille === f.id) })).filter((f) => f.types.length);
   const choisi = typeBijou(valeur);
+  const fam = familleDe(valeur);
+
+  useEffect(() => {
+    if (!ouvert) return;
+    const dehors = (e: PointerEvent) => {
+      if (zone.current && !zone.current.contains(e.target as Node)) setOuvert(false);
+    };
+    const echap = (e: KeyboardEvent) => e.key === 'Escape' && setOuvert(false);
+    document.addEventListener('pointerdown', dehors);
+    document.addEventListener('keydown', echap);
+    return () => {
+      document.removeEventListener('pointerdown', dehors);
+      document.removeEventListener('keydown', echap);
+    };
+  }, [ouvert]);
+
+  const choisir = (id: string) => {
+    onChange(id);
+    setOuvert(false);
+    setQ('');
+  };
+
   return (
-    <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
-      <legend className="label" style={{ marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}>
-        Type de bijou
-        <span className="tag" style={{ marginLeft: 'auto', fontSize: 12 }}>
-          <JewelArt forme={choisi.id} size={16} sw={3} />
-          {choisi.label}
-        </span>
-      </legend>
-      <label style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 46, padding: '0 12px', borderRadius: 12, border: '1px solid var(--filet-fort)', background: 'var(--papier)', color: 'var(--gris)' }}>
-        <IRecherche size={17} />
-        <span className="sr">Rechercher un type de bijou</span>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher : diadème, chevalière, piercing…" style={{ border: 0, outline: 0, background: 'transparent', fontSize: 16, flex: 1, minWidth: 0, color: 'var(--noir)', minHeight: 44 }} />
-      </label>
-      <div className="choix-types">
-        {familles.map((f) => (
-          <div key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: f.trait }}>{f.label}</span>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(84px, 1fr))', gap: 6 }}>
-              {f.types.map((t) => {
-                const on = t.id === valeur;
-                return (
-                  <button
-                    type="button"
-                    key={t.id}
-                    aria-pressed={on}
-                    onClick={() => onChange(t.id)}
-                    className="tuile-type"
-                    style={{ borderColor: on ? 'var(--bordeaux)' : 'transparent', background: on ? 'var(--papier)' : f.fond }}
-                  >
-                    <JewelArt forme={t.id} size={32} sw={2} />
-                    <span>{t.label}</span>
+    <div ref={zone} className="field bold" style={{ position: 'relative' }}>
+      <span id="type-bijou-label">Type de bijou</span>
+      <button type="button" className="select-type" aria-haspopup="listbox" aria-expanded={ouvert} aria-labelledby="type-bijou-label" onClick={() => setOuvert((o) => !o)}>
+        <span className="vignette" style={{ width: 34, height: 34, borderRadius: 10, background: fam.fond }}><JewelArt forme={choisi.id} size={24} sw={2.2} /></span>
+        <span style={{ flex: 1, textAlign: 'left', fontSize: 15, fontWeight: 500, color: 'var(--noir)' }}>{choisi.label}</span>
+        <IDescendre size={18} style={{ color: 'var(--gris)', transform: ouvert ? 'rotate(180deg)' : undefined, transition: 'transform 200ms var(--ease-out)' }} />
+      </button>
+      {ouvert && (
+        <div className="liste-types">
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, padding: '0 12px', borderBottom: '1px solid var(--filet)', color: 'var(--gris)' }}>
+            <IRecherche size={17} />
+            <span className="sr">Rechercher un type de bijou</span>
+            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher : diadème, chevalière…" style={{ border: 0, outline: 0, background: 'transparent', fontSize: 16, flex: 1, minWidth: 0, color: 'var(--noir)', minHeight: 44 }} />
+          </label>
+          <div className="liste-types-defile" role="listbox" aria-labelledby="type-bijou-label">
+            {familles.map((f) => (
+              <div key={f.id} role="group" aria-label={f.label}>
+                <div className="liste-types-famille" style={{ color: f.trait }}>{f.label}</div>
+                {f.types.map((t) => (
+                  <button type="button" key={t.id} role="option" aria-selected={t.id === valeur} className="option-type" onClick={() => choisir(t.id)}>
+                    <span className="vignette" style={{ width: 36, height: 36, borderRadius: 10, background: f.fond }}><JewelArt forme={t.id} size={26} sw={2} /></span>
+                    <span style={{ flex: 1 }}>{t.label}</span>
+                    {t.id === valeur && <ICoche size={16} style={{ color: 'var(--bordeaux)' }} />}
                   </button>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            ))}
+            {familles.length === 0 && (
+              <div style={{ padding: 14, fontSize: 13, color: 'var(--gris)' }}>
+                Aucun type « {q} ».{' '}
+                <button type="button" className="btn-text" style={{ minHeight: 0 }} onClick={() => choisir('autre')}>Choisir « Autre » et le nommer</button>
+              </div>
+            )}
           </div>
-        ))}
-        {familles.length === 0 && (
-          <p className="empty">
-            Aucun type « {q} ».{' '}
-            <button type="button" className="btn-text" style={{ minHeight: 0 }} onClick={() => onChange('autre')}>Choisir « Autre » et le nommer</button>
-          </p>
-        )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Choix du client dans la liste de l'atelier, avec ajout d'un nouveau client. */
+function ChoixClient({ valeur, onChange }: { valeur: string; onChange: (c: string) => void }) {
+  const { base, ajouterClient } = useStore();
+  const [nouveau, setNouveau] = useState(false);
+  const [nom, setNom] = useState('');
+  const liste = base.clients.includes(valeur) || !valeur ? base.clients : [...base.clients, valeur];
+  if (nouveau) {
+    return (
+      <div className="field bold" style={{ flex: '2 1 180px' }}>
+        <label htmlFor="client-nouveau">Nouveau client</label>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <input id="client-nouveau" className="input" autoFocus value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Nom du client" />
+          <button
+            type="button"
+            className="btn btn-outline"
+            style={{ minHeight: 46, padding: '0 14px' }}
+            disabled={!nom.trim()}
+            onClick={() => {
+              try {
+                ajouterClient(nom);
+              } catch {
+                /* déjà dans la liste */
+              }
+              onChange(nom.trim());
+              setNouveau(false);
+              setNom('');
+            }}
+          >
+            OK
+          </button>
+        </div>
       </div>
-    </fieldset>
+    );
+  }
+  return (
+    <label className="field bold" style={{ flex: '2 1 180px' }}>Client
+      <select
+        className="input"
+        required
+        value={valeur}
+        onChange={(e) => (e.target.value === '__nouveau' ? setNouveau(true) : onChange(e.target.value))}
+      >
+        <option value="" disabled>Choisir un client</option>
+        {liste.map((c) => <option key={c} value={c}>{c}</option>)}
+        <option value="__nouveau">+ Nouveau client…</option>
+      </select>
+    </label>
   );
 }
 
@@ -88,9 +154,7 @@ export function FormFiche({ initial, titre, onClose, onValider }: { initial?: No
           </label>
         )}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <label className="field bold" style={{ flex: '2 1 180px' }}>Client
-            <input className="input" required value={d.client} onChange={(e) => set('client', e.target.value)} placeholder="Ex. : Mme Durand" />
-          </label>
+          <ChoixClient valeur={d.client} onChange={(c) => set('client', c)} />
           <label className="field bold" style={{ flex: '1 1 140px' }}>Référence
             <input className="input" value={d.reference ?? ''} onChange={(e) => set('reference', e.target.value)} placeholder="Automatique" />
           </label>

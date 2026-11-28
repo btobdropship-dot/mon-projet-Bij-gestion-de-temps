@@ -7,7 +7,7 @@ Langue de l'interface : **français**.
 
 Un petit atelier de bijouterie (2 à 5 personnes) note, pour chaque bijou fabriqué :
 le temps passé par chacun, le poids final des métaux, les pierres, des photos avant/après.
-Quand le bijou est fini, la fiche est envoyée au patron (PDF par WhatsApp ou e-mail).
+Quand le bijou est fini, le patron voit la fiche terminée et la coche quand il a pris les informations.
 
 ## Utilisateurs et droits
 

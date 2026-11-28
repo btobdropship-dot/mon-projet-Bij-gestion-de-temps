@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { normaliser } from '../../data/catalogue';
 import { useStore } from '../../data/store';
-import { fichesAtelier, fichesDuBijoutier, listesEmploye } from '../../data/selectors';
+import { fichesAtelier, fichesDuBijoutier } from '../../data/selectors';
 import type { Bijou } from '../../data/types';
 import { CarteBijou } from '../../components/CarteBijou';
 import { ICadenas, IRecherche } from '../../components/Icons';
@@ -77,36 +77,6 @@ export function AtelierCollegues() {
           {liste.map((b) => <CarteBijou key={b.id} b={b} mode={statut === 'fin' ? 'termine' : 'collegue'} />)}
           {liste.length === 0 && <p className="empty">Aucune fiche.</p>}
         </div>
-      </div>
-      <BottomNav />
-    </div>
-  );
-}
-
-/** Mes fiches terminées, à envoyer d'abord. */
-export function AEnvoyer() {
-  const { base, moi } = useStore();
-  const l = listesEmploye(base, moi.id).termines.filter((b) => b.auteurId === moi.id);
-  const a = l.filter((b) => !b.envoyeLe);
-  const d = l.filter((b) => b.envoyeLe);
-  return (
-    <div className="phone">
-      <div className="phone-page">
-        <div className="oj-rise" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span className="eyebrow">Fiches terminées</span>
-          <h1 className="h1" style={{ fontSize: 32 }}>Envoyer au patron</h1>
-        </div>
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <h2 className="label">À envoyer · {a.length}</h2>
-          {a.map((b) => <CarteBijou key={b.id} b={b} mode="termine" />)}
-          {a.length === 0 && <p className="empty">Tout est envoyé. Une fiche marquée « terminée » apparaîtra ici.</p>}
-        </section>
-        {d.length > 0 && (
-          <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <h2 className="label">Déjà envoyées</h2>
-            {d.map((b) => <CarteBijou key={b.id} b={b} mode="termine" />)}
-          </section>
-        )}
       </div>
       <BottomNav />
     </div>
