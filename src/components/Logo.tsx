@@ -19,11 +19,12 @@ export function MarqueOJ({ taille = 40, couleur = 'currentColor', titre }: { tai
 }
 
 /** Les tracés seuls, pour les insérer dans un autre SVG (sceau…). */
-export function LogoTraces({ couleur, trait = LOGO.trait }: { couleur: string; trait?: number }) {
+export function LogoTraces({ couleur, trait = LOGO.trait, trace = false }: { couleur: string; trait?: number; trace?: boolean }) {
   return (
-    <g transform={LOGO.transform} fill="none" stroke={couleur} strokeWidth={trait} strokeLinecap="round" strokeLinejoin="round">
-      <circle cx={LOGO.o.cx} cy={LOGO.o.cy} r={LOGO.o.r} />
-      <path d={LOGO.j} />
+    <g transform={LOGO.transform} className={trace ? 'logo-trace' : undefined} fill="none" stroke={couleur} strokeWidth={trait} strokeLinecap="round" strokeLinejoin="round">
+      {/* le « o » se trace depuis le haut, dans le sens d'une écriture à la main */}
+      <circle cx={LOGO.o.cx} cy={LOGO.o.cy} r={LOGO.o.r} pathLength={trace ? 1 : undefined} transform={trace ? `rotate(120 ${LOGO.o.cx} ${LOGO.o.cy}) translate(${2 * LOGO.o.cx} 0) scale(-1 1)` : undefined} className={trace ? 'trace-o' : undefined} />
+      <path d={LOGO.j} pathLength={trace ? 1 : undefined} className={trace ? 'trace-j' : undefined} />
     </g>
   );
 }

@@ -61,7 +61,7 @@ export function FinAnimation() {
 
   useEffect(() => {
     if (!etat) return;
-    const t = setTimeout(() => setEtat(null), etat.style === 'pluie' ? 3200 : etat.style === 'sceau' ? 3000 : 2700);
+    const t = setTimeout(() => setEtat(null), etat.style === 'pluie' ? 3200 : etat.style === 'sceau' ? 3600 : 2700);
     return () => clearTimeout(t);
   }, [etat]);
 
@@ -109,6 +109,13 @@ function Sceau() {
     return `${(60 + r * Math.cos(a)).toFixed(2)} ${(60 + r * Math.sin(a)).toFixed(2)}`;
   });
   const cire = `M${bord[0]} ${bord.slice(1).map((p) => `L${p}`).join(' ')} Z`;
+  // cire qui déborde à l'écrasement : bord plus large et plus irrégulier
+  const coulure = Array.from({ length: 60 }, (_, i) => {
+    const a = (Math.PI * 2 * i) / 60;
+    const r = 55.5 + Math.sin(a * 3 + 0.4) * 2.6 + Math.sin(a * 7 + 2.1) * 1.8 + Math.max(0, Math.sin(a * 4 + 1)) * 2.4;
+    return `${(60 + r * Math.cos(a)).toFixed(2)} ${(60 + r * Math.sin(a)).toFixed(2)}`;
+  });
+  const deborde = `M${coulure[0]} ${coulure.slice(1).map((p) => `L${p}`).join(' ')} Z`;
   return (
     <div className="sceau">
       <span className="sceau-ombre" />
@@ -126,7 +133,7 @@ function Sceau() {
         </svg>
       </span>
       <span className="sceau-cachet">
-        <svg viewBox="0 0 120 120" width="160" height="160" aria-hidden="true">
+        <svg viewBox="-4 -4 128 128" width="170" height="170" aria-hidden="true">
           <defs>
             <radialGradient id="cire-g" cx=".36" cy=".3" r=".8">
               <stop offset="0" stopColor="#B0435A" />
@@ -149,6 +156,7 @@ function Sceau() {
               <stop offset="1" stopColor="#FFF6E5" stopOpacity="0" />
             </linearGradient>
           </defs>
+          <path className="sceau-deborde" d={deborde} fill="#5A1424" />
           <path d={cire} fill="url(#cire-g)" />
           {/* bourrelet de cire autour de l'empreinte */}
           <circle cx="60" cy="60" r="40.5" fill="none" stroke="#3A0914" strokeWidth="2" opacity=".55" transform="translate(.9 .9)" />
@@ -162,8 +170,8 @@ function Sceau() {
           <circle cx="60" cy="60" r="30" fill="none" stroke="#3A0914" strokeWidth=".9" opacity=".6" />
           {/* monogramme en relief : ombre portée puis or */}
           <g transform="translate(26 26) scale(.68)">
-            <g transform="translate(1.4 1.6)" opacity=".75"><LogoTraces couleur="#2A0610" trait={5.6} /></g>
-            <LogoTraces couleur="url(#or-g)" trait={5.6} />
+            <g transform="translate(1.4 1.6)" opacity=".75"><LogoTraces couleur="#2A0610" trait={5.6} trace /></g>
+            <LogoTraces couleur="url(#or-g)" trait={5.6} trace />
           </g>
           {/* reflet sur la cire */}
           <path d="M28 34 C36 20 54 13 70 15" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" opacity=".16" />
