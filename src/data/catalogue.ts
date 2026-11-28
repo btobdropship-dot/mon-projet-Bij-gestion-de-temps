@@ -126,7 +126,7 @@ export const TYPES: TypeBijou[] = [
   },
   // ---------- Boucles d'oreilles ----------
   {
-    id: 'puces', label: "Puces d'oreilles", famille: 'oreilles', mots: ['puces', 'puce', 'clous', 'clou'],
+    id: 'puces', label: "Puces d'oreilles", famille: 'oreilles', mots: ['puces', 'puce', 'clous', 'clou', 'bo', 'boucles d oreilles', 'boucle d oreille', 'boucles', 'boucle'],
     svg: `${pierre(20, 30, 8)}${pierre(44, 30, 8)}<path d="M13.5 23.5l2 2M26.5 23.5l-2 2M13.5 36.5l2-2M26.5 36.5l-2-2M37.5 23.5l2 2M50.5 23.5l-2 2M37.5 36.5l2-2M50.5 36.5l-2-2" stroke-width="1.3"/><path d="M20 40v8M44 40v8" stroke-width="1"/><path d="M16.5 48h7M40.5 48h7" stroke-width="1.6"/>${eclat(54, 18)}`,
   },
   {
