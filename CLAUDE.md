@@ -11,7 +11,7 @@ Quand le bijou est fini, le patron voit la fiche terminée et la coche quand il 
 
 ## Utilisateurs et droits
 
-- **Bijoutier** (ex. Camille, Hugo) et **3D** (ex. Léa) : même rôle « employé ».
+- **Équipe** : Florian (patron) ; Baptiste, Nico, Aurel (joailliers) ; Tom (joaillier et 3D) ; Fabien (sertisseur). Tous sauf Florian ont le rôle « employé ».
 - **Patron** : voit toutes les fiches, coche les fiches terminées dont il a pris les informations, filtre par client et par bijoutier, gère l'équipe (ajout / retrait de membres) et la liste des clients. Il travaille aussi sur les fiches comme un employé.
 - Connexion à chaque ouverture de l'appli en tapant son prénom (pas de mot de passe). Chacun modifie sa propre page (prénom, métier, couleur, présentation).
 - Règle clé : seul **l'auteur** d'une fiche peut la modifier ou la supprimer ; tout membre de l'atelier peut la marquer terminée ou la rouvrir.

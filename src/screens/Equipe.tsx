@@ -74,7 +74,7 @@ export function Equipe({ ordinateur }: { ordinateur?: boolean }) {
               <Avatar u={u} size={52} />
               <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <span className="serif" style={{ fontSize: 22, fontWeight: 600 }}>{u.prenom}{u.id === moi.id ? ' (vous)' : ''}</span>
-                <span style={{ fontSize: 12, color: 'var(--gris)' }}>{u.titre}{u.role === 'patron' ? ' · patron' : ''}</span>
+                <span style={{ fontSize: 12, color: 'var(--gris)' }}>{u.titre}{u.role === 'patron' && !/patron/i.test(u.titre) ? ' · patron' : ''}</span>
                 <span style={{ fontSize: 12, color: 'var(--gris-fonce)' }}>{s.enCours.length} en cours · {fmtDuree(s.minutesMois)} ce mois</span>
               </span>
               <ISuivant size={16} style={{ color: 'var(--or)' }} />
@@ -108,7 +108,7 @@ export function Equipe({ ordinateur }: { ordinateur?: boolean }) {
 }
 
 function FormMembre({ titre, onClose, onValider }: { titre: string; onClose: () => void; onValider: (m: Omit<Utilisateur, 'id' | 'actif'>) => void }) {
-  const [m, setM] = useState<Omit<Utilisateur, 'id' | 'actif'>>({ prenom: '', titre: 'Bijoutier', role: 'employe', couleur: COULEURS[4], description: '' });
+  const [m, setM] = useState<Omit<Utilisateur, 'id' | 'actif'>>({ prenom: '', titre: 'Joaillier', role: 'employe', couleur: COULEURS[4], description: '' });
   return (
     <Dialogue titre={titre} surtitre="Équipe" onClose={onClose}>
       <form style={{ display: 'flex', flexDirection: 'column', gap: 14 }} onSubmit={(e) => { e.preventDefault(); if (m.prenom.trim()) onValider(m); }}>
@@ -117,7 +117,7 @@ function FormMembre({ titre, onClose, onValider }: { titre: string; onClose: () 
         </label>
         <label className="field bold">Métier
           <input className="input" list="oj-metiers" value={m.titre} onChange={(e) => setM({ ...m, titre: e.target.value })} />
-          <datalist id="oj-metiers">{['Bijoutier', 'Bijoutière', 'Sertisseur', 'Sertisseuse', 'Polisseur', 'Polisseuse', 'Modélisation 3D', 'Graveur', 'Graveuse', 'Apprenti', 'Apprentie'].map((t) => <option key={t} value={t} />)}</datalist>
+          <datalist id="oj-metiers">{['Joaillier', 'Joaillière', 'Joaillier · 3D', 'Bijoutier', 'Bijoutière', 'Sertisseur', 'Sertisseuse', 'Polisseur', 'Polisseuse', 'Modélisation 3D', 'Graveur', 'Graveuse', 'Apprenti', 'Apprentie'].map((t) => <option key={t} value={t} />)}</datalist>
         </label>
         <div className="seg" role="radiogroup" aria-label="Rôle" style={{ gridTemplateColumns: '1fr 1fr' }}>
           {(['employe', 'patron'] as Role[]).map((r) => (
@@ -152,7 +152,7 @@ export function PageMembre({ ordinateur }: { ordinateur?: boolean }) {
             <div style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap' }}>
               <Avatar u={u} size={ordinateur ? 88 : 72} />
               <div style={{ flex: 1, minWidth: 180, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <span className="eyebrow">{u.titre}{u.role === 'patron' ? ' · patron' : ''}{u.specialite ? ` · ${u.specialite}` : ''}</span>
+                <span className="eyebrow">{u.titre}{u.role === 'patron' && !/patron/i.test(u.titre) ? ' · patron' : ''}{u.specialite ? ` · ${u.specialite}` : ''}</span>
                 <h1 className="h1" style={{ fontSize: ordinateur ? 48 : 36 }}>{u.prenom}</h1>
               </div>
               {soi && <button className="btn btn-ghost" onClick={() => setEdition(true)}><ICrayon size={16} />Modifier ma page</button>}

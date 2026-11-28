@@ -33,7 +33,7 @@ export default function Connexion() {
               setPrenom(e.target.value);
               setErreur(false);
             }}
-            placeholder="Ex. : Camille"
+            placeholder="Ex. : Baptiste"
             style={{ fontSize: 18, minHeight: 52, textAlign: 'center' }}
             aria-invalid={erreur}
             aria-describedby="connexion-aide"

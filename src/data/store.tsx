@@ -69,6 +69,12 @@ function prochaineReference(base: Base): string {
   return prefixe + String(max + 1).padStart(3, '0');
 }
 
+/** Met à niveau des données enregistrées sans rien effacer. */
+function migrer(b: Base): Base {
+  if (b.version === VERSION_BASE && Array.isArray(b.clients)) return b;
+  return { ...b, version: VERSION_BASE, clients: Array.isArray(b.clients) ? b.clients : [] };
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [base, setBase] = useState<Base>(() => creerBaseDemo());
   const [pret, setPret] = useState(false);
@@ -91,8 +97,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       try {
         const b = await get<Base>(CLE_BASE);
         if (!vivant) return;
-        if (b && b.version === VERSION_BASE) setBase(b);
-        else await set(CLE_BASE, baseRef.current);
+        if (b && b.version >= 5) {
+          // Données de l'atelier : on les garde toujours, on complète seulement ce qui manque.
+          const m = migrer(b);
+          setBase(m);
+          if (m !== b) await set(CLE_BASE, m);
+        } else await set(CLE_BASE, baseRef.current);
       } catch {
         /* IndexedDB indisponible : on garde la base en mémoire */
       }
