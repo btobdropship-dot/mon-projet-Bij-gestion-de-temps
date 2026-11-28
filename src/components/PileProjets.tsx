@@ -56,9 +56,9 @@ function Dossier({ b, rang, ouvert, onChoisir }: { b: Bijou; rang: number; ouver
   const auteur = b.auteurId === moi.id ? null : utilisateur(base, b.auteurId).prenom;
 
   return (
-    <div role="listitem" className={`dossier${ouvert ? ' ouvert' : ''}`} style={{ zIndex: rang + 1, ['--teinte' as string]: f.fond, ['--trait' as string]: f.trait }}>
+    <div role="listitem" className={`dossier${ouvert ? ' ouvert' : ''}`} style={{ zIndex: rang + 1, ['--teinte' as string]: b.couleur || f.fond, ['--trait' as string]: f.trait }}>
       <button className="dossier-titre" aria-expanded={ouvert} onClick={onChoisir}>
-        <Vignette forme={b.forme} photo={photo} size={38} radius={11} art={26} />
+        <Vignette forme={b.forme} fond={b.couleur} photo={photo} size={38} radius={11} art={26} />
         <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
           <span className="serif dossier-nom">{b.nom}</span>
           <span className="dossier-sous">{auteur ? `Fiche de ${auteur} · ` : ''}{b.client}</span>
@@ -69,7 +69,7 @@ function Dossier({ b, rang, ouvert, onChoisir }: { b: Bijou; rang: number; ouver
         <div style={{ overflow: 'hidden', minHeight: 0 }}>
           <div className="dossier-contenu">
             <div style={{ display: 'flex', gap: 14, alignItems: 'stretch' }}>
-              <Vignette forme={b.forme} photo={photo} size={92} radius={18} art={62} />
+              <Vignette forme={b.forme} fond={b.couleur} photo={photo} size={92} radius={18} art={62} />
               <dl className="dossier-infos">
                 <dt>Type</dt><dd>{libelleType(b)} · {TRAVAUX[b.typeTravail]}</dd>
                 <dt>Réf.</dt><dd>{b.reference}</dd>

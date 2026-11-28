@@ -11,6 +11,7 @@ const CLE_SESSION = 'oj-session';
 
 export type NouveauBijou = Pick<Bijou, 'nom' | 'client' | 'typeTravail' | 'forme' | 'dateLivraison' | 'notes'> & {
   typePerso?: string;
+  couleur?: string;
   /** Référence choisie par l'atelier ; générée si vide. */
   reference?: string;
 };

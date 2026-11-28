@@ -21,19 +21,19 @@ export function JewelArt({ forme, size = 44, stroke, sw = 1.6, dashed = false }:
 }
 
 /** Vignette carrée : photo du bijou si disponible, sinon icône sur fond teinté. */
-export function Vignette({ forme, photo, size = 68, radius = 16, art }: { forme: Forme; photo?: string; size?: number; radius?: number; art?: number }) {
+export function Vignette({ forme, photo, size = 68, radius = 16, art, fond }: { forme: Forme; photo?: string; size?: number; radius?: number; art?: number; fond?: string }) {
   return (
-    <span className="vignette" style={{ width: size, height: size, borderRadius: radius, background: familleDe(forme).fond }}>
+    <span className="vignette" style={{ width: size, height: size, borderRadius: radius, background: fond || familleDe(forme).fond }}>
       {photo ? <img src={photo} alt="" /> : <JewelArt forme={forme} size={art ?? Math.round(size * 0.64)} />}
     </span>
   );
 }
 
 /** Pastille ronde pour le calendrier. */
-export function Pastille({ forme, photo, size = 17, titre }: { forme: Forme; photo?: string; size?: number; titre?: string }) {
+export function Pastille({ forme, photo, size = 17, titre, fond }: { forme: Forme; photo?: string; size?: number; titre?: string; fond?: string }) {
   const f = familleDe(forme);
   return (
-    <span className="cal-pastille oj-pop" title={titre} style={{ width: size, height: size, background: f.fond, border: `1px solid ${f.bord}` }}>
+    <span className="cal-pastille oj-pop" title={titre} style={{ width: size, height: size, background: fond || f.fond, border: `1px solid ${fond ? `color-mix(in srgb, ${fond} 78%, #6B5E5A)` : f.bord}` }}>
       {photo ? <img src={photo} alt="" /> : <JewelArt forme={forme} size={Math.round(size * 0.66)} sw={size < 24 ? 5 : 4} />}
     </span>
   );

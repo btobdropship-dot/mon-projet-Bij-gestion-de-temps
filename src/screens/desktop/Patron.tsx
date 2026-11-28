@@ -22,7 +22,7 @@ function CarteProduit({ b, i }: { b: Bijou; i: number }) {
       className="oj-card oj-rise carte-produit"
       style={{ background: 'var(--papier)', border: '1px solid var(--filet)', borderRadius: 22, overflow: 'hidden', textDecoration: 'none', display: 'flex', flexDirection: 'column', animationDelay: `${(0.05 + i * 0.05).toFixed(2)}s` }}
     >
-      <div style={{ height: 160, background: familleDe(b.forme).fond, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
+      <div style={{ height: 160, background: b.couleur || familleDe(b.forme).fond, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
         {photo ? <img src={photo} alt="" className="art" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span className="art" style={{ display: 'flex' }}><JewelArt forme={b.forme} size={92} sw={1.1} /></span>}
         <span style={{ position: 'absolute', top: 12, left: 12, fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 999, background: fini ? 'var(--noir)' : 'var(--papier)', color: fini ? 'var(--or-clair)' : 'var(--gris-fonce)' }}>{fini ? 'Terminée' : 'En cours'}</span>
         <span style={{ position: 'absolute', bottom: 12, right: 12, fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 999, background: 'rgba(255,253,249,.9)', color: 'var(--bordeaux-profond)' }}>{fmtDuree(tempsTotal(base, b.id))}</span>
@@ -68,7 +68,7 @@ function ListeTerminees({ items }: { items: Bijou[] }) {
             >
               {vu && <ICoche size={18} />}
             </button>
-            <Vignette forme={b.forme} photo={photoPrincipale(base, b.id)?.url} size={48} radius={14} art={32} />
+            <Vignette forme={b.forme} fond={b.couleur} photo={photoPrincipale(base, b.id)?.url} size={48} radius={14} art={32} />
             <Link to={`/fiche/${b.id}`} className="ligne-terminee-texte">
               <span className="serif" style={{ fontSize: 20, fontWeight: 600, lineHeight: 1.15 }}>{b.nom}</span>
               <span style={{ fontSize: 12, color: 'var(--gris)' }}>{b.reference} · {libelleType(b)} · {TRAVAUX[b.typeTravail]}</span>

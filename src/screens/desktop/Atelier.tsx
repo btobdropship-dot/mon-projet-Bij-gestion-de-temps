@@ -42,7 +42,7 @@ export default function Atelier() {
             </div>
             {terminees.slice(0, 6).map((b) => (
               <Link key={b.id} to={`/fiche/${b.id}`} className="ligne-fin">
-                <Vignette forme={b.forme} photo={photoPrincipale(base, b.id)?.url} size={40} radius={12} art={26} />
+                <Vignette forme={b.forme} fond={b.couleur} photo={photoPrincipale(base, b.id)?.url} size={40} radius={12} art={26} />
                 <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                   <span style={{ fontSize: 14, fontWeight: 600 }}>{b.nom}</span>
                   <span style={{ fontSize: 12, color: 'var(--gris)' }}>{b.client} · {libelleType(b)} · {fmtJourCourt(b.termineLe)}</span>

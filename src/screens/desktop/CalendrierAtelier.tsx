@@ -35,7 +35,7 @@ export default function CalendrierAtelier() {
             if (!b) return null;
             return (
               <Link key={p.id} to={`/fiche/${b.id}`} className="carte-bijou oj-card" style={{ borderRadius: 18, padding: '12px 14px' }}>
-                <Vignette forme={b.forme} photo={photoPrincipale(base, b.id)?.url} size={44} radius={22} art={28} />
+                <Vignette forme={b.forme} fond={b.couleur} photo={photoPrincipale(base, b.id)?.url} size={44} radius={22} art={28} />
                 <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
                   <span style={{ fontSize: 14, fontWeight: 600 }}>{b.nom}</span>
                   <span style={{ fontSize: 12, color: 'var(--gris)' }}>{b.client}{p.note ? ` · ${p.note}` : ''}</span>

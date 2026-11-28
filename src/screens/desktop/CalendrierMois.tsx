@@ -43,7 +43,7 @@ export function CalendrierMois({ qui, sel, onSel }: { qui: string | null; sel?: 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                 {items.map(({ b, minutes }) => (
                   <Link key={b.id} to={`/fiche/${b.id}`} aria-label={`${b.nom} · ${fmtDuree(minutes)}`} onClick={(e) => e.stopPropagation()} style={{ display: 'flex' }}>
-                    <Pastille forme={b.forme} photo={photoPrincipale(base, b.id)?.url} size={30} titre={`${b.nom} · ${fmtDuree(minutes)}`} />
+                    <Pastille forme={b.forme} fond={b.couleur} photo={photoPrincipale(base, b.id)?.url} size={30} titre={`${b.nom} · ${fmtDuree(minutes)}`} />
                   </Link>
                 ))}
               </div>

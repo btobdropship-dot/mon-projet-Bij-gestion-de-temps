@@ -30,6 +30,8 @@ export interface Bijou {
   forme: Forme;
   /** Nom de type libre quand le catalogue ne suffit pas (« Autre »). */
   typePerso?: string;
+  /** Couleur de la fiche choisie à la création (teinte pâle). Sinon : couleur de la famille du bijou. */
+  couleur?: string;
   dateLivraison?: string; // ISO date, facultative
   statut: Statut;
   auteurId: string;

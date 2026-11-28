@@ -114,7 +114,7 @@ export default function FicheDesk() {
       {dlg === 'modifier' && (
         <FormFiche
           titre="Modifier la fiche"
-          initial={{ nom: b.nom, client: b.client, reference: b.reference, typePerso: b.typePerso, typeTravail: b.typeTravail, forme: b.forme, dateLivraison: b.dateLivraison, notes: b.notes }}
+          initial={{ nom: b.nom, client: b.client, reference: b.reference, typePerso: b.typePerso, couleur: b.couleur, typeTravail: b.typeTravail, forme: b.forme, dateLivraison: b.dateLivraison, notes: b.notes }}
           onClose={() => setDlg(null)}
           onValider={(d) => {
             agir(() => modifierBijou(b.id, d), 'Fiche modifiée');

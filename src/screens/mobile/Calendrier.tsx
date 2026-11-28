@@ -62,7 +62,7 @@ export default function Calendrier() {
                 >
                   <span style={{ fontSize: 12, fontWeight: estAuj || estSel ? 700 : 500, color: !c.dansMois ? '#B9ADA4' : estSel ? 'var(--papier)' : 'var(--noir)' }}>{n}</span>
                   <span style={{ display: 'flex', gap: 2 }}>
-                    {items.slice(0, 2).map(({ b }) => <Pastille key={b.id} forme={b.forme} photo={photoPrincipale(base, b.id)?.url} />)}
+                    {items.slice(0, 2).map(({ b }) => <Pastille key={b.id} forme={b.forme} fond={b.couleur} photo={photoPrincipale(base, b.id)?.url} />)}
                     {items.length > 2 && <span style={{ fontSize: 9, color: estSel ? 'var(--papier)' : 'var(--gris)' }}>+{items.length - 2}</span>}
                   </span>
                 </button>
@@ -78,7 +78,7 @@ export default function Calendrier() {
           </div>
           {entrees.map(({ b, minutes }) => (
             <Link key={b.id} to={`/fiche/${b.id}`} className="carte-bijou oj-card" style={{ padding: '12px 14px', borderRadius: 18, gap: 12 }}>
-              <Vignette forme={b.forme} photo={photoPrincipale(base, b.id)?.url} size={44} radius={22} art={28} />
+              <Vignette forme={b.forme} fond={b.couleur} photo={photoPrincipale(base, b.id)?.url} size={44} radius={22} art={28} />
               <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <span style={{ fontSize: 14, fontWeight: 600 }}>{b.nom}</span>
                 <span style={{ fontSize: 12, color: 'var(--gris)' }}>

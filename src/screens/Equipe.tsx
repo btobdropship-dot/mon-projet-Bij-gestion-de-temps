@@ -202,7 +202,7 @@ export function PageMembre({ ordinateur }: { ordinateur?: boolean }) {
           <h2 className="h2">Projets en cours</h2>
           {s.enCours.map((b) => (
             <Link key={b.id} to={`/fiche/${b.id}`} className="carte-bijou oj-card" style={{ padding: '10px 12px', borderRadius: 16, gap: 12 }}>
-              <Vignette forme={b.forme} photo={photoPrincipale(base, b.id)?.url} size={44} radius={12} art={28} />
+              <Vignette forme={b.forme} fond={b.couleur} photo={photoPrincipale(base, b.id)?.url} size={44} radius={12} art={28} />
               <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                 <span style={{ fontSize: 14, fontWeight: 600 }}>{b.nom}</span>
                 <span style={{ fontSize: 12, color: 'var(--gris)' }}>{b.client} · {libelleType(b)}</span>

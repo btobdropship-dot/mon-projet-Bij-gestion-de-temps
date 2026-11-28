@@ -40,7 +40,7 @@ export function CarteBijou({ b, mode, classe = '' }: { b: Bijou; mode: 'mien' | 
   const monTemps = tempsDe(base, b.id, moi.id);
   return (
     <Link to={`/fiche/${b.id}`} className={`carte-bijou oj-card oj-rise ${classe}`}>
-      <Vignette forme={b.forme} photo={photo} />
+      <Vignette forme={b.forme} fond={b.couleur} photo={photo} />
       <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
           <span className="titre">{b.nom}</span>

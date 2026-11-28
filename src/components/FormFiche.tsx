@@ -6,6 +6,7 @@ import { TRAVAUX } from '../lib/format';
 import { Dialogue } from './Bits';
 import { ICoche, IDescendre, IRecherche } from './Icons';
 import { JewelArt } from './JewelArt';
+import { CouleurFiche } from './CouleurFiche';
 
 /** Liste déroulante des types de bijoux, avec recherche (« diadème », « créoles »…). */
 export function ChoixType({ valeur, onChange }: { valeur: string; onChange: (id: string) => void }) {
@@ -148,6 +149,7 @@ export function FormFiche({ initial, titre, onClose, onValider }: { initial?: No
           <input className="input" required value={d.nom} onChange={(e) => set('nom', e.target.value)} placeholder="Le nom que vous lui donnez à l'atelier" autoFocus />
         </label>
         <ChoixType valeur={d.forme} onChange={(id) => set('forme', id)} />
+        <CouleurFiche valeur={d.couleur} onChange={(c) => set('couleur', c)} />
         {d.forme === 'autre' && (
           <label className="field bold">Nom du type
             <input className="input" value={d.typePerso ?? ''} onChange={(e) => set('typePerso', e.target.value)} placeholder="Ex. : bijou de sac, nœud de cravate…" />

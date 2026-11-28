@@ -84,7 +84,7 @@ export default function Pointage({ ordinateur = false }: { ordinateur?: boolean 
                     border: `1.5px solid ${actif ? 'var(--bordeaux)' : 'var(--filet)'}`, background: actif ? 'var(--papier)' : 'var(--sable-clair)',
                   }}
                 >
-                  <Vignette forme={b.forme} photo={photoPrincipale(base, b.id)?.url} size={40} radius={12} art={28} />
+                  <Vignette forme={b.forme} fond={b.couleur} photo={photoPrincipale(base, b.id)?.url} size={40} radius={12} art={28} />
                   <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                     <span style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.nom}</span>
                     <span style={{ fontSize: 11, color: 'var(--gris)' }}>{b.auteurId === moi.id ? b.client : `Fiche de ${utilisateur(base, b.auteurId).prenom}`}</span>
