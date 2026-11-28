@@ -1,3 +1,4 @@
+import { MarqueOJ } from './Logo';
 import type { ReactNode } from 'react';
 import type { TypeMetal, Utilisateur } from '../data/types';
 import { METAUX } from '../lib/format';
@@ -11,10 +12,9 @@ export function Monogramme({ size = 40, variante = 'plein' }: { size?: number; v
         background: variante === 'plein' ? 'var(--bordeaux-profond)' : 'transparent',
         border: variante === 'filet' ? '1px solid var(--or)' : 0,
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-        fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: size * 0.5, color: 'var(--or-clair)',
       }}
     >
-      oJ
+      <MarqueOJ taille={Math.round(size * 0.86)} couleur="var(--or-clair)" />
     </span>
   );
 }

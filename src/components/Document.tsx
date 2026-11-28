@@ -1,3 +1,4 @@
+import { MarqueOJ } from './Logo';
 import { useStore } from '../data/store';
 import { utilisateur } from '../data/selectors';
 import type { Bijou } from '../data/types';
@@ -17,7 +18,7 @@ export function FicheDocument({ b }: { b: Bijou }) {
     <article className="feuille oj-sheet" style={{ padding: 'clamp(24px, 4vw, 44px) clamp(20px, 4vw, 48px)', display: 'flex', flexDirection: 'column', gap: 26 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span className="serif" style={{ fontStyle: 'italic', fontSize: 40, color: 'var(--bordeaux)', lineHeight: 0.9 }}>oJ</span>
+          <MarqueOJ taille={56} couleur="var(--bordeaux)" titre="oJ" />
           <span style={{ fontSize: 10, letterSpacing: '.24em', textTransform: 'uppercase', color: 'var(--gris)' }}>Origine Joaillier · Fiche de travail</span>
         </div>
         <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto auto', gap: '4px 14px', fontSize: 12, textAlign: 'right' }}>
@@ -99,7 +100,7 @@ export function FicheApercu({ b }: { b: Bijou }) {
     <article className="oj-sheet" style={{ background: 'var(--papier)', borderRadius: 6, padding: '22px 20px', boxShadow: '0 24px 40px -28px rgba(26,20,22,.55)', display: 'flex', flexDirection: 'column', gap: 14, borderTop: '3px solid var(--bordeaux)' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span className="serif" style={{ fontStyle: 'italic', fontSize: 26, color: 'var(--bordeaux)', lineHeight: 1 }}>oJ</span>
+          <MarqueOJ taille={38} couleur="var(--bordeaux)" titre="oJ" />
           <span style={{ fontSize: 9, letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--gris)' }}>Origine Joaillier</span>
         </div>
         <div style={{ textAlign: 'right', fontSize: 10, color: 'var(--gris)', lineHeight: 1.5 }}>

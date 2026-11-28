@@ -2,10 +2,11 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { useStore } from '../data/store';
 import { bijou as trouver } from '../data/selectors';
 import { JewelArt } from './JewelArt';
+import { LogoTraces } from './Logo';
 
 export const ANIMATIONS = [
+  { id: 'sceau', nom: 'Sceau de cire', texte: 'Un cachet de cire « oJ » sur ruban vient sceller la fiche.' },
   { id: 'eclat', nom: "Éclat d'or", texte: 'Le bijou apparaît dans un halo, des étincelles dorées jaillissent.' },
-  { id: 'sceau', nom: 'Sceau de cire', texte: 'Un cachet de cire « oJ » vient sceller la fiche.' },
   { id: 'ecrin', nom: 'Écrin', texte: "Le bijou descend dans son écrin, le couvercle se referme." },
   { id: 'pluie', nom: "Pluie d'or", texte: 'Des paillettes dorées tombent sur tout l’écran.' },
   { id: 'aucune', nom: 'Aucune', texte: 'Simple message de confirmation.' },
@@ -16,9 +17,9 @@ const CLE = 'oj-anim';
 export function lireStyle(): StyleAnim {
   try {
     const v = localStorage.getItem(CLE) as StyleAnim | null;
-    return ANIMATIONS.some((a) => a.id === v) ? v! : 'eclat';
+    return ANIMATIONS.some((a) => a.id === v) ? v! : 'sceau';
   } catch {
-    return 'eclat';
+    return 'sceau';
   }
 }
 export function ecrireStyle(s: StyleAnim) {
@@ -60,7 +61,7 @@ export function FinAnimation() {
 
   useEffect(() => {
     if (!etat) return;
-    const t = setTimeout(() => setEtat(null), etat.style === 'pluie' ? 3200 : 2700);
+    const t = setTimeout(() => setEtat(null), etat.style === 'pluie' ? 3200 : etat.style === 'sceau' ? 3000 : 2700);
     return () => clearTimeout(t);
   }, [etat]);
 
@@ -99,16 +100,79 @@ function Eclat({ forme }: { forme: string }) {
   );
 }
 
+/** Cachet de cire bordeaux, frappé du monogramme oJ, posé sur un ruban d'or. */
 function Sceau() {
+  // bord irrégulier de la cire : rayon qui ondule doucement
+  const bord = Array.from({ length: 48 }, (_, i) => {
+    const a = (Math.PI * 2 * i) / 48;
+    const r = 52 + Math.sin(a * 5 + 0.6) * 2.2 + Math.sin(a * 9 + 1.7) * 1.4 + Math.sin(a * 13) * 0.8;
+    return `${(60 + r * Math.cos(a)).toFixed(2)} ${(60 + r * Math.sin(a)).toFixed(2)}`;
+  });
+  const cire = `M${bord[0]} ${bord.slice(1).map((p) => `L${p}`).join(' ')} Z`;
   return (
     <div className="sceau">
+      <span className="sceau-ombre" />
+      <span className="sceau-ruban" aria-hidden="true">
+        <svg viewBox="0 0 160 120" width="200" height="150">
+          <defs>
+            <linearGradient id="ruban-g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#E7CB91" />
+              <stop offset=".5" stopColor="#B08D57" />
+              <stop offset="1" stopColor="#8A6A35" />
+            </linearGradient>
+          </defs>
+          <path className="ruban-g" d="M70 40 L34 112 L46 104 L52 118 L84 50 Z" fill="url(#ruban-g)" />
+          <path className="ruban-d" d="M90 40 L126 112 L114 104 L108 118 L76 50 Z" fill="url(#ruban-g)" />
+        </svg>
+      </span>
+      <span className="sceau-cachet">
+        <svg viewBox="0 0 120 120" width="160" height="160" aria-hidden="true">
+          <defs>
+            <radialGradient id="cire-g" cx=".36" cy=".3" r=".8">
+              <stop offset="0" stopColor="#B0435A" />
+              <stop offset=".45" stopColor="#7A1F33" />
+              <stop offset="1" stopColor="#3E0B17" />
+            </radialGradient>
+            <radialGradient id="creux-g" cx=".62" cy=".68" r=".75">
+              <stop offset="0" stopColor="#8A2A3F" />
+              <stop offset="1" stopColor="#4E1020" />
+            </radialGradient>
+            <linearGradient id="or-g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#F4DFAE" />
+              <stop offset=".55" stopColor="#CFAE6C" />
+              <stop offset="1" stopColor="#9A7840" />
+            </linearGradient>
+            <clipPath id="cire-clip"><path d={cire} /></clipPath>
+            <linearGradient id="reflet-g" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#FFF6E5" stopOpacity="0" />
+              <stop offset=".5" stopColor="#FFF6E5" stopOpacity=".38" />
+              <stop offset="1" stopColor="#FFF6E5" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d={cire} fill="url(#cire-g)" />
+          {/* bourrelet de cire autour de l'empreinte */}
+          <circle cx="60" cy="60" r="40.5" fill="none" stroke="#3A0914" strokeWidth="2" opacity=".55" transform="translate(.9 .9)" />
+          <circle cx="60" cy="60" r="40.5" fill="none" stroke="#C56A7E" strokeWidth="1.4" opacity=".55" transform="translate(-.8 -.8)" />
+          {/* empreinte creusée, éclairée à l'inverse */}
+          <circle cx="60" cy="60" r="38.5" fill="url(#creux-g)" />
+          {Array.from({ length: 36 }, (_, i) => {
+            const a = (Math.PI * 2 * i) / 36;
+            return <circle key={i} cx={60 + 33.5 * Math.cos(a)} cy={60 + 33.5 * Math.sin(a)} r=".95" fill="#D9A3AE" opacity=".55" />;
+          })}
+          <circle cx="60" cy="60" r="30" fill="none" stroke="#3A0914" strokeWidth=".9" opacity=".6" />
+          {/* monogramme en relief : ombre portée puis or */}
+          <g transform="translate(25.4 24.6) scale(.7)">
+            <g transform="translate(1.6 1.8)" opacity=".75"><LogoTraces couleur="#2A0610" /></g>
+            <LogoTraces couleur="url(#or-g)" />
+          </g>
+          {/* reflet sur la cire */}
+          <path d="M28 34 C36 20 54 13 70 15" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" opacity=".16" />
+          <g clipPath="url(#cire-clip)">
+            <rect className="sceau-reflet" x="-110" y="-40" width="40" height="200" fill="url(#reflet-g)" />
+          </g>
+        </svg>
+      </span>
       <span className="sceau-onde" />
-      <svg className="sceau-cire" viewBox="0 0 120 120" width="150" height="150" aria-hidden="true">
-        <path d="M60 6c8 0 10 6 17 8s13-1 18 5 1 11 4 17 9 9 9 17-6 10-8 17 1 13-5 18-11 1-17 4-9 9-17 9-10-6-17-8-13 1-18-5-1-11-4-17-9-9-9-17 6-10 8-17-1-13 5-18 11-1 17-4 9-9 17-9z" fill="#6E1A2B" />
-        <circle cx="60" cy="60" r="38" fill="none" stroke="#4A0F1C" strokeWidth="3" />
-        <circle cx="60" cy="60" r="33" fill="none" stroke="#8C2C3E" strokeWidth="1.5" />
-        <text x="60" y="72" textAnchor="middle" fontFamily="Cormorant Garamond, serif" fontStyle="italic" fontSize="38" fill="#D9BC86">oJ</text>
-      </svg>
     </div>
   );
 }

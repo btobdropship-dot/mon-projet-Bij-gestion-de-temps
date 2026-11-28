@@ -9,6 +9,7 @@ import { Avatar } from '../../components/Bits';
 import { ICoche, IFermer, IRecherche, ISuivant } from '../../components/Icons';
 import { JewelArt, libelleType, Vignette } from '../../components/JewelArt';
 import { useAction } from '../../components/Toast';
+import { MarqueOJ } from '../../components/Logo';
 
 function CarteProduit({ b, i }: { b: Bijou; i: number }) {
   const { base } = useStore();
@@ -201,7 +202,7 @@ export default function Patron({ ongletInitial, mode = 'patron' }: { ongletIniti
                 const on = qui === p.id;
                 return (
                   <button key={p.id} aria-pressed={on} onClick={() => setQui(p.id)} className="puce-filtre" style={{ paddingLeft: 5, background: on ? 'var(--noir)' : 'var(--papier)', color: on ? 'var(--ivoire)' : 'var(--noir)', borderColor: on ? 'var(--noir)' : 'var(--filet-fort)' }}>
-                    <span style={{ width: 30, height: 30, borderRadius: '50%', background: p.couleur, color: 'var(--papier)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>{p.ini}</span>
+                    <span style={{ width: 30, height: 30, borderRadius: '50%', background: p.couleur, color: 'var(--papier)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>{p.id === 'tous' ? <MarqueOJ taille={24} couleur="#FFFDF9" /> : p.ini}</span>
                     {p.prenom}
                   </button>
                 );
