@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useStore } from '../data/store';
 import { ANIMATIONS, apercuAnimation, ecrireStyle, lireStyle, type StyleAnim } from './FinAnimation';
 import { Avatar, Dialogue } from './Bits';
-import { IEquipe, ISuivant } from './Icons';
+import { ICoche, IEquipe, ISuivant } from './Icons';
 
 /** Menu de la personne connectée : sa page, l'animation de fin, la déconnexion. */
 export function Profil({ onClose }: { onClose: () => void }) {
@@ -17,30 +17,33 @@ export function Profil({ onClose }: { onClose: () => void }) {
   };
   return (
     <Dialogue titre={moi.prenom} surtitre={moi.titre} onClose={onClose}>
-      <button className="ligne-menu" onClick={() => aller(`/profil/${moi.id}`)}>
-        <Avatar u={moi} size={40} />
-        <span style={{ flex: 1, display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
-          <strong style={{ fontSize: 15 }}>Ma page</strong>
-          <span style={{ fontSize: 12, color: 'var(--gris)' }}>Prénom, rôle, couleur, présentation</span>
-        </span>
-        <ISuivant size={16} style={{ color: 'var(--or)' }} />
-      </button>
-      <button className="ligne-menu" onClick={() => aller('/equipe')}>
-        <span style={{ width: 40, height: 40, borderRadius: '50%', background: 'var(--sable)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--or-fonce)' }}><IEquipe size={20} /></span>
-        <span style={{ flex: 1, display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
-          <strong style={{ fontSize: 15 }}>L'équipe</strong>
-          <span style={{ fontSize: 12, color: 'var(--gris)' }}>{moi.role === 'patron' ? 'Ajouter ou retirer des membres' : 'Les membres de l’atelier'}</span>
-        </span>
-        <ISuivant size={16} style={{ color: 'var(--or)' }} />
-      </button>
+      <div className="groupe">
+        <button className="groupe-ligne" onClick={() => aller(`/profil/${moi.id}`)}>
+          <Avatar u={moi} size={36} />
+          <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <span style={{ fontSize: 15, fontWeight: 600 }}>Ma page</span>
+            <span style={{ fontSize: 12, color: 'var(--gris)' }}>Prénom, métier, couleur, présentation</span>
+          </span>
+          <ISuivant size={16} style={{ color: '#B9ADA4' }} />
+        </button>
+        <button className="groupe-ligne" onClick={() => aller('/equipe')}>
+          <span style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--sable)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--or-fonce)' }}><IEquipe size={19} /></span>
+          <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <span style={{ fontSize: 15, fontWeight: 600 }}>L'équipe</span>
+            <span style={{ fontSize: 12, color: 'var(--gris)' }}>{moi.role === 'patron' ? 'Ajouter ou retirer des membres' : 'Les membres de l’atelier'}</span>
+          </span>
+          <ISuivant size={16} style={{ color: '#B9ADA4' }} />
+        </button>
+      </div>
 
-      <fieldset className="panel" style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <legend className="label" style={{ padding: '0 4px' }}>Animation quand une fiche est terminée</legend>
+      <p className="groupe-titre">Animation quand une fiche est terminée</p>
+      <div className="groupe" role="radiogroup" aria-label="Animation quand une fiche est terminée">
         {ANIMATIONS.map((a) => (
-          <label key={a.id} className="choix-anim">
+          <label key={a.id} className="groupe-ligne" style={{ cursor: 'pointer' }}>
             <input
               type="radio"
               name="anim"
+              className="sr"
               checked={anim === a.id}
               onChange={() => {
                 setAnim(a.id);
@@ -48,17 +51,18 @@ export function Profil({ onClose }: { onClose: () => void }) {
               }}
             />
             <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-              <strong style={{ fontSize: 14 }}>{a.nom}</strong>
+              <span style={{ fontSize: 15 }}>{a.nom}</span>
               <span style={{ fontSize: 12, color: 'var(--gris)' }}>{a.texte}</span>
             </span>
-            {a.id !== 'aucune' && (
-              <button type="button" className="btn-text" onClick={() => apercuAnimation(a.id)}>Voir</button>
-            )}
+            {a.id !== 'aucune' && <button type="button" className="btn-text" style={{ minHeight: 36 }} onClick={(e) => { e.preventDefault(); apercuAnimation(a.id); }}>Voir</button>}
+            <span aria-hidden="true" style={{ width: 20, display: 'flex', justifyContent: 'center', color: 'var(--bordeaux)' }}>{anim === a.id ? <ICoche size={18} /> : null}</span>
           </label>
         ))}
-      </fieldset>
+      </div>
 
-      <button className="btn btn-outline" onClick={() => { deconnecter(); onClose(); nav('/'); }}>Se déconnecter</button>
+      <div className="groupe">
+        <button className="groupe-ligne" style={{ justifyContent: 'center', color: 'var(--bordeaux)', fontWeight: 600 }} onClick={() => { deconnecter(); onClose(); nav('/'); }}>Se déconnecter</button>
+      </div>
       {confirmer ? (
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' }}>
           <span style={{ fontSize: 13, color: 'var(--gris)' }}>Effacer toutes les saisies ?</span>

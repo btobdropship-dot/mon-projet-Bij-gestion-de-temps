@@ -1,5 +1,5 @@
 import { MarqueOJ } from './Logo';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { TypeMetal, Utilisateur } from '../data/types';
 import { METAUX } from '../lib/format';
 
@@ -47,18 +47,84 @@ export function BarreTemps({ pct, couleur, h = 6 }: { pct: number; couleur: stri
   );
 }
 
+/**
+ * Fenêtre « feuille » façon iPhone : monte du bas, se ferme en la glissant vers le bas
+ * (le doigt la tient 1:1 ; l'élan du geste décide si elle se ferme), par la croix ou en touchant le fond.
+ * Sur ordinateur : fenêtre centrée qui apparaît en douceur.
+ */
 export function Dialogue({ titre, surtitre, onClose, children }: { titre: string; surtitre?: string; onClose: () => void; children: ReactNode }) {
+  const [visible, setVisible] = useState(false);
+  const feuille = useRef<HTMLDivElement>(null);
+  const geste = useRef<{ y0: number; t: number; pts: { y: number; t: number }[] } | null>(null);
+  const fermeture = useRef(false);
+
+  useEffect(() => {
+    const r = requestAnimationFrame(() => setVisible(true));
+    const echap = (e: KeyboardEvent) => e.key === 'Escape' && fermer();
+    document.addEventListener('keydown', echap);
+    return () => {
+      cancelAnimationFrame(r);
+      document.removeEventListener('keydown', echap);
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const fermer = () => {
+    if (fermeture.current) return;
+    fermeture.current = true;
+    const el = feuille.current;
+    if (el) {
+      el.classList.remove('glisse');
+      el.style.transform = '';
+    }
+    setVisible(false);
+    setTimeout(onClose, 380);
+  };
+
+  const debut = (e: React.PointerEvent) => {
+    if (window.matchMedia('(min-width: 960px)').matches) return;
+    if ((e.target as HTMLElement).closest('button, input, select, textarea, a')) return;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    geste.current = { y0: e.clientY, t: e.timeStamp, pts: [{ y: 0, t: e.timeStamp }] };
+    feuille.current?.classList.add('glisse');
+  };
+  const bouge = (e: React.PointerEvent) => {
+    const g = geste.current;
+    if (!g || !feuille.current) return;
+    const dy = e.clientY - g.y0;
+    // vers le haut : résistance progressive (élastique) ; vers le bas : suit le doigt
+    const y = dy < 0 ? -((-dy * 40) / (40 + -dy)) : dy;
+    feuille.current.style.transform = `translate3d(0, ${y}px, 0)`;
+    g.pts.push({ y: dy, t: e.timeStamp });
+    if (g.pts.length > 6) g.pts.shift();
+  };
+  const fin = (e: React.PointerEvent) => {
+    const g = geste.current;
+    geste.current = null;
+    const el = feuille.current;
+    if (!g || !el) return;
+    const dy = e.clientY - g.y0;
+    const a = g.pts[0];
+    const v = ((dy - a.y) / Math.max(1, e.timeStamp - a.t)) * 1000; // px/s
+    const projete = dy + ((v / 1000) * 0.998) / (1 - 0.998); // élan projeté (comme le défilement iOS)
+    el.classList.remove('glisse');
+    if (projete > el.offsetHeight * 0.4 && dy > 10) fermer();
+    else el.style.transform = '';
+  };
+
   return (
-    <div className="overlay" role="presentation" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dialog" role="dialog" aria-modal="true" aria-label={titre}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            {surtitre && <span className="eyebrow">{surtitre}</span>}
-            <h2 className="h1" style={{ fontSize: 28 }}>{titre}</h2>
+    <div className={`overlay${visible ? ' visible' : ''}`} role="presentation" onClick={(e) => e.target === e.currentTarget && fermer()}>
+      <div ref={feuille} className="dialog" role="dialog" aria-modal="true" aria-label={titre}>
+        <div className="dialog-tete" onPointerDown={debut} onPointerMove={bouge} onPointerUp={fin} onPointerCancel={fin} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <span className="poignee" aria-hidden="true" />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              {surtitre && <span className="eyebrow">{surtitre}</span>}
+              <h2 className="h1" style={{ fontSize: 28 }}>{titre}</h2>
+            </div>
+            <button className="icon-btn" onClick={fermer} aria-label="Fermer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
           </div>
-          <button className="icon-btn" onClick={onClose} aria-label="Fermer">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
         </div>
         {children}
       </div>

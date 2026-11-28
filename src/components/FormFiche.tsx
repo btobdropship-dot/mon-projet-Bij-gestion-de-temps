@@ -86,42 +86,36 @@ function ChoixClient({ valeur, onChange }: { valeur: string; onChange: (c: strin
   const [nom, setNom] = useState('');
   const liste = base.clients.includes(valeur) || !valeur ? base.clients : [...base.clients, valeur];
   if (nouveau) {
+    const valider = () => {
+      if (!nom.trim()) return;
+      try {
+        ajouterClient(nom);
+      } catch {
+        /* déjà dans la liste */
+      }
+      onChange(nom.trim());
+      setNouveau(false);
+      setNom('');
+    };
     return (
-      <div className="field bold" style={{ flex: '2 1 180px' }}>
-        <label htmlFor="client-nouveau">Nouveau client</label>
-        <div style={{ display: 'flex', gap: 6 }}>
-          <input id="client-nouveau" className="input" autoFocus value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Nom du client" />
-          <button
-            type="button"
-            className="btn btn-outline"
-            style={{ minHeight: 46, padding: '0 14px' }}
-            disabled={!nom.trim()}
-            onClick={() => {
-              try {
-                ajouterClient(nom);
-              } catch {
-                /* déjà dans la liste */
-              }
-              onChange(nom.trim());
-              setNouveau(false);
-              setNom('');
-            }}
-          >
-            OK
-          </button>
-        </div>
+      <div className="groupe-ligne">
+        <label className="etiquette" htmlFor="client-nouveau">Nouveau client</label>
+        <input id="client-nouveau" className="input" autoFocus value={nom} onChange={(e) => setNom(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), valider())} placeholder="Nom" />
+        <button type="button" className="btn-text" style={{ minHeight: 40 }} disabled={!nom.trim()} onClick={valider}>OK</button>
       </div>
     );
   }
   return (
-    <label className="field bold" style={{ flex: '2 1 180px' }}>Client
+    <label className="groupe-ligne">
+      <span className="etiquette">Client</span>
       <select
         className="input"
         required
+        aria-label="Client"
         value={valeur}
         onChange={(e) => (e.target.value === '__nouveau' ? setNouveau(true) : onChange(e.target.value))}
       >
-        <option value="" disabled>Choisir un client</option>
+        <option value="" disabled>Choisir</option>
         {liste.map((c) => <option key={c} value={c}>{c}</option>)}
         <option value="__nouveau">+ Nouveau client…</option>
       </select>
@@ -148,47 +142,56 @@ export function FormFiche({ initial, titre, onClose, onValider }: { initial?: No
           if (ok) onValider({ ...d, nom: d.nom.trim(), client: d.client.trim(), notes: d.notes.trim(), typePerso: d.typePerso?.trim() || undefined, dateLivraison: d.dateLivraison || undefined });
         }}
       >
-        <label className="field bold">Nom du bijou
-          <input
-            className="input"
-            required
-            value={d.nom}
-            onChange={(e) => {
-              const nom = e.target.value;
-              const devine = typeManuel ? null : typeDepuisNom(nom);
-              setD((x) => ({ ...x, nom, ...(devine ? { forme: devine } : {}) }));
-              if (!typeManuel) setTypeAuto(!!devine);
-            }}
-            placeholder="Le nom que vous lui donnez à l'atelier"
-            autoFocus
-          />
-        </label>
+        <div className="groupe">
+          <label className="groupe-ligne">
+            <span className="etiquette">Nom</span>
+            <input
+              className="input"
+              required
+              aria-label="Nom du bijou"
+              value={d.nom}
+              onChange={(e) => {
+                const nom = e.target.value;
+                const devine = typeManuel ? null : typeDepuisNom(nom);
+                setD((x) => ({ ...x, nom, ...(devine ? { forme: devine } : {}) }));
+                if (!typeManuel) setTypeAuto(!!devine);
+              }}
+              placeholder="Votre nom pour ce bijou"
+              autoFocus
+            />
+          </label>
+          {d.forme === 'autre' && (
+            <label className="groupe-ligne">
+              <span className="etiquette">Nom du type</span>
+              <input className="input" value={d.typePerso ?? ''} onChange={(e) => set('typePerso', e.target.value)} placeholder="Ex. : bijou de sac" />
+            </label>
+          )}
+        </div>
         <ChoixType valeur={d.forme} auto={typeAuto && !typeManuel} onChange={(id) => { set('forme', id); setTypeManuel(true); }} />
         <CouleurFiche valeur={d.couleur} onChange={(c) => set('couleur', c)} />
-        {d.forme === 'autre' && (
-          <label className="field bold">Nom du type
-            <input className="input" value={d.typePerso ?? ''} onChange={(e) => set('typePerso', e.target.value)} placeholder="Ex. : bijou de sac, nœud de cravate…" />
-          </label>
-        )}
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <div className="groupe">
           <ChoixClient valeur={d.client} onChange={(c) => set('client', c)} />
-          <label className="field bold" style={{ flex: '1 1 140px' }}>Référence
+          <label className="groupe-ligne">
+            <span className="etiquette">Référence</span>
             <input className="input" value={d.reference ?? ''} onChange={(e) => set('reference', e.target.value)} placeholder="Automatique" />
           </label>
-        </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <label className="field bold" style={{ flex: '1 1 160px' }}>Travail
+          <label className="groupe-ligne">
+            <span className="etiquette">Travail</span>
             <select className="input" value={d.typeTravail} onChange={(e) => set('typeTravail', e.target.value as TypeTravail)}>
               {(Object.keys(TRAVAUX) as TypeTravail[]).map((t) => <option key={t} value={t}>{TRAVAUX[t]}</option>)}
             </select>
           </label>
-          <label className="field bold" style={{ flex: '1 1 160px' }}><span>Livraison <span style={{ fontWeight: 400 }}>· facultatif</span></span>
-            <input className="input" type="date" value={d.dateLivraison ?? ''} onChange={(e) => set('dateLivraison', e.target.value)} />
+          <label className="groupe-ligne">
+            <span className="etiquette">Livraison</span>
+            <input className="input" type="date" value={d.dateLivraison ?? ''} onChange={(e) => set('dateLivraison', e.target.value)} aria-label="Livraison (facultatif)" />
           </label>
         </div>
-        <label className="field bold">Notes
-          <textarea className="input" rows={3} value={d.notes} onChange={(e) => set('notes', e.target.value)} placeholder="Taille, finition, écrin…" />
-        </label>
+        <div className="groupe">
+          <label className="groupe-ligne colonne">
+            <span className="etiquette" style={{ fontSize: 13, color: 'var(--gris)' }}>Notes</span>
+            <textarea className="input" rows={3} value={d.notes} onChange={(e) => set('notes', e.target.value)} placeholder="Taille, finition, écrin…" />
+          </label>
+        </div>
         <button className="btn btn-primary btn-lg" type="submit" disabled={!ok}>{initial ? 'Enregistrer' : 'Créer la fiche'}</button>
       </form>
     </Dialogue>

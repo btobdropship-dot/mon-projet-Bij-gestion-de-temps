@@ -112,13 +112,17 @@ function FormMembre({ titre, onClose, onValider }: { titre: string; onClose: () 
   return (
     <Dialogue titre={titre} surtitre="Équipe" onClose={onClose}>
       <form style={{ display: 'flex', flexDirection: 'column', gap: 14 }} onSubmit={(e) => { e.preventDefault(); if (m.prenom.trim()) onValider(m); }}>
-        <label className="field bold">Prénom <span style={{ fontWeight: 400 }}>· sert à se connecter</span>
-          <input className="input" autoFocus value={m.prenom} onChange={(e) => setM({ ...m, prenom: e.target.value })} placeholder="Ex. : Sacha" />
-        </label>
-        <label className="field bold">Métier
-          <input className="input" list="oj-metiers" value={m.titre} onChange={(e) => setM({ ...m, titre: e.target.value })} />
-          <datalist id="oj-metiers">{['Joaillier', 'Joaillière', 'Joaillier · 3D', 'Bijoutier', 'Bijoutière', 'Sertisseur', 'Sertisseuse', 'Polisseur', 'Polisseuse', 'Modélisation 3D', 'Graveur', 'Graveuse', 'Apprenti', 'Apprentie'].map((t) => <option key={t} value={t} />)}</datalist>
-        </label>
+        <div className="groupe">
+          <label className="groupe-ligne">
+            <span className="etiquette">Prénom</span>
+            <input className="input" autoFocus aria-label="Prénom (sert à se connecter)" value={m.prenom} onChange={(e) => setM({ ...m, prenom: e.target.value })} placeholder="Sert à se connecter" />
+          </label>
+          <label className="groupe-ligne">
+            <span className="etiquette">Métier</span>
+            <input className="input" list="oj-metiers" value={m.titre} onChange={(e) => setM({ ...m, titre: e.target.value })} />
+            <datalist id="oj-metiers">{['Joaillier', 'Joaillière', 'Joaillier · 3D', 'Bijoutier', 'Bijoutière', 'Sertisseur', 'Sertisseuse', 'Polisseur', 'Polisseuse', 'Modélisation 3D', 'Graveur', 'Graveuse', 'Apprenti', 'Apprentie'].map((t) => <option key={t} value={t} />)}</datalist>
+          </label>
+        </div>
         <div className="seg" role="radiogroup" aria-label="Rôle" style={{ gridTemplateColumns: '1fr 1fr' }}>
           {(['employe', 'patron'] as Role[]).map((r) => (
             <button key={r} type="button" role="radio" aria-checked={m.role === r} aria-selected={m.role === r} onClick={() => setM({ ...m, role: r })}>{r === 'employe' ? 'Atelier' : 'Patron'}</button>
@@ -175,20 +179,28 @@ export function PageMembre({ ordinateur }: { ordinateur?: boolean }) {
             }}
           >
             <h2 className="h1" style={{ fontSize: 28 }}>Modifier ma page</h2>
-            <label className="field bold">Prénom <span style={{ fontWeight: 400 }}>· sert à se connecter</span>
-              <input className="input" value={f.prenom} onChange={(e) => setF({ ...f, prenom: e.target.value })} />
-            </label>
-            <label className="field bold">Métier
-              <input className="input" value={f.titre} onChange={(e) => setF({ ...f, titre: e.target.value })} />
-            </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, minHeight: 44 }}>
-              <input type="checkbox" checked={f.specialite === '3D'} onChange={(e) => setF({ ...f, specialite: e.target.checked ? '3D' : undefined })} style={{ width: 20, height: 20, accentColor: 'var(--bordeaux)' }} />
-              Je fais de la modélisation 3D
-            </label>
+            <div className="groupe">
+              <label className="groupe-ligne">
+                <span className="etiquette">Prénom</span>
+                <input className="input" value={f.prenom} onChange={(e) => setF({ ...f, prenom: e.target.value })} aria-describedby="aide-prenom" />
+              </label>
+              <label className="groupe-ligne">
+                <span className="etiquette">Métier</span>
+                <input className="input" value={f.titre} onChange={(e) => setF({ ...f, titre: e.target.value })} />
+              </label>
+              <label className="groupe-ligne" style={{ cursor: 'pointer' }}>
+                <span className="etiquette" style={{ flex: 1 }}>Modélisation 3D</span>
+                <input type="checkbox" className="interrupteur" checked={f.specialite === '3D'} onChange={(e) => setF({ ...f, specialite: e.target.checked ? '3D' : undefined })} />
+              </label>
+            </div>
+            <span id="aide-prenom" style={{ fontSize: 12, color: 'var(--gris)', marginTop: -8, paddingLeft: 14 }}>Le prénom sert à se connecter.</span>
             <div className="field bold">Couleur<ChoixCouleur valeur={f.couleur} onChange={(c) => setF({ ...f, couleur: c })} /></div>
-            <label className="field bold">Présentation
-              <textarea className="input" rows={5} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} placeholder="Spécialités, savoir-faire, outils préférés…" />
-            </label>
+            <div className="groupe">
+              <label className="groupe-ligne colonne">
+                <span className="etiquette" style={{ fontSize: 13, color: 'var(--gris)' }}>Présentation</span>
+                <textarea className="input" rows={5} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} placeholder="Spécialités, savoir-faire, outils préférés…" />
+              </label>
+            </div>
             <div style={{ display: 'flex', gap: 10 }}>
               <button type="button" className="btn btn-ghost" onClick={() => setEdition(false)}>Annuler</button>
               <button className="btn btn-primary" style={{ flex: 1 }}>Enregistrer</button>
