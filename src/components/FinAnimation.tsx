@@ -161,9 +161,9 @@ function Sceau() {
           })}
           <circle cx="60" cy="60" r="30" fill="none" stroke="#3A0914" strokeWidth=".9" opacity=".6" />
           {/* monogramme en relief : ombre portée puis or */}
-          <g transform="translate(25.4 24.6) scale(.7)">
-            <g transform="translate(1.6 1.8)" opacity=".75"><LogoTraces couleur="#2A0610" /></g>
-            <LogoTraces couleur="url(#or-g)" />
+          <g transform="translate(26 26) scale(.68)">
+            <g transform="translate(1.4 1.6)" opacity=".75"><LogoTraces couleur="#2A0610" trait={5.6} /></g>
+            <LogoTraces couleur="url(#or-g)" trait={5.6} />
           </g>
           {/* reflet sur la cire */}
           <path d="M28 34 C36 20 54 13 70 15" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" opacity=".16" />

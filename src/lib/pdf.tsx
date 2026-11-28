@@ -1,4 +1,4 @@
-import { Circle, Document, Font, Image, Page, Path, pdf, StyleSheet, Svg, Text, View } from '@react-pdf/renderer';
+import { Circle, Document, Font, G, Image, Page, Path, pdf, StyleSheet, Svg, Text, View } from '@react-pdf/renderer';
 import { LOGO } from '../components/Logo';
 import cg500 from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff?url';
 import cg600 from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff?url';
@@ -67,11 +67,11 @@ function FichePdf({ f }: { f: ContenuFiche }) {
         <View style={s.bande} />
         <View style={s.entete}>
           <View>
-            <Svg viewBox="0 0 100 100" style={{ width: 52, height: 52, marginLeft: -6 }}>
-              <Path d={LOGO.o} fill={C.bordeaux} fillRule="evenodd" />
-              <Path d={LOGO.j} fill={C.bordeaux} />
-              <Path d={LOGO.empattement} stroke={C.bordeaux} strokeWidth={2.3} fill="none" strokeLinecap="round" />
-              <Circle cx={LOGO.goutte.cx} cy={LOGO.goutte.cy} r={LOGO.goutte.r} fill={C.bordeaux} />
+            <Svg viewBox="0 0 100 100" style={{ width: 46, height: 46, marginLeft: -4 }}>
+              <G transform={LOGO.transform}>
+                <Circle cx={LOGO.o.cx} cy={LOGO.o.cy} r={LOGO.o.r} fill="none" stroke={C.bordeaux} strokeWidth={LOGO.trait} />
+                <Path d={LOGO.j} fill="none" stroke={C.bordeaux} strokeWidth={LOGO.trait} strokeLinecap="round" strokeLinejoin="round" />
+              </G>
             </Svg>
             <Text style={s.marque}>Origine Joaillier · Fiche de travail</Text>
           </View>
