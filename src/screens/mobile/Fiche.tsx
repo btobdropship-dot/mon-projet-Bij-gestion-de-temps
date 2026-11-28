@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../../data/store';
 import {
   bijou as trouver, metauxDe, peutAjouter, peutModifier, peutRetirer, photoPrincipale, photosDe, pierresDe,
@@ -9,9 +9,10 @@ import { texteLivraison, fmtCarats, fmtDuree, fmtJourCourt, fmtJourSemaine, fmtP
 import { AjoutMetal, AjoutPhotos, AjoutPierre } from '../../components/Ajouts';
 import { BarreTemps, PastilleMetal } from '../../components/Bits';
 import { FormFiche } from '../../components/FormFiche';
-import { ICorbeille, ICrayon, IEquipe, IFermer, IPhoto, IPlus } from '../../components/Icons';
+import { ICorbeille, ICrayon, IEquipe, IFermer, IPhoto } from '../../components/Icons';
 import { JewelArt, libelleType } from '../../components/JewelArt';
 import { EnteteRetour } from '../../components/Phone';
+import { HeuresDuJour } from '../../components/HeuresDuJour';
 import { useAction } from '../../components/Toast';
 
 export default function Fiche() {
@@ -103,6 +104,7 @@ export default function Fiche() {
             <h2 className="h2">Temps passé</h2>
             <span className="serif" style={{ fontSize: 28, fontWeight: 600, color: 'var(--bordeaux-profond)' }}>{fmtDuree(tempsTotal(base, b.id))}</span>
           </div>
+          {ajout && <HeuresDuJour b={b} />}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {temps.map((t) => (
               <div key={t.u.id} style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -115,9 +117,6 @@ export default function Fiche() {
             ))}
             {temps.length === 0 && <p style={{ margin: 0, fontSize: 13, color: 'var(--gris)' }}>Aucune heure notée pour l’instant.</p>}
           </div>
-          {ajout && (
-            <Link to={`/heures?bijou=${b.id}`} className="btn btn-outline" style={{ minHeight: 46 }}><IPlus size={16} />Ajouter mes heures</Link>
-          )}
           {mesPointages.length > 0 && !fini && (
             <details>
               <summary style={{ fontSize: 13, fontWeight: 600, color: 'var(--bordeaux)', cursor: 'pointer', minHeight: 32 }}>Mes heures ({mesPointages.length})</summary>
@@ -195,9 +194,6 @@ export default function Fiche() {
           <button className={`btn btn-lg ${b.vuLe ? 'btn-ghost' : 'btn-dark'}`} onClick={() => agir(() => cocherVu(b.id, !b.vuLe))}>
             {b.vuLe ? 'Informations prises · décocher' : 'J’ai pris les informations'}
           </button>
-        )}
-        {!estAuteur && ajout && (
-          <Link to={`/heures?bijou=${b.id}`} className="btn btn-primary btn-lg"><IPlus size={18} />Ajouter mes heures</Link>
         )}
         {(
           <button

@@ -49,6 +49,8 @@ interface Store {
   rouvrir: (id: string) => void;
   cocherVu: (id: string, vu: boolean) => void;
   saisieRapide: (s: SaisieRapide) => void;
+  /** Fixe mes heures d'aujourd'hui sur une fiche (remplace celles déjà notées aujourd'hui). */
+  fixerHeuresDuJour: (bijouId: string, minutes: number) => void;
   ajouterMetal: (bijouId: string, type: TypeMetal, g: number, precision?: string) => void;
   ajouterPierre: (bijouId: string, p: Omit<Pierre, 'id' | 'bijouId' | 'ajoutePar'>) => void;
   ajouterPhoto: (bijouId: string, moment: 'avant' | 'apres', url: string) => void;
@@ -284,6 +286,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         photos: [...b.photos, ...phs],
         journal: [...b.journal, journal(bj.id, action, s.note || undefined)],
       }));
+    },
+    fixerHeuresDuJour: (bijouId, minutes) => {
+      exiger(peutAjouter(fiche(bijouId), moiCourant()), 'Cette fiche n’accepte plus d’ajouts.');
+      const jour = isoJour();
+      const m = Math.max(0, Math.min(24 * 60, Math.round(minutes)));
+      maj((b) => {
+        const autres = b.pointages.filter((p) => !(p.bijouId === bijouId && p.utilisateurId === moiId && p.date === jour));
+        const pointages = m > 0 ? [...autres, { id: uid(), bijouId, utilisateurId: moiId, date: jour, minutes: m }] : autres;
+        // un seul message par personne, par fiche et par jour dans l'historique, tenu à jour
+        const action = m > 0 ? `a noté ${fmtDuree(m)} aujourd’hui` : 'a retiré ses heures du jour';
+        const deja = b.journal.findIndex((j) => j.bijouId === bijouId && j.utilisateurId === moiId && j.date.slice(0, 10) === jour && j.action.startsWith('a noté'));
+        const journalMaj = deja >= 0 ? b.journal.map((j, i) => (i === deja ? { ...j, action, date: new Date().toISOString() } : j)) : [...b.journal, journal(bijouId, action)];
+        return { ...b, pointages, journal: journalMaj };
+      });
     },
     ajouterMetal: (bijouId, type, g, precision) => {
       exiger(peutAjouter(fiche(bijouId), moiCourant()), 'Cette fiche n’accepte plus d’ajouts.');

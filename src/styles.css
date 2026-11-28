@@ -576,3 +576,16 @@ a.groupe-ligne:active, button.groupe-ligne:active { background: rgba(26, 20, 22,
 
 /* Le contenu des feuilles défile au lieu d’être comprimé */
 .dialog > * { flex-shrink: 0; }
+
+/* Mes heures aujourd'hui (sur la fiche) */
+.heures-jour { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 12px 12px; border-radius: 16px; background: var(--ivoire); }
+.heures-jour-titre { font-size: 13px; font-weight: 600; color: var(--gris-fonce); }
+.heures-jour-reglage { display: flex; align-items: center; gap: 14px; }
+.heures-jour-btn { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--filet-fort); background: var(--papier); color: var(--bordeaux-profond); display: flex; align-items: center; justify-content: center; transition: transform 260ms var(--ressort), background-color 200ms ease; }
+.heures-jour-btn.plus { background: var(--bordeaux); border-color: var(--bordeaux); color: var(--ivoire); }
+.heures-jour-btn:active { transform: scale(.92); transition-duration: 90ms; }
+.heures-jour-btn:disabled { opacity: .35; }
+.heures-jour-valeur { width: 150px; text-align: center; font-size: 40px; font-weight: 500; line-height: 1.1; color: var(--bordeaux-profond); border: 0; border-bottom: 1.5px dashed transparent; background: transparent; padding: 2px 0; }
+.heures-jour-valeur:focus { outline: 0; border-bottom-color: var(--or); }
+.heures-jour-valeur[aria-invalid='true'] { border-bottom-color: #8B2A2A; }
+.heures-jour-aide { font-size: 12px; color: var(--gris); text-align: center; }

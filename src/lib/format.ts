@@ -134,3 +134,22 @@ export const texteLivraison = (iso?: string) => (iso ? `livraison ${fmtJourSemai
 /** Tri par date de livraison, les fiches sans date à la fin. */
 export const cmpLivraison = (a: { dateLivraison?: string }, b: { dateLivraison?: string }) =>
   (a.dateLivraison ?? '9999').localeCompare(b.dateLivraison ?? '9999');
+
+/**
+ * Lit une durée tapée à la main : « 2h30 », « 2 h 30 », « 2:30 », « 2,5 » (= 2 h 30), « 45 min ».
+ * Un nombre seul jusqu'à 12 compte en heures, au-delà en minutes. Renvoie null si illisible.
+ */
+export function parseDuree(s: string): number | null {
+  const t = s.trim().toLowerCase().replace(/\s+/g, '');
+  if (!t) return null;
+  let m = t.match(/^(\d{1,2})(?:h|:)(\d{1,2})?(?:min|m)?$/);
+  if (m) return Number(m[1]) * 60 + Number(m[2] ?? 0);
+  m = t.match(/^(\d{1,3})(?:min|mn|m)$/);
+  if (m) return Number(m[1]);
+  m = t.match(/^(\d+)(?:[.,](\d+))?$/);
+  if (m) {
+    const n = Number(`${m[1]}.${m[2] ?? 0}`);
+    return n <= 12 ? Math.round(n * 60) : Math.round(n);
+  }
+  return null;
+}

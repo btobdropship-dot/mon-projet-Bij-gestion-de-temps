@@ -7,8 +7,9 @@ import { AjoutMetal, AjoutPhotos, AjoutPierre } from '../../components/Ajouts';
 import { FicheDocument, JournalFiche } from '../../components/Document';
 import { TelechargerPdf } from '../../components/Envoi';
 import { FormFiche } from '../../components/FormFiche';
-import { ICorbeille, ICrayon, IPhoto, IPlus } from '../../components/Icons';
+import { ICorbeille, ICrayon, IPhoto } from '../../components/Icons';
 import { useAction } from '../../components/Toast';
+import { HeuresDuJour } from '../../components/HeuresDuJour';
 
 export default function FicheDesk() {
   const { id = '' } = useParams();
@@ -56,7 +57,7 @@ export default function FicheDesk() {
               </p>
               {ajout && (
                 <>
-                  <Link to={`/heures?bijou=${b.id}`} className="btn btn-primary"><IPlus size={18} />Ajouter mes heures</Link>
+                  <HeuresDuJour b={b} />
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 8 }}>
                     <button className="btn btn-ghost" style={{ padding: '0 8px', fontSize: 13 }} onClick={() => setDlg('metal')}>+ Métal</button>
                     <button className="btn btn-ghost" style={{ padding: '0 8px', fontSize: 13 }} onClick={() => setDlg('pierre')}>+ Pierre</button>

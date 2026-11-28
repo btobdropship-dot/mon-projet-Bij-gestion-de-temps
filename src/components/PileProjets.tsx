@@ -7,7 +7,6 @@ import type { Bijou } from '../data/types';
 import { fmtDuree, fmtJourSemaine, TRAVAUX } from '../lib/format';
 import { ISuivant } from './Icons';
 import { libelleType, Vignette } from './JewelArt';
-import { useAction } from './Toast';
 import { estSombre } from '../lib/couleurs';
 
 const CLE = 'oj-projet-ouvert';
@@ -47,9 +46,7 @@ export function PileProjets({ bijoux }: { bijoux: Bijou[] }) {
 }
 
 function Dossier({ b, rang, ouvert, onChoisir }: { b: Bijou; rang: number; ouvert: boolean; onChoisir: () => void }) {
-  const { base, moi, saisieRapide } = useStore();
-  const agir = useAction();
-  const [ajout, setAjout] = useState(0);
+  const { base, moi } = useStore();
   const f = familleDe(b.forme);
   const photo = photoPrincipale(base, b.id)?.url;
   const total = tempsTotal(base, b.id);
@@ -79,36 +76,9 @@ function Dossier({ b, rang, ouvert, onChoisir }: { b: Bijou; rang: number; ouver
               </dl>
             </div>
 
-            <div className="dossier-heures-ajout">
-              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--gris-fonce)' }}>Ajouter des heures aujourd'hui</span>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 6 }}>
-                {[15, 30, 60, 120].map((n) => (
-                  <button key={n} className="puce-heure" tabIndex={ouvert ? 0 : -1} onClick={() => setAjout((a) => a + n)}>
-                    +{n < 60 ? `${n} min` : `${n / 60} h`}
-                  </button>
-                ))}
-              </div>
-              {ajout > 0 && (
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button className="btn btn-ghost" style={{ minHeight: 46, flex: '0 0 auto' }} tabIndex={ouvert ? 0 : -1} onClick={() => setAjout(0)}>Annuler</button>
-                  <button
-                    className="btn btn-primary"
-                    style={{ minHeight: 46, flex: 1 }}
-                    tabIndex={ouvert ? 0 : -1}
-                    onClick={() => {
-                      agir(() => saisieRapide({ bijouId: b.id, minutes: ajout }), `${fmtDuree(ajout)} ajouté à ${b.nom}`);
-                      setAjout(0);
-                    }}
-                  >
-                    Ajouter {fmtDuree(ajout)}
-                  </button>
-                </div>
-              )}
-            </div>
-
             <div style={{ display: 'flex', gap: 8 }}>
               <Link to={`/heures?bijou=${b.id}`} className="btn btn-ghost" style={{ flex: 1, minHeight: 44, fontSize: 14 }} tabIndex={ouvert ? 0 : -1}>Poids, photos, note</Link>
-              <Link to={`/fiche/${b.id}`} className="btn btn-outline" style={{ flex: 1, minHeight: 44, fontSize: 14 }} tabIndex={ouvert ? 0 : -1}>Ouvrir la fiche<ISuivant size={16} /></Link>
+              <Link to={`/fiche/${b.id}`} className="btn btn-outline" style={{ flex: 1, minHeight: 44, fontSize: 14 }} tabIndex={ouvert ? 0 : -1}>Mes heures et la fiche<ISuivant size={16} /></Link>
             </div>
           </div>
         </div>
