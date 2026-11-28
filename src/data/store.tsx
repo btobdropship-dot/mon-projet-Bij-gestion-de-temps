@@ -2,17 +2,21 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { get, set } from 'idb-keyval';
 import { fmtDuree, fmtPoids, isoJour, METAUX, uid } from '../lib/format';
 import { creerBaseDemo, VERSION_BASE } from './seed';
+import { normaliser } from './catalogue';
 import { bijou as trouverBijou, peutAjouter, peutModifier, peutRetirer, peutTerminer, utilisateur } from './selectors';
 import type { Base, Bijou, Journal, Metal, Photo, Pierre, Pointage, TypeMetal, Utilisateur } from './types';
 
 const CLE_BASE = 'oj-base';
-const CLE_MOI = 'oj-moi';
+const CLE_SESSION = 'oj-session';
 
 export type NouveauBijou = Pick<Bijou, 'nom' | 'client' | 'typeTravail' | 'forme' | 'dateLivraison' | 'notes'> & {
   typePerso?: string;
   /** Référence choisie par l'atelier ; générée si vide. */
   reference?: string;
 };
+
+const prenomLibre = (base: Base, prenom: string, saufId?: string) =>
+  !base.utilisateurs.some((u) => u.id !== saufId && normaliser(u.prenom) === normaliser(prenom));
 
 const refLibre = (base: Base, ref: string, saufId?: string) =>
   !base.bijoux.some((b) => b.id !== saufId && b.reference.toLowerCase() === ref.toLowerCase());
@@ -30,7 +34,12 @@ interface Store {
   base: Base;
   pret: boolean;
   moi: Utilisateur;
-  changerUtilisateur: (id: string) => void;
+  connecte: boolean;
+  connecter: (prenom: string) => boolean;
+  deconnecter: () => void;
+  ajouterMembre: (m: Omit<Utilisateur, 'id' | 'actif'>) => string;
+  modifierProfil: (id: string, patch: Partial<Pick<Utilisateur, 'prenom' | 'titre' | 'couleur' | 'description' | 'specialite'>>) => void;
+  activerMembre: (id: string, actif: boolean) => void;
   creerBijou: (d: NouveauBijou) => string;
   modifierBijou: (id: string, patch: Partial<NouveauBijou>) => void;
   supprimerBijou: (id: string) => void;
@@ -61,11 +70,12 @@ function prochaineReference(base: Base): string {
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [base, setBase] = useState<Base>(() => creerBaseDemo());
   const [pret, setPret] = useState(false);
-  const [moiId, setMoiId] = useState<string>(() => {
+  // Session : il faut redonner son prénom à chaque ouverture de l'appli (sessionStorage).
+  const [sessionId, setMoiId] = useState<string | null>(() => {
     try {
-      return localStorage.getItem(CLE_MOI) ?? 'camille';
+      return sessionStorage.getItem(CLE_SESSION);
     } catch {
-      return 'camille';
+      return null;
     }
   });
   const canal = useRef<BroadcastChannel | null>(null);
@@ -97,6 +107,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const moiId = sessionId ?? '';
+  const connecte = !!sessionId && base.utilisateurs.some((u) => u.id === sessionId && u.actif !== false);
   const moi = utilisateur(base, moiId);
 
   /** Applique une modification, l'enregistre et prévient les autres onglets. */
@@ -127,16 +139,51 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     base,
     pret,
     moi,
-    changerUtilisateur: (id) => {
-      setMoiId(id);
+    connecte,
+    connecter: (prenom) => {
+      const n = normaliser(prenom.trim());
+      const u = baseRef.current.utilisateurs.find((x) => x.actif !== false && normaliser(x.prenom) === n);
+      if (!u) return false;
+      setMoiId(u.id);
       try {
-        localStorage.setItem(CLE_MOI, id);
+        sessionStorage.setItem(CLE_SESSION, u.id);
+      } catch {
+        /* ignoré */
+      }
+      return true;
+    },
+    deconnecter: () => {
+      setMoiId(null);
+      try {
+        sessionStorage.removeItem(CLE_SESSION);
       } catch {
         /* ignoré */
       }
     },
+    ajouterMembre: (m) => {
+      exiger(moiCourant().role === 'patron', 'Seul le patron ajoute des membres à l’équipe.');
+      const prenom = m.prenom.trim();
+      exiger(!!prenom, 'Indiquez un prénom.');
+      exiger(prenomLibre(baseRef.current, prenom), `Le prénom ${prenom} est déjà utilisé : ajoutez une initiale (ex. ${prenom} B.).`);
+      const id = uid();
+      maj((b) => ({ ...b, utilisateurs: [...b.utilisateurs, { ...m, prenom, id, actif: true }] }));
+      return id;
+    },
+    modifierProfil: (id, patch) => {
+      exiger(id === moiId, 'Chacun modifie sa propre page.');
+      if (patch.prenom !== undefined) {
+        patch.prenom = patch.prenom.trim();
+        exiger(!!patch.prenom, 'Le prénom ne peut pas être vide.');
+        exiger(prenomLibre(baseRef.current, patch.prenom, id), `Le prénom ${patch.prenom} est déjà utilisé.`);
+      }
+      maj((b) => ({ ...b, utilisateurs: b.utilisateurs.map((u) => (u.id === id ? { ...u, ...patch } : u)) }));
+    },
+    activerMembre: (id, actif) => {
+      exiger(moiCourant().role === 'patron', 'Seul le patron gère l’équipe.');
+      exiger(id !== moiId, 'Vous ne pouvez pas vous retirer vous-même.');
+      maj((b) => ({ ...b, utilisateurs: b.utilisateurs.map((u) => (u.id === id ? { ...u, actif } : u)) }));
+    },
     creerBijou: (d) => {
-      exiger(moiCourant().role === 'employe', 'Seuls les membres de l’atelier créent des fiches.');
       const id = uid();
       const ref = d.reference?.trim();
       exiger(!ref || refLibre(baseRef.current, ref), `La référence ${ref} existe déjà.`);
@@ -181,6 +228,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         bijoux: b.bijoux.map((x) => (x.id === id ? { ...x, statut: 'termine', termineLe: new Date().toISOString() } : x)),
         journal: [...b.journal, journal(id, 'a marqué la fiche terminée')],
       }));
+      window.dispatchEvent(new CustomEvent('oj:termine', { detail: { id } }));
     },
     rouvrir: (id) => {
       exiger(peutTerminer(moiCourant()), 'Seuls les membres de l’atelier rouvrent les fiches.');
@@ -266,7 +314,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     reinitialiser: () => maj(() => creerBaseDemo()),
   };
 
-  const valeur = useMemo(() => store, [base, pret, moiId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const valeur = useMemo(() => store, [base, pret, moiId, connecte]); // eslint-disable-line react-hooks/exhaustive-deps
   return <Ctx.Provider value={valeur}>{children}</Ctx.Provider>;
 }
 

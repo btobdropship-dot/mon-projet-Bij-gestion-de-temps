@@ -16,7 +16,7 @@ export default function Calendrier() {
   const aujourdhui = isoJour();
   const [sel, setSel] = useState(aujourdhui);
   const [commun, setCommun] = useState(false);
-  const qui = moi.role === 'patron' || commun ? null : moi.id;
+  const qui = commun ? null : moi.id;
   const entrees = bijouxDuJour(base, sel, qui);
   const total = entrees.reduce((s, e) => s + e.minutes, 0);
 
@@ -34,7 +34,7 @@ export default function Calendrier() {
           </div>
         </div>
 
-        {moi.role !== 'patron' && <div className="oj-rise oj-d1"><VueCalendrier commun={commun} setCommun={setCommun} /></div>}
+        {<div className="oj-rise oj-d1"><VueCalendrier commun={commun} setCommun={setCommun} /></div>}
 
         <div className="panel oj-rise oj-d1" style={{ borderRadius: 24, padding: '14px 10px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div className="cal-grid" style={{ textAlign: 'center', fontSize: 11, fontWeight: 600, letterSpacing: '.06em', color: 'var(--gris)', paddingBottom: 4 }} aria-hidden="true">

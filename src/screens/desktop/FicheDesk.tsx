@@ -48,7 +48,7 @@ export default function FicheDesk() {
           <FicheDocument b={b} />
         </div>
         <aside className="no-print" style={{ flex: '1 1 340px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {!fini && moi.role === 'employe' && (
+          {!fini && (
             <section className="oj-rise oj-d1" style={{ background: 'var(--papier)', border: '1px solid var(--filet-fort)', borderRadius: 24, padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <h2 className="h1" style={{ fontSize: 28 }}>{auteur ? 'Ma fiche' : 'Fiche d’un collègue'}</h2>
               <p style={{ margin: 0, fontSize: 13, color: 'var(--gris)', lineHeight: 1.5 }}>
@@ -77,7 +77,7 @@ export default function FicheDesk() {
                   </ul>
                 </details>
               )}
-              {moi.role === 'employe' && (
+              {(
                 <button className="btn btn-dark btn-lg" onClick={() => agir(() => terminer(b.id), 'Fiche terminée — visible par le patron')}>Marquer comme terminée</button>
               )}
             </section>
@@ -87,7 +87,7 @@ export default function FicheDesk() {
               {b.vuLe ? `Informations prises le ${fmtJourCourt(b.vuLe)} · décocher` : 'J’ai pris les informations'}
             </button>
           )}
-          {fini && moi.role === 'employe' && (
+          {fini && (
             <button className="btn btn-ghost" onClick={() => agir(() => rouvrir(b.id), 'Fiche rouverte')}>Rouvrir la fiche</button>
           )}
           <JournalFiche b={b} />

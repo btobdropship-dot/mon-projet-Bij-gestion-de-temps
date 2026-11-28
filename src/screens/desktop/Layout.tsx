@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useStore } from '../../data/store';
 import { Avatar, Monogramme } from '../../components/Bits';
-import { ICalendrier, IEquipe, IFiche, IGrille, IPlus } from '../../components/Icons';
+import { IAccueil, ICalendrier, IEquipe, IFiche, IGrille, IPlus } from '../../components/Icons';
 import { Profil } from '../../components/Profil';
 
 export function DeskLayout({ children }: { children: ReactNode }) {
@@ -24,8 +24,11 @@ export function DeskLayout({ children }: { children: ReactNode }) {
           {patron ? (
             <>
               <NavLink to="/" end className={cls}><IGrille size={18} style={{ color: 'var(--or-clair)' }} />Tableau de bord</NavLink>
-              <NavLink to="/fiches" className={cls}><IFiche size={18} />Fiches terminées</NavLink>
-              <NavLink to="/calendrier" className={cls}><ICalendrier size={18} />Calendrier atelier</NavLink>
+              <NavLink to="/projets" className={cls}><IAccueil size={18} />Mes projets</NavLink>
+              <NavLink to="/mes-fiches" className={cls}><IFiche size={18} />Mes fiches</NavLink>
+              <NavLink to="/calendrier" className={cls}><ICalendrier size={18} />Calendrier</NavLink>
+              <NavLink to="/equipe" className={cls}><IEquipe size={18} />Équipe</NavLink>
+              <NavLink to="/heures" className={cls}><IPlus size={18} />Ajouter des heures</NavLink>
             </>
           ) : (
             <>
@@ -33,19 +36,20 @@ export function DeskLayout({ children }: { children: ReactNode }) {
               <NavLink to="/fiches" className={cls}><IFiche size={18} />Mes fiches</NavLink>
               <NavLink to="/atelier" className={cls}><IEquipe size={18} />Atelier</NavLink>
               <NavLink to="/calendrier" className={cls}><ICalendrier size={18} />Calendrier</NavLink>
+              <NavLink to="/equipe" className={cls}><IEquipe size={18} />Équipe</NavLink>
               <NavLink to="/heures" className={cls}><IPlus size={18} />Ajouter des heures</NavLink>
             </>
           )}
         </nav>
         <button
           onClick={() => setProfil(true)}
-          aria-label="Changer d'utilisateur"
+          aria-label="Mon profil"
           style={{ marginTop: 'auto', padding: 14, borderRadius: 14, border: '1px solid rgba(217,188,134,.3)', background: 'transparent', color: 'var(--ivoire)', display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left' }}
         >
           <Avatar u={moi} size={36} />
           <span style={{ display: 'flex', flexDirection: 'column', fontSize: 13 }}>
             <strong>{moi.prenom}</strong>
-            <span style={{ color: '#CDB9A8', fontSize: 12 }}>{moi.titre} · changer</span>
+            <span style={{ color: '#CDB9A8', fontSize: 12 }}>{moi.titre} · mon profil</span>
           </span>
         </button>
       </aside>

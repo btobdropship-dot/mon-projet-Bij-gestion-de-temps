@@ -13,11 +13,10 @@ import { ICorbeille, ICrayon, IEquipe, IFermer, IPhoto, IPlus } from '../../comp
 import { JewelArt, libelleType } from '../../components/JewelArt';
 import { EnteteRetour } from '../../components/Phone';
 import { useAction } from '../../components/Toast';
-import { TelechargerPdf } from '../../components/Envoi';
 
 export default function Fiche() {
   const { id = '' } = useParams();
-  const { base, moi, terminer, rouvrir, retirer, modifierBijou, supprimerBijou } = useStore();
+  const { base, moi, terminer, rouvrir, retirer, modifierBijou, supprimerBijou, cocherVu } = useStore();
   const agir = useAction();
   const nav = useNavigate();
   const [dlg, setDlg] = useState<null | 'metal' | 'pierre' | 'photos' | 'modifier'>(null);
@@ -46,8 +45,8 @@ export default function Fiche() {
     <div className="phone">
       <div className="phone-page" style={{ paddingBottom: 170, gap: 20 }}>
         <EnteteRetour
-          vers="/"
-          label="Retour à l'accueil"
+          vers={moi.role === 'patron' ? '/projets' : '/'}
+          label="Retour"
           droite={
             <>
               {estAuteur && !fini && (
@@ -171,9 +170,7 @@ export default function Fiche() {
 
         <p className="oj-rise oj-d5" style={{ margin: 0, display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 12, lineHeight: 1.45, color: 'var(--gris)' }}>
           <IEquipe size={16} style={{ color: 'var(--or-fonce)', flexShrink: 0, marginTop: 1 }} />
-          {moi.role === 'patron'
-            ? `Fiche créée par ${auteur.prenom}. Vous la consultez en lecture seule.`
-            : estAuteur
+          {estAuteur
               ? `Vous avez créé cette fiche. ${autres.length ? autres.join(' et ') + (autres.length > 1 ? ' peuvent' : ' peut') : 'Vos collègues peuvent'} y ajouter leurs heures, un poids et des photos, sans rien supprimer.`
               : `Fiche de ${auteur.prenom} : vous pouvez ajouter vos heures, un poids et des photos. Vous pouvez aussi la marquer terminée ; seule la personne qui l’a créée peut la modifier ou la supprimer.`}
         </p>
@@ -194,10 +191,15 @@ export default function Fiche() {
       </div>
 
       <div className="action-bar">
+        {fini && moi.role === 'patron' && (
+          <button className={`btn btn-lg ${b.vuLe ? 'btn-ghost' : 'btn-dark'}`} onClick={() => agir(() => cocherVu(b.id, !b.vuLe))}>
+            {b.vuLe ? 'Informations prises · décocher' : 'J’ai pris les informations'}
+          </button>
+        )}
         {!estAuteur && ajout && (
           <Link to={`/heures?bijou=${b.id}`} className="btn btn-primary btn-lg"><IPlus size={18} />Ajouter mes heures</Link>
         )}
-        {moi.role === 'employe' && (
+        {(
           <button
             className={`btn ${fini || !estAuteur ? 'btn-outline' : 'btn-primary btn-lg'}`}
             style={fini || !estAuteur ? { borderColor: fini ? 'var(--filet-fort)' : undefined, minHeight: 46 } : undefined}
@@ -206,7 +208,6 @@ export default function Fiche() {
             {fini ? 'Rouvrir la fiche' : 'Marquer comme terminée'}
           </button>
         )}
-        {moi.role === 'patron' && <TelechargerPdf b={b} classe="btn btn-dark btn-lg" />}
       </div>
 
       {dlg === 'metal' && <AjoutMetal bijouId={b.id} onClose={() => setDlg(null)} />}

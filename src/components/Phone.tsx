@@ -1,16 +1,30 @@
 import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { IAccueil, ICalendrier, IEquipe, IFiche, IPlus, IRetour } from './Icons';
+import { useStore } from '../data/store';
+import { IAccueil, ICalendrier, IEquipe, IFiche, IGrille, IPlus, IRetour } from './Icons';
 
 export function BottomNav() {
+  const { moi } = useStore();
   const cls = ({ isActive }: { isActive: boolean }) => (isActive ? 'actif' : '');
   return (
     <nav className="bottom-nav no-print" aria-label="Navigation principale">
-      <NavLink to="/" end className={cls}><IAccueil size={22} />Accueil</NavLink>
-      <NavLink to="/calendrier" className={cls}><ICalendrier size={22} />Calendrier</NavLink>
-      <Link to="/?nouveau=1" className="fab" aria-label="Nouveau bijou"><IPlus size={24} /></Link>
-      <NavLink to="/atelier" className={cls}><IEquipe size={22} />Atelier</NavLink>
-      <NavLink to="/fiches" className={cls}><IFiche size={22} />Mes fiches</NavLink>
+      {moi.role === 'patron' ? (
+        <>
+          <NavLink to="/" end className={cls}><IGrille size={22} />Tableau</NavLink>
+          <NavLink to="/projets" className={cls}><IAccueil size={22} />Projets</NavLink>
+          <Link to="/projets?nouveau=1" className="fab" aria-label="Nouveau bijou"><IPlus size={24} /></Link>
+          <NavLink to="/calendrier" className={cls}><ICalendrier size={22} />Calendrier</NavLink>
+          <NavLink to="/equipe" className={cls}><IEquipe size={22} />Équipe</NavLink>
+        </>
+      ) : (
+        <>
+          <NavLink to="/" end className={cls}><IAccueil size={22} />Accueil</NavLink>
+          <NavLink to="/calendrier" className={cls}><ICalendrier size={22} />Calendrier</NavLink>
+          <Link to="/?nouveau=1" className="fab" aria-label="Nouveau bijou"><IPlus size={24} /></Link>
+          <NavLink to="/atelier" className={cls}><IEquipe size={22} />Atelier</NavLink>
+          <NavLink to="/fiches" className={cls}><IFiche size={22} />Mes fiches</NavLink>
+        </>
+      )}
     </nav>
   );
 }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useStore } from '../data/store';
 import { listesEmploye, photoPrincipale, utilisateur } from '../data/selectors';
 import type { TypeMetal } from '../data/types';
@@ -38,13 +38,6 @@ export default function Pointage({ ordinateur = false }: { ordinateur?: boolean 
   const quelqueChose = minutes > 0 || metauxValides.length > 0 || avant || apres;
   const label = fmtDuree(minutes);
 
-  if (moi.role !== 'employe') {
-    return (
-      <div className="phone"><div className="phone-page">
-        <p className="empty">Le patron ne note pas d’heures. <Link to="/">Retour au tableau de bord</Link></p>
-      </div></div>
-    );
-  }
 
   const enregistrer = () => {
     if (!bijouSel || !quelqueChose) return;

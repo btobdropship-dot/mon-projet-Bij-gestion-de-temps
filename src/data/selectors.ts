@@ -85,14 +85,14 @@ export function listesAtelier(base: Base) {
 // ---------- Droits ----------
 
 /** Seul l'auteur modifie, supprime ou termine sa fiche. */
-export const peutModifier = (b: Bijou, moi: Utilisateur) => moi.role === 'employe' && b.auteurId === moi.id;
-/** Tout membre de l'atelier peut terminer une fiche ou la rouvrir. */
-export const peutTerminer = (moi: Utilisateur) => moi.role === 'employe';
+export const peutModifier = (b: Bijou, moi: Utilisateur) => b.auteurId === moi.id;
+/** Tout le monde (patron compris) peut terminer une fiche ou la rouvrir. */
+export const peutTerminer = (moi: Utilisateur) => moi.actif !== false;
 /** Tout employé peut ajouter du temps, un poids, une pierre ou des photos à une fiche en cours. */
-export const peutAjouter = (b: Bijou, moi: Utilisateur) => moi.role === 'employe' && b.statut === 'en_cours';
+export const peutAjouter = (b: Bijou, moi: Utilisateur) => moi.actif !== false && b.statut === 'en_cours';
 /** On ne supprime que ce qu'on a saisi soi-même, sur une fiche en cours. */
 export const peutRetirer = (b: Bijou, ajoutePar: string, moi: Utilisateur) =>
-  moi.role === 'employe' && b.statut === 'en_cours' && ajoutePar === moi.id;
+  b.statut === 'en_cours' && ajoutePar === moi.id;
 
 /** Les fiches du bijoutier : ses projets en cours (les siennes + celles où il a travaillé), puis celles qu'il a terminées. */
 export function fichesDuBijoutier(base: Base, moiId: string) {
@@ -112,3 +112,5 @@ export function fichesAtelier(base: Base, moiId: string) {
     terminees: autres.filter((b) => b.statut === 'termine').sort(parFin),
   };
 }
+
+export const membresActifs = (base: Base) => base.utilisateurs.filter((u) => u.actif !== false);

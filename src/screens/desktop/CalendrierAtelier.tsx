@@ -13,7 +13,7 @@ export default function CalendrierAtelier() {
   const { base, moi } = useStore();
   const [sel, setSel] = useState(isoJour());
   const [commun, setCommun] = useState(false);
-  const qui = moi.role === 'patron' || commun ? null : moi.id;
+  const qui = commun ? null : moi.id;
   const lignes = base.pointages.filter((p) => p.date === sel && (!qui || p.utilisateurId === qui));
   const total = lignes.reduce((s, p) => s + p.minutes, 0);
   return (
@@ -22,7 +22,7 @@ export default function CalendrierAtelier() {
         <span className="eyebrow" style={{ fontSize: 12 }}>Calendrier</span>
         <h1 className="h1" style={{ fontSize: 44 }}>{qui ? 'Mon calendrier' : "Calendrier de l'atelier"}</h1>
       </header>
-      {moi.role !== 'patron' && <div style={{ maxWidth: 360 }}><VueCalendrier commun={commun} setCommun={setCommun} /></div>}
+      {<div style={{ maxWidth: 360 }}><VueCalendrier commun={commun} setCommun={setCommun} /></div>}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28, alignItems: 'flex-start' }}>
         <div style={{ flex: '3 1 560px', minWidth: 0 }}><CalendrierMois qui={qui} sel={sel} onSel={setSel} /></div>
         <section className="oj-rise oj-d2" style={{ flex: '2 1 320px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>

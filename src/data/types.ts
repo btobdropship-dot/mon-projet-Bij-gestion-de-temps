@@ -9,6 +9,10 @@ export interface Utilisateur {
   couleur: string;
   /** Libellé affiché sous le nom (ex. « Bijoutière »). */
   titre: string;
+  /** Présentation libre, modifiable par la personne elle-même. */
+  description?: string;
+  /** Faux quand le patron a retiré la personne de l'équipe (ses saisies restent). */
+  actif?: boolean;
 }
 
 export type TypeTravail = 'creation' | 'reparation' | 'transformation' | 'mise_a_taille' | 'autre';
