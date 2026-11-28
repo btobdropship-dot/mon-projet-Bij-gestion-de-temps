@@ -10,6 +10,7 @@ import { ICoche, IFermer, IRecherche, ISuivant } from '../../components/Icons';
 import { JewelArt, libelleType, Vignette } from '../../components/JewelArt';
 import { useAction } from '../../components/Toast';
 import { MarqueOJ } from '../../components/Logo';
+import { PileProjets } from '../../components/PileProjets';
 import { estSombre } from '../../lib/couleurs';
 
 function CarteProduit({ b, i }: { b: Bijou; i: number }) {
@@ -213,6 +214,11 @@ export default function Patron({ ongletInitial, mode = 'patron' }: { ongletIniti
 
           {estPatron && onglet === 'fin' ? (
             <ListeTerminees items={termines} />
+          ) : estPatron && onglet === 'cours' ? (
+            // Fiches en cours : les mêmes dossiers superposés que sur l'accueil des employés
+            <div style={{ maxWidth: 760 }}>
+              <PileProjets key={enCours.map((b) => b.id).join()} bijoux={enCours} />
+            </div>
           ) : (
             <>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(240px,1fr))', gap: 18 }}>
