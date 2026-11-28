@@ -175,7 +175,7 @@ export default function Fiche() {
             ? `Fiche créée par ${auteur.prenom}. Vous la consultez en lecture seule.`
             : estAuteur
               ? `Vous avez créé cette fiche. ${autres.length ? autres.join(' et ') + (autres.length > 1 ? ' peuvent' : ' peut') : 'Vos collègues peuvent'} y ajouter leurs heures, un poids et des photos, sans rien supprimer.`
-              : `Fiche de ${auteur.prenom} : vous pouvez ajouter vos heures, un poids et des photos. Seule la personne qui l’a créée peut la modifier ou la terminer.`}
+              : `Fiche de ${auteur.prenom} : vous pouvez ajouter vos heures, un poids et des photos. Vous pouvez aussi la marquer terminée ; seule la personne qui l’a créée peut la modifier ou la supprimer.`}
         </p>
         {estAuteur && (
           <button
@@ -194,19 +194,19 @@ export default function Fiche() {
       </div>
 
       <div className="action-bar">
-        {estAuteur && (
+        {!estAuteur && ajout && (
+          <Link to={`/heures?bijou=${b.id}`} className="btn btn-primary btn-lg"><IPlus size={18} />Ajouter mes heures</Link>
+        )}
+        {moi.role === 'employe' && (
           <button
-            className={`btn ${fini ? 'btn-outline' : 'btn-primary btn-lg'}`}
-            style={fini ? { borderColor: 'var(--filet-fort)', minHeight: 46 } : undefined}
+            className={`btn ${fini || !estAuteur ? 'btn-outline' : 'btn-primary btn-lg'}`}
+            style={fini || !estAuteur ? { borderColor: fini ? 'var(--filet-fort)' : undefined, minHeight: 46 } : undefined}
             onClick={() => agir(() => (fini ? rouvrir(b.id) : terminer(b.id)), fini ? 'Fiche rouverte' : 'Fiche terminée — visible par le patron')}
           >
             {fini ? 'Rouvrir la fiche' : 'Marquer comme terminée'}
           </button>
         )}
-        {!estAuteur && ajout && (
-          <Link to={`/heures?bijou=${b.id}`} className="btn btn-primary btn-lg"><IPlus size={18} />Ajouter mes heures</Link>
-        )}
-        {!estAuteur && !ajout && <TelechargerPdf b={b} classe="btn btn-dark btn-lg" />}
+        {moi.role === 'patron' && <TelechargerPdf b={b} classe="btn btn-dark btn-lg" />}
       </div>
 
       {dlg === 'metal' && <AjoutMetal bijouId={b.id} onClose={() => setDlg(null)} />}

@@ -13,7 +13,7 @@ Quand le bijou est fini, le patron voit la fiche terminée et la coche quand il 
 
 - **Bijoutier** (ex. Camille, Hugo) et **3D** (ex. Léa) : même rôle « employé ».
 - **Patron** : voit toutes les fiches (en cours / terminées), filtre par bijoutier, voit les livraisons proches. Il ne pointe pas.
-- Règle clé : seul **l'auteur** d'une fiche peut la modifier, la supprimer ou la marquer terminée.
+- Règle clé : seul **l'auteur** d'une fiche peut la modifier ou la supprimer ; tout membre de l'atelier peut la marquer terminée ou la rouvrir.
   Les **collègues** peuvent seulement **ajouter** sur la fiche d'un autre : leurs heures, un poids de métal, des photos.
   Ils ne peuvent rien modifier ni supprimer de ce qu'un autre a saisi.
 

@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { get, set } from 'idb-keyval';
 import { fmtDuree, fmtPoids, isoJour, METAUX, uid } from '../lib/format';
 import { creerBaseDemo, VERSION_BASE } from './seed';
-import { bijou as trouverBijou, peutAjouter, peutModifier, peutRetirer, utilisateur } from './selectors';
+import { bijou as trouverBijou, peutAjouter, peutModifier, peutRetirer, peutTerminer, utilisateur } from './selectors';
 import type { Base, Bijou, Journal, Metal, Photo, Pierre, Pointage, TypeMetal, Utilisateur } from './types';
 
 const CLE_BASE = 'oj-base';
@@ -174,7 +174,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }));
     },
     terminer: (id) => {
-      exiger(peutModifier(fiche(id), moiCourant()), 'Seul l’auteur peut marquer la fiche terminée.');
+      exiger(peutTerminer(moiCourant()), 'Seuls les membres de l’atelier terminent les fiches.');
+      exiger(fiche(id).statut === 'en_cours', 'La fiche est déjà terminée.');
       maj((b) => ({
         ...b,
         bijoux: b.bijoux.map((x) => (x.id === id ? { ...x, statut: 'termine', termineLe: new Date().toISOString() } : x)),
@@ -182,7 +183,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }));
     },
     rouvrir: (id) => {
-      exiger(peutModifier(fiche(id), moiCourant()), 'Seul l’auteur peut rouvrir la fiche.');
+      exiger(peutTerminer(moiCourant()), 'Seuls les membres de l’atelier rouvrent les fiches.');
       maj((b) => ({
         ...b,
         bijoux: b.bijoux.map((x) =>

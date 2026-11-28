@@ -156,7 +156,7 @@ export function JournalFiche({ b }: { b: Bijou }) {
         })}
       </ol>
       <p style={{ margin: 0, paddingTop: 12, borderTop: '1px solid var(--filet-doux)', fontSize: 12, lineHeight: 1.5, color: 'var(--gris)' }}>
-        Seule la personne qui a créé la fiche peut la modifier ou la supprimer. Les collègues ajoutent leurs heures, un poids et des photos.
+        Seule la personne qui a créé la fiche peut la modifier ou la supprimer. Tout l’atelier peut y ajouter des heures, un poids, des photos, la terminer ou la rouvrir.
       </p>
     </section>
   );

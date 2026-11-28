@@ -28,7 +28,7 @@ create table bijoux (
   auteur_id uuid not null references utilisateurs default auth.uid(),
   cree_le timestamptz not null default now(),
   termine_le timestamptz,
-  envoye_le timestamptz,
+  vu_le timestamptz, -- coché par le patron
   notes text not null default ''
 );
 
@@ -110,6 +110,11 @@ create policy lecture on journal for select using (est_membre());
 -- Fiches : un employé crée ses fiches ; seul l'auteur modifie / supprime.
 create policy creation on bijoux for insert with check (est_employe() and auteur_id = auth.uid());
 create policy modification on bijoux for update using (auteur_id = auth.uid()) with check (auteur_id = auth.uid());
+-- Terminer / rouvrir : tout employé, via cette fonction (ne touche qu'au statut).
+create function changer_statut(b uuid, s statut_fiche) returns void language sql security definer as $$
+  update bijoux set statut = s, termine_le = case when s = 'termine' then now() end, vu_le = null
+  where id = b and est_employe()
+$$;
 create policy suppression on bijoux for delete using (auteur_id = auth.uid());
 
 -- Ajouts : tout employé, sur une fiche en cours, en son propre nom ; retrait de ses propres saisies seulement.
@@ -123,9 +128,10 @@ create policy ajout on photos for insert with check (est_employe() and ajoute_pa
 create policy retrait on photos for delete using (ajoute_par = auth.uid() and fiche_ouverte(bijou_id));
 create policy ajout on journal for insert with check (est_membre() and utilisateur_id = auth.uid());
 
--- L'envoi au patron (envoye_le) passe par cette fonction, l'auteur seul.
-create function marquer_envoye(b uuid) returns void language sql security definer as $$
-  update bijoux set envoye_le = now() where id = b and auteur_id = auth.uid() and statut = 'termine'
+-- Le patron coche les fiches terminées dont il a pris les informations.
+create function cocher_vu(b uuid, vu boolean) returns void language sql security definer as $$
+  update bijoux set vu_le = case when vu then now() end
+  where id = b and statut = 'termine' and exists (select 1 from utilisateurs where id = auth.uid() and role = 'patron')
 $$;
 
 -- Temps réel pour la synchronisation entre collègues

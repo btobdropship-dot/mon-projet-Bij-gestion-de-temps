@@ -52,7 +52,7 @@ export default function FicheDesk() {
             <section className="oj-rise oj-d1" style={{ background: 'var(--papier)', border: '1px solid var(--filet-fort)', borderRadius: 24, padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <h2 className="h1" style={{ fontSize: 28 }}>{auteur ? 'Ma fiche' : 'Fiche d’un collègue'}</h2>
               <p style={{ margin: 0, fontSize: 13, color: 'var(--gris)', lineHeight: 1.5 }}>
-                {auteur ? 'Ajoutez du temps, des poids, des pierres et des photos ; marquez-la terminée quand la pièce est finie.' : 'Vous pouvez ajouter vos heures, un poids, une pierre et des photos. Rien de ce qu’un autre a saisi ne peut être modifié.'}
+                {auteur ? 'Ajoutez du temps, des poids, des pierres et des photos ; marquez-la terminée quand la pièce est finie.' : 'Vous pouvez ajouter vos heures, un poids, une pierre et des photos, et la marquer terminée. Rien de ce qu’un autre a saisi ne peut être modifié.'}
               </p>
               {ajout && (
                 <>
@@ -77,7 +77,7 @@ export default function FicheDesk() {
                   </ul>
                 </details>
               )}
-              {auteur && (
+              {moi.role === 'employe' && (
                 <button className="btn btn-dark btn-lg" onClick={() => agir(() => terminer(b.id), 'Fiche terminée — visible par le patron')}>Marquer comme terminée</button>
               )}
             </section>
@@ -87,7 +87,7 @@ export default function FicheDesk() {
               {b.vuLe ? `Informations prises le ${fmtJourCourt(b.vuLe)} · décocher` : 'J’ai pris les informations'}
             </button>
           )}
-          {fini && auteur && (
+          {fini && moi.role === 'employe' && (
             <button className="btn btn-ghost" onClick={() => agir(() => rouvrir(b.id), 'Fiche rouverte')}>Rouvrir la fiche</button>
           )}
           <JournalFiche b={b} />
