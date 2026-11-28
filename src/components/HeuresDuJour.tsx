@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useStore } from '../data/store';
+import { tempsTotal } from '../data/selectors';
 import type { Bijou } from '../data/types';
 import { fmtDuree, isoJour, parseDuree } from '../lib/format';
 import { IMoins, IPlus } from './Icons';
@@ -7,60 +8,85 @@ import { useAction } from './Toast';
 
 const PAS = 30;
 
-/** Mes heures d'aujourd'hui sur la fiche : − / + par 30 min, ou le total tapé à la main. Enregistré aussitôt. */
+/**
+ * Ajout d'heures sur la fiche : on prépare une durée (− / + par 30 min, ou en l'écrivant),
+ * puis Entrée ou « Ajouter » l'ajoute au temps total. Le champ repart ensuite à zéro.
+ */
 export function HeuresDuJour({ b }: { b: Bijou }) {
-  const { base, moi, fixerHeuresDuJour } = useStore();
+  const { base, moi, saisieRapide } = useStore();
   const agir = useAction();
-  const jour = isoJour();
-  const minutes = base.pointages.filter((p) => p.bijouId === b.id && p.utilisateurId === moi.id && p.date === jour).reduce((s, p) => s + p.minutes, 0);
-  const [texte, setTexte] = useState(fmtDuree(minutes));
+  const [prep, setPrep] = useState(0);
+  const [texte, setTexte] = useState<string | null>(null); // saisie en cours au clavier
   const [erreur, setErreur] = useState(false);
-  useEffect(() => {
-    setTexte(fmtDuree(minutes));
-    setErreur(false);
-  }, [minutes]);
+  const jour = isoJour();
+  const aujourdhui = base.pointages.filter((p) => p.bijouId === b.id && p.utilisateurId === moi.id && p.date === jour).reduce((s, p) => s + p.minutes, 0);
 
-  const fixer = (m: number) => agir(() => fixerHeuresDuJour(b.id, m));
-  const valider = () => {
+  const duree = () => {
+    if (texte === null) return prep;
     const m = parseDuree(texte);
+    return m;
+  };
+  const ajouter = () => {
+    const m = duree();
     if (m === null) {
       setErreur(true);
       return;
     }
-    if (m !== minutes) fixer(m);
-    else setTexte(fmtDuree(minutes));
+    if (m <= 0) return;
+    const ok = agir(() => {
+      saisieRapide({ bijouId: b.id, minutes: m });
+      return true;
+    }, `${fmtDuree(m)} ajouté · total ${fmtDuree(tempsTotal(base, b.id) + m)}`);
+    if (ok) {
+      setPrep(0);
+      setTexte(null);
+      setErreur(false);
+    }
   };
+  const regler = (n: number) => {
+    const base0 = duree() ?? 0;
+    setPrep(Math.max(0, base0 + n));
+    setTexte(null);
+    setErreur(false);
+  };
+  const m = duree();
 
   return (
-    <div className="heures-jour">
-      <span className="heures-jour-titre">Mes heures aujourd'hui</span>
+    <form
+      className="heures-jour"
+      onSubmit={(e) => {
+        e.preventDefault();
+        ajouter();
+      }}
+    >
+      <span className="heures-jour-titre">Ajouter des heures</span>
       <div className="heures-jour-reglage">
-        <button type="button" className="heures-jour-btn" aria-label="Retirer 30 minutes" disabled={minutes <= 0} onClick={() => fixer(Math.max(0, minutes - PAS))}>
+        <button type="button" className="heures-jour-btn" aria-label="Retirer 30 minutes" disabled={!m} onClick={() => regler(-PAS)}>
           <IMoins size={22} />
         </button>
         <input
           className="heures-jour-valeur serif"
           inputMode="decimal"
-          aria-label="Mes heures aujourd'hui (ex. 2h30)"
+          enterKeyHint="done"
+          aria-label="Durée à ajouter (ex. 2h30)"
           aria-invalid={erreur}
-          value={texte}
+          value={texte ?? fmtDuree(prep)}
           onFocus={(e) => e.target.select()}
           onChange={(e) => {
             setTexte(e.target.value);
             setErreur(false);
           }}
-          onBlur={valider}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-          }}
         />
-        <button type="button" className="heures-jour-btn plus" aria-label="Ajouter 30 minutes" onClick={() => fixer(minutes + PAS)}>
+        <button type="button" className="heures-jour-btn plus" aria-label="Ajouter 30 minutes à la durée" onClick={() => regler(PAS)}>
           <IPlus size={22} />
         </button>
       </div>
+      <button type="submit" className="btn btn-primary btn-block" style={{ minHeight: 46 }} disabled={!m}>
+        {m ? `Ajouter ${fmtDuree(m)}` : 'Ajouter'}
+      </button>
       <span className="heures-jour-aide" role={erreur ? 'alert' : undefined} style={{ color: erreur ? '#8B2A2A' : undefined }}>
-        {erreur ? 'Écris par exemple 2h30, 2,5 ou 45 min.' : 'Touche le chiffre pour écrire ton total du jour.'}
+        {erreur ? 'Écris par exemple 2h30, 2,5 ou 45 min.' : aujourdhui ? `Vous aujourd’hui : ${fmtDuree(aujourdhui)}` : 'Règle la durée ou écris-la, puis Entrée.'}
       </span>
-    </div>
+    </form>
   );
 }
