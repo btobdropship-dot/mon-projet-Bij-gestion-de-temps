@@ -10,6 +10,7 @@ import { ICoche, IFermer, IRecherche, ISuivant } from '../../components/Icons';
 import { JewelArt, libelleType, Vignette } from '../../components/JewelArt';
 import { useAction } from '../../components/Toast';
 import { MarqueOJ } from '../../components/Logo';
+import { estSombre } from '../../lib/couleurs';
 
 function CarteProduit({ b, i }: { b: Bijou; i: number }) {
   const { base } = useStore();
@@ -23,7 +24,7 @@ function CarteProduit({ b, i }: { b: Bijou; i: number }) {
       style={{ background: 'var(--papier)', border: '1px solid var(--filet)', borderRadius: 22, overflow: 'hidden', textDecoration: 'none', display: 'flex', flexDirection: 'column', animationDelay: `${(0.05 + i * 0.05).toFixed(2)}s` }}
     >
       <div style={{ height: 160, background: b.couleur || familleDe(b.forme).fond, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
-        {photo ? <img src={photo} alt="" className="art" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span className="art" style={{ display: 'flex' }}><JewelArt forme={b.forme} size={92} sw={1.1} /></span>}
+        {photo ? <img src={photo} alt="" className="art" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span className="art" style={{ display: 'flex' }}><JewelArt forme={b.forme} size={92} sw={1.1} stroke={estSombre(b.couleur) ? '#F3E6CC' : undefined} /></span>}
         <span style={{ position: 'absolute', top: 12, left: 12, fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 999, background: fini ? 'var(--noir)' : 'var(--papier)', color: fini ? 'var(--or-clair)' : 'var(--gris-fonce)' }}>{fini ? 'Terminée' : 'En cours'}</span>
         <span style={{ position: 'absolute', bottom: 12, right: 12, fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 999, background: 'rgba(255,253,249,.9)', color: 'var(--bordeaux-profond)' }}>{fmtDuree(tempsTotal(base, b.id))}</span>
       </div>

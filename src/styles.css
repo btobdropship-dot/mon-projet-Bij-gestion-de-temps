@@ -252,7 +252,7 @@ textarea.input { padding: 12px; line-height: 1.5; resize: vertical; }
   transition: background-color 220ms ease, box-shadow 220ms ease;
 }
 .dossier:first-child { margin-top: 0; }
-.dossier.ouvert { background: var(--papier); box-shadow: 0 -12px 26px -18px rgba(74, 15, 28, .6), 0 18px 34px -26px rgba(74, 15, 28, .45); }
+.dossier.ouvert { box-shadow: 0 -12px 26px -18px rgba(74, 15, 28, .6), 0 18px 34px -26px rgba(74, 15, 28, .45); }
 .dossier-titre {
   width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px 28px; border: 0; background: transparent;
   text-align: left; color: var(--noir); border-radius: 20px 20px 0 0;
@@ -481,3 +481,11 @@ textarea.input { padding: 12px; line-height: 1.5; resize: vertical; }
 .roue { position: relative; width: 180px; height: 180px; flex-shrink: 0; border-radius: 50%; touch-action: none; cursor: crosshair; box-shadow: inset 0 0 0 1px rgba(26, 20, 22, .08); }
 .roue:focus-visible { outline: 2px solid var(--or); outline-offset: 3px; }
 .roue-curseur { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 3px solid var(--papier); box-shadow: 0 0 0 1px rgba(26, 20, 22, .35), 0 4px 10px -4px rgba(26, 20, 22, .5); pointer-events: none; }
+
+/* Dossier de couleur foncée : texte clair */
+.dossier.sombre .dossier-titre, .dossier.sombre .dossier-nom { color: #FFFDF9; }
+.dossier.sombre .dossier-sous { color: rgba(255, 253, 249, .78); }
+.dossier.sombre .dossier-heures { color: #EBD3A4; }
+.dossier.sombre .dossier-infos dt { color: rgba(255, 253, 249, .7); }
+.dossier.sombre .dossier-infos dd, .dossier.sombre .dossier-infos .muted { color: #FFFDF9; }
+.dossier.sombre { border-color: rgba(255, 253, 249, .14); }

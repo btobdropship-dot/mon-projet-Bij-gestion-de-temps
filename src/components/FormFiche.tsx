@@ -167,7 +167,7 @@ export function FormFiche({ initial, titre, onClose, onValider }: { initial?: No
               {(Object.keys(TRAVAUX) as TypeTravail[]).map((t) => <option key={t} value={t}>{TRAVAUX[t]}</option>)}
             </select>
           </label>
-          <label className="field bold" style={{ flex: '1 1 160px' }}>Livraison <span style={{ fontWeight: 400 }}>· facultatif</span>
+          <label className="field bold" style={{ flex: '1 1 160px' }}><span>Livraison <span style={{ fontWeight: 400 }}>· facultatif</span></span>
             <input className="input" type="date" value={d.dateLivraison ?? ''} onChange={(e) => set('dateLivraison', e.target.value)} />
           </label>
         </div>

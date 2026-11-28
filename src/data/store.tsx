@@ -3,6 +3,7 @@ import { get, set } from 'idb-keyval';
 import { fmtDuree, fmtPoids, isoJour, METAUX, uid } from '../lib/format';
 import { creerBaseDemo, VERSION_BASE } from './seed';
 import { normaliser } from './catalogue';
+import { couleurSuivante } from '../lib/couleurs';
 import { bijou as trouverBijou, peutAjouter, peutModifier, peutRetirer, peutTerminer, utilisateur } from './selectors';
 import type { Base, Bijou, Journal, Metal, Photo, Pierre, Pointage, TypeMetal, Utilisateur } from './types';
 
@@ -192,7 +193,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ...b,
         bijoux: [
           ...b.bijoux,
-          { ...d, id, reference: ref || prochaineReference(b), statut: 'en_cours', auteurId: moiId, creeLe: new Date().toISOString() },
+          { ...d, couleur: d.couleur || couleurSuivante([...b.bijoux].sort((x, y) => y.creeLe.localeCompare(x.creeLe)).map((x) => x.couleur)), id, reference: ref || prochaineReference(b), statut: 'en_cours', auteurId: moiId, creeLe: new Date().toISOString() },
         ],
         journal: [...b.journal, journal(id, 'a créé la fiche')],
       }));

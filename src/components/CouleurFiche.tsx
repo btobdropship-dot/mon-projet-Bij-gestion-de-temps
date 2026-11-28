@@ -1,18 +1,6 @@
 import { useRef, useState, type PointerEvent as PE, type KeyboardEvent as KE } from 'react';
 
-/** Dix teintes pâles et sobres pour les fiches. */
-export const TEINTES = [
-  { nom: 'Rose poudré', c: '#F2DFDD' },
-  { nom: 'Pêche', c: '#F5E3D3' },
-  { nom: 'Sable', c: '#F1E6D8' },
-  { nom: 'Miel pâle', c: '#F3EBCF' },
-  { nom: 'Sauge', c: '#E3EAD9' },
-  { nom: 'Céladon', c: '#DDEBE4' },
-  { nom: 'Bleu brume', c: '#DCE6EE' },
-  { nom: 'Lavande', c: '#E6E1EF' },
-  { nom: 'Mauve', c: '#EEDFE8' },
-  { nom: 'Gris perle', c: '#E8E6E3' },
-];
+import { TEINTES, TEINTES_PALES, TEINTES_PROFONDES } from '../lib/couleurs';
 
 /** Couleur douce : teinte libre, saturation et clarté bornées pour rester pâle. */
 function douce(teinte: number, t: number) {
@@ -82,9 +70,9 @@ export function CouleurFiche({ valeur, onChange }: { valeur?: string; onChange: 
   const [roue, setRoue] = useState({ h: 20, t: 0.6 });
   return (
     <div className="field bold">
-      <span id="couleur-fiche">Couleur de la fiche <span style={{ fontWeight: 400 }}>· facultatif</span></span>
+      <span id="couleur-fiche">Couleur de la fiche <span style={{ fontWeight: 400 }}>· sinon, la suivante de la fiche précédente</span></span>
       <div role="radiogroup" aria-labelledby="couleur-fiche" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        {TEINTES.map((t) => (
+        {[...TEINTES_PALES, ...TEINTES_PROFONDES].map((t) => (
           <button
             key={t.c}
             type="button"
