@@ -64,7 +64,7 @@ Les données affichées sont des exemples.
   gris texte `#6B5E5A`, filets `#E9DFD1`.
 - Pastilles métal : or jaune `#C9A24A`, or blanc `#CFCBC3`, or rose `#D4A08A`, platine `#A9ADB3`, argent `#C0C4C8`.
 - Typo : **Cormorant Garamond** (titres, chiffres) + **Manrope** (texte, interface), Google Fonts.
-- Monogramme « oJ » d’après le dessin du patron (src/components/Logo.tsx) : « o » rond en haut à gauche, « J » droit dont la queue revient sous le « o » en petit crochet ; trait d’épaisseur constante, or sur bordeaux.
+- Monogramme « oJ » d’après le dessin du patron (src/components/Logo.tsx) : « o » rond en haut à gauche, « J » droit dont la queue s’arrondit et revient sous le « o » ; trait d’épaisseur constante, or sur bordeaux.
 - Animations douces : apparition en fondu + légère montée (0,6–0,8 s, `cubic-bezier(.2,.7,.2,1)`), cartes qui se soulèvent au survol,
   barres de temps qui se remplissent. Respecter `prefers-reduced-motion`.
 - Cibles tactiles ≥ 44 px, contraste texte ≥ 4,5:1.

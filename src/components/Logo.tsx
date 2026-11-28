@@ -1,13 +1,13 @@
 /**
  * Monogramme oJ, d'après le dessin du patron : un « o » rond placé haut à gauche,
- * un « J » droit dont la queue revient sous le « o » et remonte en petit crochet.
+ * un « J » droit dont la queue s'arrondit et revient sous le « o ».
  * Trait d'épaisseur constante, bouts arrondis, centré dans une boîte 0 0 100 100.
  */
 export const LOGO = {
   trait: 4.8,
-  transform: 'translate(50 50) scale(.92) translate(-48.5 -53)',
+  transform: 'translate(50 50) scale(.84) translate(-48.5 -53)',
   o: { cx: 40, cy: 42, r: 18 },
-  j: 'M75 27 V70 A12 12 0 0 1 63 82 H50 A7 7 0 0 1 43 75',
+  j: 'M75 27 V64 C75 76 67 82.5 58 82.5 C50 82.5 44 78.5 41.5 72',
 };
 
 export function MarqueOJ({ taille = 40, couleur = 'currentColor', titre }: { taille?: number; couleur?: string; titre?: string }) {
