@@ -55,7 +55,7 @@ function Telephone() {
   return (
     <Routes>
       <Route path="/" element={patron ? <PatronMobile /> : <Accueil />} />
-      <Route path="/projets" element={<Accueil />} />
+      <Route path="/projets" element={patron ? <Navigate to="/" replace /> : <Accueil />} />
       <Route path="/calendrier" element={<Calendrier />} />
       <Route path="/fiches" element={patron ? <PatronMobile onglet="fin" /> : <Fiches />} />
       <Route path="/mes-fiches" element={<Fiches />} />
@@ -75,7 +75,7 @@ function Ordinateur() {
     <DeskLayout>
       <Routes>
         <Route path="/" element={patron ? <Patron /> : <Atelier />} />
-        <Route path="/projets" element={<Atelier />} />
+        <Route path="/projets" element={patron ? <Navigate to="/" replace /> : <Atelier />} />
         <Route path="/fiches" element={patron ? <Patron ongletInitial="fin" /> : <Patron mode="mes" />} />
         <Route path="/mes-fiches" element={<Patron mode="mes" />} />
         <Route path="/atelier" element={<Patron mode="atelier" />} />

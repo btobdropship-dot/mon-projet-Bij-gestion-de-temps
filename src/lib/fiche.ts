@@ -3,7 +3,7 @@ import type { Base, Bijou } from '../data/types';
 import { typeBijou } from '../data/catalogue';
 import { fmtCarats, fmtDuree, fmtJourCourt, fmtPoids, METAUX, texteLivraison, TRAVAUX } from './format';
 
-/** Toutes les données d'une fiche, mises en forme pour l'affichage document et le PDF. */
+/** Toutes les données d'une fiche, mises en forme pour l'affichage au format document. */
 export function contenuFiche(base: Base, b: Bijou) {
   return {
     reference: b.reference,
@@ -41,4 +41,3 @@ export function contenuFiche(base: Base, b: Bijou) {
 }
 export type ContenuFiche = ReturnType<typeof contenuFiche>;
 
-export const nomFichierPdf = (b: Bijou) => `Fiche_${b.reference}.pdf`;

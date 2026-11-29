@@ -63,7 +63,7 @@ Les données affichées sont des exemples.
   bordeaux profond `#4A0F1C`, noir `#1A1416`, or `#B08D57` (filets, accents) / or foncé `#7A5C2E` (petits textes),
   gris texte `#6B5E5A`, filets `#E9DFD1`.
 - Pastilles métal : or jaune `#C9A24A`, or blanc `#CFCBC3`, or rose `#D4A08A`, platine `#A9ADB3`, argent `#C0C4C8`.
-- Typo : **Cormorant Garamond** (titres, chiffres) + **police système** façon Apple (San Francisco sur iPhone et Mac) pour le texte et l’interface ; Manrope reste dans le PDF.
+- Typo : **Cormorant Garamond** (titres, chiffres) + **police système** façon Apple (San Francisco sur iPhone et Mac) pour le texte et l’interface.
 - Style Apple : barres translucides (verre dépoli), fenêtres « feuille » qu’on ferme en glissant vers le bas, mouvements en ressort, listes groupées façon Réglages.
 - Monogramme « oJ » d’après le dessin du patron (src/components/Logo.tsx) : « o » rond en haut à gauche, « J » droit dont la queue s’arrondit et revient sous le « o » ; trait d’épaisseur constante, or sur bordeaux.
 - Animations douces : apparition en fondu + légère montée (0,6–0,8 s, `cubic-bezier(.2,.7,.2,1)`), cartes qui se soulèvent au survol,
@@ -74,11 +74,10 @@ Les données affichées sont des exemples.
 
 - Pointage en quelques secondes depuis le téléphone (PWA recommandée, appareil photo pour les photos).
 - Calendrier : pour chaque jour, pastilles = miniatures photo des bijoux pointés ce jour-là.
-- Fiche terminée → génération d'un **PDF** propre (logo oJ, photos avant/après, client, réf, travail, métaux, pierres,
-  temps par personne, temps total, notes) puis partage via **WhatsApp** (lien `https://wa.me/?text=` ou partage natif `navigator.share` avec le fichier) ou **e-mail** (`mailto:` / partage natif).
+- Fiche terminée → le patron la voit dans son tableau de bord et la coche quand il a pris les informations (pas de PDF ni d'envoi).
 - Données partagées entre collègues en temps réel ou quasi réel (base de données hébergée + comptes).
 
 ## Suggestion technique (à valider)
 
 Next.js ou Vite + React, Tailwind, Supabase (auth, base Postgres, stockage photos, règles RLS pour les droits auteur/collègue),
-génération PDF côté client (`@react-pdf/renderer`), PWA installable sur téléphone.
+PWA installable sur téléphone.

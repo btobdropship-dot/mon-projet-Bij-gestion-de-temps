@@ -5,7 +5,6 @@ import { bijou as trouver, metauxDe, peutAjouter, peutModifier, peutRetirer, pho
 import { fmtCarats, fmtDuree, fmtJourCourt, fmtJourSemaine, fmtPoids, METAUX } from '../../lib/format';
 import { AjoutMetal, AjoutPhotos, AjoutPierre } from '../../components/Ajouts';
 import { FicheDocument, JournalFiche } from '../../components/Document';
-import { TelechargerPdf } from '../../components/Envoi';
 import { FormFiche } from '../../components/FormFiche';
 import { ICorbeille, ICrayon, IPhoto } from '../../components/Icons';
 import { useAction } from '../../components/Toast';
@@ -41,7 +40,6 @@ export default function FicheDesk() {
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <span className={`pill ${fini ? 'pill-fin' : 'pill-cours'}`}>{fini ? `Terminée le ${fmtJourCourt(b.termineLe ?? b.creeLe)}` : b.dateLivraison ? `En cours · livraison ${fmtJourSemaine(b.dateLivraison)}` : 'En cours'}</span>
           {auteur && !fini && <button className="btn btn-ghost" style={{ minHeight: 44 }} onClick={() => setDlg('modifier')}><ICrayon size={16} />Modifier</button>}
-          <TelechargerPdf b={b} classe="btn btn-ghost" />
         </div>
       </header>
 

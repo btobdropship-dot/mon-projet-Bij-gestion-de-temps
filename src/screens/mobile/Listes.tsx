@@ -19,30 +19,26 @@ function Recherche({ q, setQ }: { q: string; setQ: (v: string) => void }) {
 }
 const filtre = (q: string) => (b: Bijou) => !q || normaliser(`${b.nom} ${b.client} ${b.reference} ${libelleType(b)}`).includes(normaliser(q));
 
-/** « Mes fiches » : mes projets en cours d'abord, puis les fiches que j'ai terminées. */
+/** « Mes fiches » : les fiches que j'ai terminées (les fiches en cours sont sur l'accueil). */
 export function Fiches() {
   const { base, moi } = useStore();
   const [q, setQ] = useState('');
-  const l = fichesDuBijoutier(base, moi.id);
-  const enCours = l.enCours.filter(filtre(q));
-  const terminees = l.terminees.filter(filtre(q));
+  const terminees = fichesDuBijoutier(base, moi.id).terminees.filter(filtre(q));
+  const enAttente = terminees.filter((b) => !b.vuLe).length;
   return (
     <div className="phone">
       <div className="phone-page">
         <div className="oj-rise" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span className="eyebrow">{moi.prenom}</span>
-          <h1 className="h1" style={{ fontSize: 32 }}>Mes fiches</h1>
+          <h1 className="h1" style={{ fontSize: 32 }}>Mes fiches terminées</h1>
+          <span style={{ fontSize: 13, color: enAttente ? 'var(--bordeaux)' : 'var(--gris)' }}>
+            {enAttente ? `${enAttente} en attente du patron` : terminees.length ? 'Toutes vues par le patron' : ''}
+          </span>
         </div>
         <Recherche q={q} setQ={setQ} />
         <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <h2 className="label">En cours · {enCours.length}</h2>
-          {enCours.map((b) => <CarteBijou key={b.id} b={b} mode={b.auteurId === moi.id ? 'mien' : 'collegue'} />)}
-          {enCours.length === 0 && <p className="empty">Aucune fiche en cours{q ? ' pour cette recherche' : ''}.</p>}
-        </section>
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <h2 className="label">Terminées · {terminees.length}</h2>
           {terminees.map((b) => <CarteBijou key={b.id} b={b} mode="termine" />)}
-          {terminees.length === 0 && <p className="empty">Aucune fiche terminée{q ? ' pour cette recherche' : ''}.</p>}
+          {terminees.length === 0 && <p className="empty">{q ? 'Aucune fiche pour cette recherche.' : 'Aucune fiche terminée pour l’instant. Les fiches en cours sont sur l’accueil.'}</p>}
         </section>
       </div>
       <BottomNav />

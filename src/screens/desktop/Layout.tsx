@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useStore } from '../../data/store';
 import { Avatar, Monogramme } from '../../components/Bits';
-import { IAccueil, ICalendrier, IEquipe, IFiche, IGrille } from '../../components/Icons';
+import { ICalendrier, IEquipe, IFiche, IGrille } from '../../components/Icons';
 import { Profil } from '../../components/Profil';
 
 export function DeskLayout({ children }: { children: ReactNode }) {
@@ -25,7 +25,6 @@ export function DeskLayout({ children }: { children: ReactNode }) {
             <>
               <NavLink to="/" end className={cls}><IGrille size={18} style={{ color: 'var(--or-clair)' }} />Tableau de bord</NavLink>
               <NavLink to="/mes-fiches" className={cls}><IFiche size={18} />Mes fiches</NavLink>
-              <NavLink to="/projets" className={cls}><IAccueil size={18} />Mes projets</NavLink>
               <NavLink to="/calendrier" className={cls}><ICalendrier size={18} />Calendrier</NavLink>
               <NavLink to="/equipe" className={cls}><IEquipe size={18} />Équipe</NavLink>
             </>
