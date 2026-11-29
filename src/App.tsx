@@ -3,7 +3,6 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useStore } from './data/store';
 import Connexion from './screens/Connexion';
 import { Equipe, PageMembre } from './screens/Equipe';
-import Pointage from './screens/Pointage';
 import Accueil from './screens/mobile/Accueil';
 import Calendrier from './screens/mobile/Calendrier';
 import Fiche from './screens/mobile/Fiche';
@@ -57,7 +56,6 @@ function Telephone() {
     <Routes>
       <Route path="/" element={patron ? <PatronMobile /> : <Accueil />} />
       <Route path="/projets" element={<Accueil />} />
-      <Route path="/heures" element={<Pointage />} />
       <Route path="/calendrier" element={<Calendrier />} />
       <Route path="/fiches" element={patron ? <PatronMobile onglet="fin" /> : <Fiches />} />
       <Route path="/mes-fiches" element={<Fiches />} />
@@ -82,7 +80,6 @@ function Ordinateur() {
         <Route path="/mes-fiches" element={<Patron mode="mes" />} />
         <Route path="/atelier" element={<Patron mode="atelier" />} />
         <Route path="/calendrier" element={<CalendrierAtelier />} />
-        <Route path="/heures" element={<Pointage ordinateur />} />
         <Route path="/equipe" element={<Equipe ordinateur />} />
         <Route path="/profil/:id" element={<PageMembre ordinateur />} />
         <Route path="/fiche/:id" element={<FicheDesk />} />

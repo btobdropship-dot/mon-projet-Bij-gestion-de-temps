@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { familleDe } from '../data/catalogue';
 import { useStore } from '../data/store';
-import { photoPrincipale, tempsDe, tempsTotal, utilisateur } from '../data/selectors';
+import { peutAjouter, photoPrincipale, tempsDe, tempsTotal, utilisateur } from '../data/selectors';
+import { HeuresDuJour } from './HeuresDuJour';
 import type { Bijou } from '../data/types';
 import { fmtDuree, fmtJourSemaine, TRAVAUX } from '../lib/format';
 import { ISuivant } from './Icons';
@@ -76,10 +77,9 @@ function Dossier({ b, rang, ouvert, onChoisir }: { b: Bijou; rang: number; ouver
               </dl>
             </div>
 
-            <div style={{ display: 'flex', gap: 8 }}>
-              <Link to={`/heures?bijou=${b.id}`} className="btn btn-ghost" style={{ flex: 1, minHeight: 44, fontSize: 14 }} tabIndex={ouvert ? 0 : -1}>Poids, photos, note</Link>
-              <Link to={`/fiche/${b.id}`} className="btn btn-outline" style={{ flex: 1, minHeight: 44, fontSize: 14 }} tabIndex={ouvert ? 0 : -1}>Mes heures et la fiche<ISuivant size={16} /></Link>
-            </div>
+            {/* Ajout d'heures directement dans le dossier, sans ouvrir la fiche */}
+            {ouvert && peutAjouter(b, moi) && <HeuresDuJour b={b} />}
+            <Link to={`/fiche/${b.id}`} className="btn btn-outline" style={{ minHeight: 44, fontSize: 14 }} tabIndex={ouvert ? 0 : -1}>Ouvrir la fiche<ISuivant size={16} /></Link>
           </div>
         </div>
       </div>
