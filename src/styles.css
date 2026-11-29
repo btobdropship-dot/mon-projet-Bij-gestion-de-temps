@@ -589,3 +589,7 @@ a.groupe-ligne:active, button.groupe-ligne:active { background: rgba(26, 20, 22,
 .heures-jour-valeur:focus { outline: 0; border-bottom-color: var(--or); }
 .heures-jour-valeur[aria-invalid='true'] { border-bottom-color: #8B2A2A; }
 .heures-jour-aide { font-size: 12px; color: var(--gris); text-align: center; }
+
+/* Dossier de teinte moyenne : textes secondaires plus foncés pour rester lisibles */
+.dossier.moyen .dossier-sous, .dossier.moyen .dossier-infos dt, .dossier.moyen .dossier-infos .muted { color: rgba(26, 20, 22, .78); }
+.dossier.moyen .dossier-heures { color: var(--noir); }

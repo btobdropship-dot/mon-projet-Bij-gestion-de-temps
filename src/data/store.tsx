@@ -3,7 +3,7 @@ import { get, set } from 'idb-keyval';
 import { fmtDuree, fmtPoids, isoJour, METAUX, uid } from '../lib/format';
 import { creerBaseDemo, VERSION_BASE } from './seed';
 import { normaliser } from './catalogue';
-import { couleurSuivante } from '../lib/couleurs';
+import { ANCIENNES_TEINTES, couleurSuivante } from '../lib/couleurs';
 import { bijou as trouverBijou, peutAjouter, peutModifier, peutRetirer, peutTerminer, utilisateur } from './selectors';
 import type { Base, Bijou, Journal, Metal, Photo, Pierre, Pointage, TypeMetal, Utilisateur } from './types';
 
@@ -72,7 +72,13 @@ function prochaineReference(base: Base): string {
 /** Met à niveau des données enregistrées sans rien effacer. */
 function migrer(b: Base): Base {
   if (b.version === VERSION_BASE && Array.isArray(b.clients)) return b;
-  return { ...b, version: VERSION_BASE, clients: Array.isArray(b.clients) ? b.clients : [] };
+  return {
+    ...b,
+    version: VERSION_BASE,
+    clients: Array.isArray(b.clients) ? b.clients : [],
+    // v6 : les anciennes teintes pâles deviennent les teintes foncées éclaircies
+    bijoux: b.bijoux.map((x) => (x.couleur && ANCIENNES_TEINTES[x.couleur] ? { ...x, couleur: ANCIENNES_TEINTES[x.couleur] } : x)),
+  };
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {

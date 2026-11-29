@@ -7,7 +7,7 @@ import type { Bijou } from '../data/types';
 import { fmtDuree, fmtJourSemaine, TRAVAUX } from '../lib/format';
 import { ISuivant } from './Icons';
 import { libelleType, Vignette } from './JewelArt';
-import { estSombre } from '../lib/couleurs';
+import { estMoyen, estSombre } from '../lib/couleurs';
 
 const CLE = 'oj-projet-ouvert';
 const lire = () => {
@@ -54,7 +54,7 @@ function Dossier({ b, rang, ouvert, onChoisir }: { b: Bijou; rang: number; ouver
   const auteur = b.auteurId === moi.id ? null : utilisateur(base, b.auteurId).prenom;
 
   return (
-    <div role="listitem" className={`dossier${ouvert ? ' ouvert' : ''}${estSombre(b.couleur) ? ' sombre' : ''}`} style={{ zIndex: rang + 1, ['--teinte' as string]: b.couleur || f.fond, ['--trait' as string]: f.trait }}>
+    <div role="listitem" className={`dossier${ouvert ? ' ouvert' : ''}${estSombre(b.couleur) ? ' sombre' : estMoyen(b.couleur) ? ' moyen' : ''}`} style={{ zIndex: rang + 1, ['--teinte' as string]: b.couleur || f.fond, ['--trait' as string]: f.trait }}>
       <button className="dossier-titre" aria-expanded={ouvert} onClick={onChoisir}>
         <Vignette forme={b.forme} fond={b.couleur} photo={photo} size={38} radius={11} art={26} />
         <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>

@@ -1,15 +1,16 @@
-/** Couleurs des fiches : 10 teintes pâles, 10 teintes profondes et sobres. */
+/** Couleurs des fiches : 10 teintes profondes et sobres, et leurs versions éclaircies. */
+/** Les mêmes teintes que les profondes, éclaircies (55 % de la couleur) : douces mais bien reconnaissables. */
 export const TEINTES_PALES = [
-  { nom: 'Rose poudré', c: '#F2DFDD' },
-  { nom: 'Pêche', c: '#F5E3D3' },
-  { nom: 'Sable', c: '#F1E6D8' },
-  { nom: 'Miel pâle', c: '#F3EBCF' },
-  { nom: 'Sauge', c: '#E3EAD9' },
-  { nom: 'Céladon', c: '#DDEBE4' },
-  { nom: 'Bleu brume', c: '#DCE6EE' },
-  { nom: 'Lavande', c: '#E6E1EF' },
-  { nom: 'Mauve', c: '#EEDFE8' },
-  { nom: 'Gris perle', c: '#E8E6E3' },
+  { nom: 'Bordeaux clair', c: '#AF8A90' },
+  { nom: 'Prune clair', c: '#A493A0' },
+  { nom: 'Bleu nuit clair', c: '#8D94A2' },
+  { nom: 'Bleu ardoise clair', c: '#9DA9B3' },
+  { nom: 'Vert sapin clair', c: '#8D9B96' },
+  { nom: 'Olive clair', c: '#A6A996' },
+  { nom: 'Ocre clair', c: '#C7B396' },
+  { nom: 'Terre cuite clair', c: '#BF9E94' },
+  { nom: 'Chocolat clair', c: '#9E938D' },
+  { nom: 'Anthracite clair', c: '#939092' },
 ];
 export const TEINTES_PROFONDES = [
   { nom: 'Bordeaux', c: '#6E2A36' },
@@ -30,6 +31,22 @@ function rgb(hex: string): [number, number, number] {
   const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
+
+/** Luminance relative (0 = noir, 1 = blanc). */
+export function luminance(hex?: string): number {
+  if (!hex || !hex.startsWith('#')) return 1;
+  const [r, g, b] = rgb(hex).map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Vrai pour une teinte moyenne : texte foncé, mais les gris doivent être renforcés. */
+export const estMoyen = (hex?: string) => {
+  const l = luminance(hex);
+  return l >= 0.25 && l < 0.55;
+};
 
 /** Vrai pour une couleur foncée (texte clair par-dessus). */
 export function estSombre(hex?: string): boolean {
@@ -66,3 +83,17 @@ export function couleurSuivante(precedentes: (string | undefined)[]): string {
   const i = TEINTES.findIndex((t) => t.c === derniere);
   return TEINTES[(i + 1) % TEINTES.length].c;
 }
+
+/** Anciennes teintes pâles (avant décembre 2026) → nouvelle teinte claire de la même famille. */
+export const ANCIENNES_TEINTES: Record<string, string> = {
+  '#F2DFDD': '#AF8A90',
+  '#F5E3D3': '#BF9E94',
+  '#F1E6D8': '#9E938D',
+  '#F3EBCF': '#C7B396',
+  '#E3EAD9': '#A6A996',
+  '#DDEBE4': '#8D9B96',
+  '#DCE6EE': '#9DA9B3',
+  '#E6E1EF': '#8D94A2',
+  '#EEDFE8': '#A493A0',
+  '#E8E6E3': '#939092',
+};

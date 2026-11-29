@@ -2,7 +2,7 @@ import { isoJour, jourVersDate, uid } from '../lib/format';
 import type { Base, Bijou, Journal, Metal, Pierre, Pointage, Utilisateur } from './types';
 
 /** Version du format des données. Les versions suivantes migrent les données au lieu de les effacer. */
-export const VERSION_BASE = 5;
+export const VERSION_BASE = 6;
 
 export const CLIENTS = ['Belfont', 'Trajent', 'Jar', 'Lançon'];
 
@@ -40,12 +40,12 @@ export function creerBaseDemo(): Base {
     `OJ-${String(d0.getFullYear()).slice(2)}${String(d0.getMonth() + 1).padStart(2, '0')}-${String(n).padStart(3, '0')}`;
 
   const bijoux: Bijou[] = [
-    { id: 'sol', couleur: '#F2DFDD', reference: ref(24), nom: 'Bague solitaire', client: 'Belfont', typeTravail: 'creation', forme: 'bague', dateLivraison: dansJours(7), statut: 'en_cours', auteurId: 'baptiste', creeLe: at(jourOuvre(14), 9), notes: 'Corps en or jaune, griffes platine. Taille 53. Prévoir un écrin rouge.' },
+    { id: 'sol', couleur: '#AF8A90', reference: ref(24), nom: 'Bague solitaire', client: 'Belfont', typeTravail: 'creation', forme: 'bague', dateLivraison: dansJours(7), statut: 'en_cours', auteurId: 'baptiste', creeLe: at(jourOuvre(14), 9), notes: 'Corps en or jaune, griffes platine. Taille 53. Prévoir un écrin rouge.' },
     { id: 'all', couleur: '#2F3D56', reference: ref(19), nom: 'Alliance pavée', client: 'Trajent', typeTravail: 'creation', forme: 'alliance', dateLivraison: dansJours(1), statut: 'en_cours', auteurId: 'baptiste', creeLe: at(jourOuvre(11), 9), notes: 'Pavage de 18 diamants sur la moitié supérieure. Taille 62.' },
-    { id: 'pen', couleur: '#E3EAD9', reference: ref(27), nom: 'Pendentif goutte', client: 'Jar', typeTravail: 'transformation', forme: 'pendentif', dateLivraison: dansJours(13), statut: 'en_cours', auteurId: 'nico', creeLe: at(jourOuvre(3), 9), notes: "Transformation d'une ancienne broche en pendentif. Garder la bélière d'origine." },
+    { id: 'pen', couleur: '#A6A996', reference: ref(27), nom: 'Pendentif goutte', client: 'Jar', typeTravail: 'transformation', forme: 'pendentif', dateLivraison: dansJours(13), statut: 'en_cours', auteurId: 'nico', creeLe: at(jourOuvre(3), 9), notes: "Transformation d'une ancienne broche en pendentif. Garder la bélière d'origine." },
     { id: 'cre', couleur: '#6E2A36', reference: ref(31), nom: 'Créoles', client: 'Lançon', typeTravail: 'reparation', forme: 'creoles', dateLivraison: dansJours(5), statut: 'en_cours', auteurId: 'nico', creeLe: at(jourOuvre(0), 9), notes: 'Fermoir cassé sur la créole gauche.' },
-    { id: 'dia', couleur: '#E6E1EF', reference: ref(33), nom: 'Diadème « Glycine »', client: 'Belfont', typeTravail: 'creation', forme: 'diademe', dateLivraison: dansJours(24), statut: 'en_cours', auteurId: 'nico', creeLe: at(jourOuvre(4), 9), notes: 'Diadème de mariée, feuillage en or blanc, perles fines fournies par la cliente.' },
-    { id: 'che', couleur: '#F1E6D8', reference: ref(11), nom: 'Chevalière', client: 'Jar', typeTravail: 'mise_a_taille', forme: 'chevaliere', dateLivraison: jourOuvre(1), statut: 'termine', auteurId: 'baptiste', creeLe: at(jourOuvre(6), 9), termineLe: at(jourOuvre(3), 17), vuLe: at(jourOuvre(2), 10), notes: 'Passée de 60 à 63. Gravure conservée.' },
+    { id: 'dia', couleur: '#8D94A2', reference: ref(33), nom: 'Diadème « Glycine »', client: 'Belfont', typeTravail: 'creation', forme: 'diademe', dateLivraison: dansJours(24), statut: 'en_cours', auteurId: 'nico', creeLe: at(jourOuvre(4), 9), notes: 'Diadème de mariée, feuillage en or blanc, perles fines fournies par la cliente.' },
+    { id: 'che', couleur: '#9E938D', reference: ref(11), nom: 'Chevalière', client: 'Jar', typeTravail: 'mise_a_taille', forme: 'chevaliere', dateLivraison: jourOuvre(1), statut: 'termine', auteurId: 'baptiste', creeLe: at(jourOuvre(6), 9), termineLe: at(jourOuvre(3), 17), vuLe: at(jourOuvre(2), 10), notes: 'Passée de 60 à 63. Gravure conservée.' },
     { id: 'jon', couleur: '#4D6274', reference: ref(7), nom: 'Bracelet jonc', client: 'Trajent', typeTravail: 'creation', forme: 'bracelet', dateLivraison: dansJours(3), statut: 'termine', auteurId: 'baptiste', creeLe: at(jourOuvre(16), 9), termineLe: at(jourOuvre(7), 18), notes: 'Jonc ouvrant, finition satinée.' },
   ];
 
