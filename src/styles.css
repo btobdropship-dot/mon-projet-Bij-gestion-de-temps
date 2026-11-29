@@ -593,3 +593,10 @@ a.groupe-ligne:active, button.groupe-ligne:active { background: rgba(26, 20, 22,
 /* Dossier de teinte moyenne : textes secondaires plus foncés pour rester lisibles */
 .dossier.moyen .dossier-sous, .dossier.moyen .dossier-infos dt, .dossier.moyen .dossier-infos .muted { color: rgba(26, 20, 22, .78); }
 .dossier.moyen .dossier-heures { color: var(--noir); }
+
+/* Lisibilité et cibles tactiles (audit) */
+.mini-x { width: 44px; height: 44px; }
+.seg button { min-height: 44px; }
+.tag { font-size: 12px; }
+.eyebrow { font-size: 12px; }
+.dossier-sous, .heures-jour-aide { font-size: 13px; }

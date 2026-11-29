@@ -14,6 +14,7 @@ import { JewelArt, libelleType } from '../../components/JewelArt';
 import { EnteteRetour } from '../../components/Phone';
 import { HeuresDuJour } from '../../components/HeuresDuJour';
 import { useAction } from '../../components/Toast';
+import { BoutonSupprimer } from '../../components/Supprimer';
 
 export default function Fiche() {
   const { id = '' } = useParams();
@@ -173,20 +174,7 @@ export default function Fiche() {
               ? `Vous avez créé cette fiche. ${autres.length ? autres.join(' et ') + (autres.length > 1 ? ' peuvent' : ' peut') : 'Vos collègues peuvent'} y ajouter leurs heures, un poids et des photos, sans rien supprimer.`
               : `Fiche de ${auteur.prenom} : vous pouvez ajouter vos heures, un poids et des photos. Vous pouvez aussi la marquer terminée ; seule la personne qui l’a créée peut la modifier ou la supprimer.`}
         </p>
-        {estAuteur && (
-          <button
-            className="btn-danger-text"
-            style={{ alignSelf: 'center' }}
-            onClick={() => {
-              if (confirm(`Supprimer définitivement la fiche « ${b.nom} » ?`)) {
-                agir(() => supprimerBijou(b.id), 'Fiche supprimée');
-                nav('/');
-              }
-            }}
-          >
-            Supprimer la fiche
-          </button>
-        )}
+        {estAuteur && <BoutonSupprimer nom={b.nom} onSupprimer={() => { agir(() => supprimerBijou(b.id), 'Fiche supprimée'); nav('/'); }} />}
       </div>
 
       <div className="action-bar">

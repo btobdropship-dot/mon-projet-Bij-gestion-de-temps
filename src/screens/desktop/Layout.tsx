@@ -28,7 +28,7 @@ export function DeskLayout({ children }: { children: ReactNode }) {
               <NavLink to="/projets" className={cls}><IAccueil size={18} />Mes projets</NavLink>
               <NavLink to="/calendrier" className={cls}><ICalendrier size={18} />Calendrier</NavLink>
               <NavLink to="/equipe" className={cls}><IEquipe size={18} />Équipe</NavLink>
-              <NavLink to="/heures" className={cls}><IPlus size={18} />Ajouter des heures</NavLink>
+              <NavLink to="/heures" className={cls}><IPlus size={18} />Compléter une fiche</NavLink>
             </>
           ) : (
             <>
@@ -37,7 +37,7 @@ export function DeskLayout({ children }: { children: ReactNode }) {
               <NavLink to="/atelier" className={cls}><IEquipe size={18} />Atelier</NavLink>
               <NavLink to="/calendrier" className={cls}><ICalendrier size={18} />Calendrier</NavLink>
               <NavLink to="/equipe" className={cls}><IEquipe size={18} />Équipe</NavLink>
-              <NavLink to="/heures" className={cls}><IPlus size={18} />Ajouter des heures</NavLink>
+              <NavLink to="/heures" className={cls}><IPlus size={18} />Compléter une fiche</NavLink>
             </>
           )}
         </nav>

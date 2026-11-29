@@ -9,6 +9,7 @@ import { TelechargerPdf } from '../../components/Envoi';
 import { FormFiche } from '../../components/FormFiche';
 import { ICorbeille, ICrayon, IPhoto } from '../../components/Icons';
 import { useAction } from '../../components/Toast';
+import { BoutonSupprimer } from '../../components/Supprimer';
 import { HeuresDuJour } from '../../components/HeuresDuJour';
 
 export default function FicheDesk() {
@@ -92,20 +93,7 @@ export default function FicheDesk() {
             <button className="btn btn-ghost" onClick={() => agir(() => rouvrir(b.id), 'Fiche rouverte')}>Rouvrir la fiche</button>
           )}
           <JournalFiche b={b} />
-          {auteur && (
-            <button
-              className="btn-danger-text"
-              style={{ alignSelf: 'center' }}
-              onClick={() => {
-                if (confirm(`Supprimer définitivement la fiche « ${b.nom} » ?`)) {
-                  agir(() => supprimerBijou(b.id), 'Fiche supprimée');
-                  nav('/');
-                }
-              }}
-            >
-              Supprimer la fiche
-            </button>
-          )}
+          {auteur && <BoutonSupprimer nom={b.nom} onSupprimer={() => { agir(() => supprimerBijou(b.id), 'Fiche supprimée'); nav('/'); }} />}
         </aside>
       </div>
 

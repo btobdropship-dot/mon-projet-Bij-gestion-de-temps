@@ -23,7 +23,8 @@ export default function Pointage({ ordinateur = false }: { ordinateur?: boolean 
   const choix = useMemo(() => [...l.enCours, ...l.collegues], [l.enCours, l.collegues]);
 
   const [sel, setSel] = useState<string | undefined>(() => params.get('bijou') ?? choix[0]?.id);
-  const [minutes, setMinutes] = useState(60);
+  // Rien de pré-rempli : on peut ne noter qu'un poids ou une photo sans ajouter d'heures par erreur.
+  const [minutes, setMinutes] = useState(0);
   const [jour, setJour] = useState(isoJour());
   const [metaux, setMetaux] = useState<LigneMetal[]>([{ type: 'or_jaune_18', poids: '' }]);
   const [avant, setAvant] = useState<string>();
@@ -62,8 +63,8 @@ export default function Pointage({ ordinateur = false }: { ordinateur?: boolean 
         <div className="oj-rise" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <button className="icon-btn" aria-label="Retour" onClick={() => (history.length > 1 ? nav(-1) : nav('/'))}><IRetour size={20} /></button>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span className="eyebrow">Heures de travail</span>
-            <h1 className="h1" style={{ fontSize: ordinateur ? 40 : 28 }}>Ajouter des heures</h1>
+            <span className="eyebrow">Heures, poids, photos</span>
+            <h1 className="h1" style={{ fontSize: ordinateur ? 40 : 28 }}>Compléter une fiche</h1>
           </div>
         </div>
 
@@ -109,7 +110,7 @@ export default function Pointage({ ordinateur = false }: { ordinateur?: boolean 
 
         <section className="panel oj-rise oj-d2" style={{ borderRadius: 24, padding: 18, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center', gap: 8 }}>
-            <h2 className="label">Temps passé</h2>
+            <h2 className="label">Heures <span style={{ fontWeight: 400, color: 'var(--gris)' }}>· facultatif</span></h2>
             <label style={{ fontSize: 12, color: 'var(--gris)', display: 'flex', alignItems: 'center', gap: 6, position: 'relative' }}>
               {jour === isoJour() ? "Aujourd'hui · " : ''}{fmtJourSemaine(jour)}
               <input
