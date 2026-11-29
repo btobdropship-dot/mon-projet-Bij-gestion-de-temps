@@ -1,5 +1,5 @@
 /** Lit une image choisie (appareil photo ou galerie), la réduit et la renvoie en JPEG (data URL). */
-export async function lirePhoto(fichier: File, cote = 1400, qualite = 0.82): Promise<string> {
+export async function lirePhoto(fichier: File, cote = import.meta.env.VITE_APERCU === '1' ? 900 : 1400, qualite = import.meta.env.VITE_APERCU === '1' ? 0.66 : 0.82): Promise<string> {
   const url = URL.createObjectURL(fichier);
   try {
     const img = await new Promise<HTMLImageElement>((ok, ko) => {

@@ -7,7 +7,7 @@ import { ICoche, IEquipe, ISuivant } from './Icons';
 
 /** Menu de la personne connectée : sa page, l'animation de fin, la déconnexion. */
 export function Profil({ onClose }: { onClose: () => void }) {
-  const { moi, deconnecter, reinitialiser } = useStore();
+  const { moi, deconnecter, reinitialiser, etatSynchro } = useStore();
   const nav = useNavigate();
   const [anim, setAnim] = useState<StyleAnim>(lireStyle);
   const [confirmer, setConfirmer] = useState(false);
@@ -60,6 +60,19 @@ export function Profil({ onClose }: { onClose: () => void }) {
         ))}
       </div>
 
+      {etatSynchro && (
+        <div className="groupe">
+          <div className="groupe-ligne">
+            <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', background: etatSynchro.etat === 'en_ligne' ? '#4E8A55' : etatSynchro.etat === 'connexion' ? 'var(--or)' : '#B5524A' }} />
+            <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              <span style={{ fontSize: 15 }}>Données partagées (test)</span>
+              <span style={{ fontSize: 12, color: 'var(--gris)' }}>
+                {etatSynchro.detail ?? (etatSynchro.etat === 'en_ligne' ? 'Connectées : les mêmes sur tous tes appareils' : etatSynchro.etat === 'connexion' ? 'Connexion en cours…' : etatSynchro.etat === 'indisponible' ? 'Indisponibles ici : données de cet appareil seulement' : 'Hors ligne : les changements partiront au retour du réseau')}
+              </span>
+            </span>
+          </div>
+        </div>
+      )}
       <div className="groupe">
         <button className="groupe-ligne" style={{ justifyContent: 'center', color: 'var(--bordeaux)', fontWeight: 600 }} onClick={() => { deconnecter(); onClose(); nav('/'); }}>Se déconnecter</button>
       </div>

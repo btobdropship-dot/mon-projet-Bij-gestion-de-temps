@@ -3,6 +3,7 @@ import { get, set } from 'idb-keyval';
 import { fmtDuree, fmtPoids, isoJour, METAUX, uid } from '../lib/format';
 import { creerBaseDemo, VERSION_BASE } from './seed';
 import { normaliser } from './catalogue';
+import { demarrerSynchro, type EtatSynchro, type Synchro } from './sync';
 import { ANCIENNES_TEINTES, couleurSuivante } from '../lib/couleurs';
 import { bijou as trouverBijou, peutAjouter, peutModifier, peutRetirer, peutTerminer, utilisateur } from './selectors';
 import type { Base, Bijou, Journal, Metal, Photo, Pierre, Pointage, TypeMetal, Utilisateur } from './types';
@@ -34,6 +35,8 @@ export interface SaisieRapide {
 
 interface Store {
   base: Base;
+  /** Version de test : état de la base partagée (null hors aperçu). */
+  etatSynchro: { etat: EtatSynchro; detail?: string } | null;
   pret: boolean;
   moi: Utilisateur;
   connecte: boolean;
@@ -81,6 +84,16 @@ function migrer(b: Base): Base {
   };
 }
 
+/** Copie locale (IndexedDB) : facultative, le navigateur peut la refuser. */
+async function enregistrerLocal(b: Base): Promise<boolean> {
+  try {
+    await set(CLE_BASE, b);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [base, setBase] = useState<Base>(() => creerBaseDemo());
   const [pret, setPret] = useState(false);
@@ -93,6 +106,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   });
   const canal = useRef<BroadcastChannel | null>(null);
+  const synchro = useRef<Synchro | null>(null);
+  const [etatSynchro, setEtatSynchro] = useState<{ etat: EtatSynchro; detail?: string } | null>(null);
   const baseRef = useRef(base);
   baseRef.current = base;
 
@@ -107,14 +122,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           // Données de l'atelier : on les garde toujours, on complète seulement ce qui manque.
           const m = migrer(b);
           setBase(m);
-          if (m !== b) await set(CLE_BASE, m);
-        } else await set(CLE_BASE, baseRef.current);
+          if (m !== b) await enregistrerLocal(m);
+        } else await enregistrerLocal(baseRef.current);
       } catch {
         /* IndexedDB indisponible : on garde la base en mémoire */
       }
       if (vivant) setPret(true);
     };
-    charger();
+    charger().then(async () => {
+      if (!vivant || import.meta.env.VITE_APERCU !== '1') return;
+      const s = await demarrerSynchro({
+        lire: () => baseRef.current,
+        appliquer: (b) => {
+          baseRef.current = b;
+          setBase(b);
+          enregistrerLocal(b);
+        },
+        etat: (e, detail) => setEtatSynchro({ etat: e, detail }),
+      });
+      if (vivant) synchro.current = s;
+      else s?.arreter();
+    });
     if ('BroadcastChannel' in window) {
       canal.current = new BroadcastChannel('oj');
       canal.current.onmessage = () => charger();
@@ -122,6 +150,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => {
       vivant = false;
       canal.current?.close();
+      synchro.current?.arreter();
     };
   }, []);
 
@@ -134,9 +163,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const suivante = f(baseRef.current);
     baseRef.current = suivante;
     setBase(suivante);
-    set(CLE_BASE, suivante)
-      .then(() => canal.current?.postMessage('maj'))
-      .catch(() => undefined);
+    synchro.current?.pousser(suivante);
+    enregistrerLocal(suivante).then((ok) => ok && canal.current?.postMessage('maj'));
   }, []);
 
   const journal = (bijouId: string, action: string, detail?: string): Journal => ({
@@ -155,6 +183,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const store: Store = {
     base,
+    etatSynchro,
     pret,
     moi,
     connecte,
@@ -332,7 +361,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     reinitialiser: () => maj(() => creerBaseDemo()),
   };
 
-  const valeur = useMemo(() => store, [base, pret, moiId, connecte]); // eslint-disable-line react-hooks/exhaustive-deps
+  const valeur = useMemo(() => store, [base, pret, moiId, connecte, etatSynchro]); // eslint-disable-line react-hooks/exhaustive-deps
   return <Ctx.Provider value={valeur}>{children}</Ctx.Provider>;
 }
 
