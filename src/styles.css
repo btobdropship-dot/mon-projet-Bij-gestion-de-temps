@@ -600,3 +600,9 @@ a.groupe-ligne:active, button.groupe-ligne:active { background: rgba(26, 20, 22,
 .tag { font-size: 12px; }
 .eyebrow { font-size: 12px; }
 .dossier-sous, .heures-jour-aide { font-size: 13px; }
+
+/* Photo de profil modifiable */
+.photo-profil { position: relative; display: inline-block; border-radius: 50%; cursor: pointer; flex-shrink: 0; transition: transform 260ms var(--ressort); }
+.photo-profil:active { transform: scale(.96); transition-duration: 90ms; }
+.photo-profil:focus-within { outline: 2px solid var(--or); outline-offset: 3px; }
+.photo-profil-badge { position: absolute; right: -2px; bottom: -2px; width: 32px; height: 32px; border-radius: 50%; background: var(--bordeaux); color: var(--ivoire); border: 3px solid var(--papier); display: flex; align-items: center; justify-content: center; }

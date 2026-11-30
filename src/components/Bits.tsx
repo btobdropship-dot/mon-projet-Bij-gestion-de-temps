@@ -24,12 +24,12 @@ export function Avatar({ u, size = 28, bord }: { u: Utilisateur; size?: number; 
     <span
       title={u.prenom}
       style={{
-        width: size, height: size, borderRadius: '50%', background: u.couleur, color: 'var(--papier)', flexShrink: 0,
+        width: size, height: size, borderRadius: '50%', background: u.couleur, color: 'var(--papier)', flexShrink: 0, overflow: 'hidden',
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: size * 0.4, fontWeight: 600,
         border: bord ? `2px solid ${bord}` : undefined,
       }}
     >
-      {u.prenom.charAt(0)}
+      {u.photo ? <img src={u.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : u.prenom.charAt(0)}
     </span>
   );
 }

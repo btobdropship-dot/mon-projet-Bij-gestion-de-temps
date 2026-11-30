@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { useStore } from '../../data/store';
 import { fichesDuBijoutier } from '../../data/selectors';
 import { fmtJourLong, isoJour } from '../../lib/format';
-import { Monogramme } from '../../components/Bits';
+import { Avatar, Monogramme } from '../../components/Bits';
 import { FormFiche } from '../../components/FormFiche';
 import { IPlus, ISuivant } from '../../components/Icons';
 import { BottomNav } from '../../components/Phone';
@@ -36,7 +36,7 @@ export default function Accueil() {
             </div>
           </div>
           <button className="icon-btn" aria-label={`Mon profil (${moi.prenom})`} onClick={() => setProfil(true)} style={{ fontWeight: 600, fontSize: 15, color: 'var(--bordeaux)' }}>
-            {moi.prenom.charAt(0)}
+            {moi.photo ? <Avatar u={moi} size={40} /> : moi.prenom.charAt(0)}
           </button>
         </div>
 

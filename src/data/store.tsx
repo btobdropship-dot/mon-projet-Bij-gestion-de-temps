@@ -43,7 +43,7 @@ interface Store {
   connecter: (prenom: string) => boolean;
   deconnecter: () => void;
   ajouterMembre: (m: Omit<Utilisateur, 'id' | 'actif'>) => string;
-  modifierProfil: (id: string, patch: Partial<Pick<Utilisateur, 'prenom' | 'titre' | 'couleur' | 'description' | 'specialite'>>) => void;
+  modifierProfil: (id: string, patch: Partial<Pick<Utilisateur, 'prenom' | 'titre' | 'couleur' | 'description' | 'specialite' | 'photo'>>) => void;
   activerMembre: (id: string, actif: boolean) => void;
   creerBijou: (d: NouveauBijou) => string;
   modifierBijou: (id: string, patch: Partial<NouveauBijou>) => void;

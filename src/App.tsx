@@ -12,7 +12,7 @@ import CalendrierAtelier from './screens/desktop/CalendrierAtelier';
 import FicheDesk from './screens/desktop/FicheDesk';
 import { DeskLayout } from './screens/desktop/Layout';
 import Patron from './screens/desktop/Patron';
-import { Monogramme } from './components/Bits';
+import { Avatar, Monogramme } from './components/Bits';
 import { BottomNav } from './components/Phone';
 import { FinAnimation } from './components/FinAnimation';
 import { Profil } from './components/Profil';
@@ -40,7 +40,7 @@ function PatronMobile({ onglet }: { onglet?: 'cours' | 'fin' }) {
           <Monogramme size={40} />
           <span className="serif" style={{ fontSize: 17, fontWeight: 600 }}>Origine Joaillier · Direction</span>
         </div>
-        <button className="icon-btn" aria-label={`Mon profil (${moi.prenom})`} onClick={() => setProfil(true)} style={{ fontWeight: 600, color: 'var(--bordeaux)' }}>{moi.prenom.charAt(0)}</button>
+        <button className="icon-btn" aria-label={`Mon profil (${moi.prenom})`} onClick={() => setProfil(true)} style={{ fontWeight: 600, color: 'var(--bordeaux)' }}>{moi.photo ? <Avatar u={moi} size={40} /> : moi.prenom.charAt(0)}</button>
       </div>
       <Patron ongletInitial={onglet} />
       <BottomNav />

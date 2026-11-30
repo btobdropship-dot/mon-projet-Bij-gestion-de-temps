@@ -9,6 +9,8 @@ import { ICrayon, IPlus, ISuivant } from '../components/Icons';
 import { libelleType, Vignette } from '../components/JewelArt';
 import { BottomNav, EnteteRetour } from '../components/Phone';
 import { useAction } from '../components/Toast';
+import { lirePhoto } from '../lib/photo';
+import { IPhoto } from '../components/Icons';
 
 export const COULEURS = ['#6E1A2B', '#1A1416', '#8A6A35', '#B08D57', '#2F4A5E', '#4E6B4A', '#7A5A82', '#9A5A4A'];
 
@@ -135,6 +137,38 @@ function FormMembre({ titre, onClose, onValider }: { titre: string; onClose: () 
   );
 }
 
+/** Photo de profil : chacun change la sienne en touchant l'avatar (appareil photo ou galerie). */
+function PhotoProfil({ u, taille, modifiable, onChange }: { u: Utilisateur; taille: number; modifiable: boolean; onChange: (photo: string | undefined) => void }) {
+  const [charge, setCharge] = useState(false);
+  if (!modifiable) return <Avatar u={u} size={taille} />;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+      <label className="photo-profil" style={{ width: taille, height: taille }} title="Changer ma photo">
+        <Avatar u={u} size={taille} />
+        <span className="photo-profil-badge" aria-hidden="true"><IPhoto size={16} /></span>
+        <span className="sr">Changer ma photo de profil</span>
+        <input
+          type="file"
+          accept="image/*"
+          className="sr"
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (!f) return;
+            setCharge(true);
+            try {
+              onChange(await lirePhoto(f, 240, 0.78));
+            } finally {
+              setCharge(false);
+            }
+          }}
+        />
+      </label>
+      {charge ? <span style={{ fontSize: 12, color: 'var(--gris)' }}>Préparation…</span> : u.photo && <button type="button" className="btn-text" style={{ minHeight: 32, fontSize: 12, color: 'var(--gris)' }} onClick={() => onChange(undefined)}>Retirer la photo</button>}
+    </div>
+  );
+}
+
 /** Page d'un membre ; chacun peut modifier la sienne. */
 export function PageMembre({ ordinateur }: { ordinateur?: boolean }) {
   const { id = '' } = useParams();
@@ -154,7 +188,7 @@ export function PageMembre({ ordinateur }: { ordinateur?: boolean }) {
         {!edition ? (
           <>
             <div style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap' }}>
-              <Avatar u={u} size={ordinateur ? 88 : 72} />
+              <PhotoProfil u={u} taille={ordinateur ? 96 : 80} modifiable={soi} onChange={(photo) => agir(() => modifierProfil(u.id, { photo }), photo ? 'Nouvelle photo de profil' : 'Photo retirée')} />
               <div style={{ flex: 1, minWidth: 180, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <span className="eyebrow">{u.titre}{u.role === 'patron' && !/patron/i.test(u.titre) ? ' · patron' : ''}{u.specialite ? ` · ${u.specialite}` : ''}</span>
                 <h1 className="h1" style={{ fontSize: ordinateur ? 48 : 36 }}>{u.prenom}</h1>

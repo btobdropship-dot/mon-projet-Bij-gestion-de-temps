@@ -11,6 +11,8 @@ export interface Utilisateur {
   titre: string;
   /** Présentation libre, modifiable par la personne elle-même. */
   description?: string;
+  /** Photo de profil (petite image JPEG en data URL). */
+  photo?: string;
   /** Faux quand le patron a retiré la personne de l'équipe (ses saisies restent). */
   actif?: boolean;
 }
