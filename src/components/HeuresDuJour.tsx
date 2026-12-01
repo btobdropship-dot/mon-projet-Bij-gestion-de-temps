@@ -73,7 +73,8 @@ export function HeuresDuJour({ b }: { b: Bijou }) {
           value={texte ?? fmtDuree(prep)}
           onFocus={(e) => e.target.select()}
           onChange={(e) => {
-            setTexte(e.target.value);
+            // Le pavé numérique n'a pas de « h » : la virgule (ou le point) devient « h ».
+            setTexte(e.target.value.replace(/[,.]/g, 'h').replace(/h+/g, 'h'));
             setErreur(false);
           }}
         />
@@ -85,7 +86,7 @@ export function HeuresDuJour({ b }: { b: Bijou }) {
         {m ? `Ajouter ${fmtDuree(m)}` : 'Ajouter'}
       </button>
       <span className="heures-jour-aide" role={erreur ? 'alert' : undefined} style={{ color: erreur ? '#8B2A2A' : undefined }}>
-        {erreur ? 'Écris par exemple 2h30, 2,5 ou 45 min.' : aujourdhui ? `Vous aujourd’hui : ${fmtDuree(aujourdhui)}` : 'Règle la durée ou écris-la, puis Entrée.'}
+        {erreur ? 'Tape par exemple 2,30 pour 2 h 30, ou 45 pour 45 min.' : aujourdhui ? `Vous aujourd’hui : ${fmtDuree(aujourdhui)}` : 'Tape 2,30 pour 2 h 30 (la virgule devient h), puis Entrée.'}
       </span>
     </form>
   );

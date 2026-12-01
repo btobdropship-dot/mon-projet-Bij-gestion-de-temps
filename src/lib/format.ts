@@ -143,7 +143,8 @@ export function parseDuree(s: string): number | null {
   const t = s.trim().toLowerCase().replace(/\s+/g, '');
   if (!t) return null;
   let m = t.match(/^(\d{1,2})(?:h|:)(\d{1,2})?(?:min|m)?$/);
-  if (m) return Number(m[1]) * 60 + Number(m[2] ?? 0);
+  // « 2h3 » se lit 2 h 30 (on tape les dizaines de minutes), « 2h05 » reste 2 h 05
+  if (m) return Number(m[1]) * 60 + (m[2] ? (m[2].length === 1 ? Number(m[2]) * 10 : Number(m[2])) : 0);
   m = t.match(/^(\d{1,3})(?:min|mn|m)$/);
   if (m) return Number(m[1]);
   m = t.match(/^(\d+)(?:[.,](\d+))?$/);
