@@ -84,8 +84,10 @@ export function listesAtelier(base: Base) {
 
 // ---------- Droits ----------
 
-/** Seul l'auteur modifie, supprime ou termine sa fiche. */
+/** Seul l'auteur modifie sa fiche. */
 export const peutModifier = (b: Bijou, moi: Utilisateur) => b.auteurId === moi.id;
+/** Tout le monde (patron compris) peut supprimer une fiche, en cours ou terminée. */
+export const peutSupprimer = (moi: Utilisateur) => moi.actif !== false;
 /** Tout le monde (patron compris) peut terminer une fiche ou la rouvrir. */
 export const peutTerminer = (moi: Utilisateur) => moi.actif !== false;
 /** Tout employé peut ajouter du temps, un poids, une pierre ou des photos à une fiche en cours. */

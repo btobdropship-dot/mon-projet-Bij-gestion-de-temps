@@ -1,5 +1,6 @@
 import { MarqueOJ } from './Logo';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { TypeMetal, Utilisateur } from '../data/types';
 import { METAUX } from '../lib/format';
 
@@ -111,7 +112,8 @@ export function Dialogue({ titre, surtitre, onClose, children }: { titre: string
     else el.style.transform = '';
   };
 
-  return (
+  // Rendue directement dans la page (portail) : jamais coincée dans un bloc animé.
+  return createPortal(
     <div className={`overlay${visible ? ' visible' : ''}`} role="presentation" onClick={(e) => e.target === e.currentTarget && fermer()}>
       <div ref={feuille} className="dialog" role="dialog" aria-modal="true" aria-label={titre}>
         <div className="dialog-tete" onPointerDown={debut} onPointerMove={bouge} onPointerUp={fin} onPointerCancel={fin} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -128,6 +130,7 @@ export function Dialogue({ titre, surtitre, onClose, children }: { titre: string
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

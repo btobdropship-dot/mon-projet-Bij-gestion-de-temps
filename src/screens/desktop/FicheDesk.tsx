@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useStore } from '../../data/store';
 import { bijou as trouver, metauxDe, peutAjouter, peutModifier, peutRetirer, photosDe, pierresDe, pointagesDe } from '../../data/selectors';
 import { fmtCarats, fmtDuree, fmtJourCourt, fmtJourSemaine, fmtPoids, METAUX } from '../../lib/format';
@@ -8,14 +8,13 @@ import { FicheDocument, JournalFiche } from '../../components/Document';
 import { FormFiche } from '../../components/FormFiche';
 import { ICorbeille, ICrayon, IPhoto } from '../../components/Icons';
 import { useAction } from '../../components/Toast';
-import { BoutonSupprimer } from '../../components/Supprimer';
+import { MenuFiche } from '../../components/Supprimer';
 import { HeuresDuJour } from '../../components/HeuresDuJour';
 
 export default function FicheDesk() {
   const { id = '' } = useParams();
-  const { base, moi, terminer, rouvrir, retirer, modifierBijou, supprimerBijou, cocherVu } = useStore();
+  const { base, moi, terminer, rouvrir, retirer, modifierBijou, cocherVu } = useStore();
   const agir = useAction();
-  const nav = useNavigate();
   const [dlg, setDlg] = useState<null | 'metal' | 'pierre' | 'photos' | 'modifier'>(null);
   const b = trouver(base, id);
   if (!b) return <p className="empty">Cette fiche n'existe plus. <Link to="/">Retour</Link></p>;
@@ -40,6 +39,7 @@ export default function FicheDesk() {
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <span className={`pill ${fini ? 'pill-fin' : 'pill-cours'}`}>{fini ? `Terminée le ${fmtJourCourt(b.termineLe ?? b.creeLe)}` : b.dateLivraison ? `En cours · livraison ${fmtJourSemaine(b.dateLivraison)}` : 'En cours'}</span>
           {auteur && !fini && <button className="btn btn-ghost" style={{ minHeight: 44 }} onClick={() => setDlg('modifier')}><ICrayon size={16} />Modifier</button>}
+          <MenuFiche b={b} peutModifier={auteur && !fini} onModifier={() => setDlg('modifier')} classe="btn btn-ghost" />
         </div>
       </header>
 
@@ -91,7 +91,6 @@ export default function FicheDesk() {
             <button className="btn btn-ghost" onClick={() => agir(() => rouvrir(b.id), 'Fiche rouverte')}>Rouvrir la fiche</button>
           )}
           <JournalFiche b={b} />
-          {auteur && <BoutonSupprimer nom={b.nom} onSupprimer={() => { agir(() => supprimerBijou(b.id), 'Fiche supprimée'); nav('/'); }} />}
         </aside>
       </div>
 

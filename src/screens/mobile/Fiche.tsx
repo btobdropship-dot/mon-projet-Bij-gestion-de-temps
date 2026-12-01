@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useStore } from '../../data/store';
 import {
   bijou as trouver, metauxDe, peutAjouter, peutModifier, peutRetirer, photoPrincipale, photosDe, pierresDe,
@@ -9,18 +9,17 @@ import { texteLivraison, fmtCarats, fmtDuree, fmtJourCourt, fmtJourSemaine, fmtP
 import { AjoutMetal, AjoutPhotos, AjoutPierre } from '../../components/Ajouts';
 import { BarreTemps, PastilleMetal } from '../../components/Bits';
 import { FormFiche } from '../../components/FormFiche';
-import { ICorbeille, ICrayon, IEquipe, IFermer, IPhoto } from '../../components/Icons';
+import { ICorbeille, IEquipe, IFermer, IPhoto } from '../../components/Icons';
 import { JewelArt, libelleType } from '../../components/JewelArt';
 import { EnteteRetour } from '../../components/Phone';
 import { HeuresDuJour } from '../../components/HeuresDuJour';
 import { useAction } from '../../components/Toast';
-import { BoutonSupprimer } from '../../components/Supprimer';
+import { MenuFiche } from '../../components/Supprimer';
 
 export default function Fiche() {
   const { id = '' } = useParams();
-  const { base, moi, terminer, rouvrir, retirer, modifierBijou, supprimerBijou, cocherVu } = useStore();
+  const { base, moi, terminer, rouvrir, retirer, modifierBijou, cocherVu } = useStore();
   const agir = useAction();
-  const nav = useNavigate();
   const [dlg, setDlg] = useState<null | 'metal' | 'pierre' | 'photos' | 'modifier'>(null);
   const b = trouver(base, id);
   if (!b) {
@@ -47,14 +46,12 @@ export default function Fiche() {
     <div className="phone">
       <div className="phone-page" style={{ paddingBottom: 170, gap: 20 }}>
         <EnteteRetour
-          vers={moi.role === 'patron' ? '/projets' : '/'}
+          vers="/"
           label="Retour"
           droite={
             <>
-              {estAuteur && !fini && (
-                <button className="icon-btn" aria-label="Modifier la fiche" onClick={() => setDlg('modifier')}><ICrayon size={18} /></button>
-              )}
               <span className={`pill ${fini ? 'pill-fin' : 'pill-cours'}`}>{fini ? 'Terminée' : 'En cours'}</span>
+              <MenuFiche b={b} peutModifier={estAuteur && !fini} onModifier={() => setDlg('modifier')} />
             </>
           }
         />
@@ -172,9 +169,8 @@ export default function Fiche() {
           <IEquipe size={16} style={{ color: 'var(--or-fonce)', flexShrink: 0, marginTop: 1 }} />
           {estAuteur
               ? `Vous avez créé cette fiche. ${autres.length ? autres.join(' et ') + (autres.length > 1 ? ' peuvent' : ' peut') : 'Vos collègues peuvent'} y ajouter leurs heures, un poids et des photos, sans rien supprimer.`
-              : `Fiche de ${auteur.prenom} : vous pouvez ajouter vos heures, un poids et des photos. Vous pouvez aussi la marquer terminée ; seule la personne qui l’a créée peut la modifier ou la supprimer.`}
+              : `Fiche de ${auteur.prenom} : vous pouvez ajouter vos heures, un poids et des photos. Vous pouvez aussi la marquer terminée ; seule la personne qui l’a créée peut la modifier.`}
         </p>
-        {estAuteur && <BoutonSupprimer nom={b.nom} onSupprimer={() => { agir(() => supprimerBijou(b.id), 'Fiche supprimée'); nav('/'); }} />}
       </div>
 
       <div className="action-bar">

@@ -5,7 +5,7 @@ import { creerBaseDemo, VERSION_BASE } from './seed';
 import { normaliser } from './catalogue';
 import { demarrerSynchro, type EtatSynchro, type Synchro } from './sync';
 import { ANCIENNES_TEINTES, couleurSuivante } from '../lib/couleurs';
-import { bijou as trouverBijou, peutAjouter, peutModifier, peutRetirer, peutTerminer, utilisateur } from './selectors';
+import { bijou as trouverBijou, peutAjouter, peutModifier, peutRetirer, peutSupprimer, peutTerminer, utilisateur } from './selectors';
 import type { Base, Bijou, Journal, Metal, Photo, Pierre, Pointage, TypeMetal, Utilisateur } from './types';
 
 const CLE_BASE = 'oj-base';
@@ -256,7 +256,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }));
     },
     supprimerBijou: (id) => {
-      exiger(peutModifier(fiche(id), moiCourant()), 'Seul l’auteur peut supprimer cette fiche.');
+      fiche(id);
+      exiger(peutSupprimer(moiCourant()), 'Vous ne pouvez pas supprimer de fiche.');
       maj((b) => ({
         ...b,
         bijoux: b.bijoux.filter((x) => x.id !== id),
