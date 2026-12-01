@@ -21,6 +21,7 @@ export const ICoche = ({ size, ...p }: P) => <svg {...base(size, 2.4)} {...p}><p
 export const IWhatsapp = ({ size, ...p }: P) => <svg {...base(size, 1.7)} {...p}><path d="M4 20l1.3-4A8 8 0 1112 20a8 8 0 01-4-1z" /></svg>;
 export const IMail = ({ size, ...p }: P) => <svg {...base(size, 1.7)} {...p}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>;
 export const IPhoto = ({ size, ...p }: P) => <svg {...base(size, 1.6)} {...p}><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>;
+export const IGalerie = ({ size, ...p }: P) => <svg {...base(size, 1.6)} {...p}><rect x="3.5" y="5" width="17" height="14" rx="2.5" /><circle cx="9" cy="10" r="1.6" /><path d="M4 17l4.5-4.5 3.5 3.5 3-3 5 5" /></svg>;
 export const ITelecharger = ({ size, ...p }: P) => <svg {...base(size, 1.7)} {...p}><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>;
 export const IEquipe = ({ size, ...p }: P) => <svg {...base(size, 1.6)} {...p}><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 14c3 0 6 1.5 6 4" /></svg>;
 export const IRecherche = ({ size, ...p }: P) => <svg {...base(size, 1.7)} {...p}><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg>;

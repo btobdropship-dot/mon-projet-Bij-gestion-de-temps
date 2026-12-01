@@ -1,17 +1,36 @@
 import { useRef, useState } from 'react';
 import { lirePhoto } from '../lib/photo';
-import { IFermer, IPhoto } from './Icons';
+import { Dialogue } from './Bits';
+import { IFermer, IGalerie, IPhoto } from './Icons';
 
-/** Zone « Photo avant / après » : ouvre l'appareil photo sur téléphone, la galerie sinon. */
+/** Zone « Photo avant / après » : on choisit entre l'appareil photo et la galerie du téléphone. */
 export function PhotoBouton({ libelle, valeur, onChange, hauteur = 96 }: { libelle: string; valeur?: string; onChange: (url: string | undefined) => void; hauteur?: number }) {
-  const ref = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
+  const galerie = useRef<HTMLInputElement>(null);
   const [charge, setCharge] = useState(false);
+  const [choix, setChoix] = useState(false);
+  const lire = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    setCharge(true);
+    try {
+      onChange(await lirePhoto(f));
+    } finally {
+      setCharge(false);
+    }
+  };
+  // Le clic sur le champ caché doit partir directement du geste (sinon iPhone le bloque).
+  const ouvrir = (r: React.RefObject<HTMLInputElement>) => {
+    r.current?.click();
+    setChoix(false);
+  };
   return (
     <div style={{ position: 'relative' }}>
       <button
         type="button"
         className="oj-press"
-        onClick={() => ref.current?.click()}
+        onClick={() => setChoix(true)}
         style={{
           width: '100%', height: hauteur, borderRadius: 16, border: valeur ? '1px solid var(--filet)' : '1px dashed #CDB894',
           background: 'var(--sable-clair)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
@@ -35,25 +54,25 @@ export function PhotoBouton({ libelle, valeur, onChange, hauteur = 96 }: { libel
           <IFermer size={14} />
         </button>
       )}
-      <input
-        ref={ref}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        className="sr"
-        tabIndex={-1}
-        onChange={async (e) => {
-          const f = e.target.files?.[0];
-          e.target.value = '';
-          if (!f) return;
-          setCharge(true);
-          try {
-            onChange(await lirePhoto(f));
-          } finally {
-            setCharge(false);
-          }
-        }}
-      />
+      {choix && (
+        <Dialogue titre={libelle} surtitre="Ajouter une photo" onClose={() => setChoix(false)}>
+          <div className="groupe">
+            <button type="button" className="groupe-ligne" onClick={() => ouvrir(camera)}>
+              <IPhoto size={20} style={{ color: 'var(--or-fonce)' }} />
+              <span style={{ flex: 1, textAlign: 'left' }}>Prendre une photo</span>
+            </button>
+            <button type="button" className="groupe-ligne" onClick={() => ouvrir(galerie)}>
+              <IGalerie size={20} style={{ color: 'var(--or-fonce)' }} />
+              <span style={{ flex: 1, textAlign: 'left' }}>Choisir dans la galerie</span>
+            </button>
+          </div>
+          <p style={{ margin: 0, fontSize: 12, color: 'var(--gris)', textAlign: 'center' }}>
+            La première fois, le téléphone demande l’autorisation d’accéder aux photos ou à l’appareil photo.
+          </p>
+        </Dialogue>
+      )}
+      <input ref={camera} type="file" accept="image/*" capture="environment" className="sr" tabIndex={-1} onChange={lire} />
+      <input ref={galerie} type="file" accept="image/*" className="sr" tabIndex={-1} onChange={lire} />
     </div>
   );
 }
