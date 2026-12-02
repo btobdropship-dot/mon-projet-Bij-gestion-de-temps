@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { familleDe } from '../data/catalogue';
 import { useStore } from '../data/store';
-import { peutAjouter, photoPrincipale, tempsDe, tempsTotal, utilisateur } from '../data/selectors';
+import { peutAjouter, photoPrincipale, photosDe, tempsDe, tempsTotal, utilisateur } from '../data/selectors';
 import { HeuresDuJour } from './HeuresDuJour';
 import type { Bijou } from '../data/types';
 import { fmtDuree, fmtJourSemaine, TRAVAUX } from '../lib/format';
-import { ISuivant } from './Icons';
+import { IAgrandir, ISuivant } from './Icons';
+import { Visionneuse } from './Visionneuse';
 import { libelleType, Vignette } from './JewelArt';
 import { estMoyen, estSombre } from '../lib/couleurs';
 
@@ -49,7 +50,10 @@ export function PileProjets({ bijoux }: { bijoux: Bijou[] }) {
 function Dossier({ b, rang, ouvert, onChoisir }: { b: Bijou; rang: number; ouvert: boolean; onChoisir: () => void }) {
   const { base, moi } = useStore();
   const f = familleDe(b.forme);
-  const photo = photoPrincipale(base, b.id)?.url;
+  const principale = photoPrincipale(base, b.id);
+  const photo = principale?.url;
+  const photos = photosDe(base, b.id);
+  const [zoom, setZoom] = useState(false);
   const total = tempsTotal(base, b.id);
   const mien = tempsDe(base, b.id, moi.id);
   const auteur = b.auteurId === moi.id ? null : utilisateur(base, b.auteurId).prenom;
@@ -68,7 +72,14 @@ function Dossier({ b, rang, ouvert, onChoisir }: { b: Bijou; rang: number; ouver
         <div style={{ overflow: 'hidden', minHeight: 0 }}>
           <div className="dossier-contenu">
             <div style={{ display: 'flex', gap: 14, alignItems: 'stretch' }}>
-              <Vignette forme={b.forme} fond={b.couleur} photo={photo} size={92} radius={18} art={62} />
+              <span className="vignette-zoom">
+                <Vignette forme={b.forme} fond={b.couleur} photo={photo} size={92} radius={18} art={62} />
+                {photo && (
+                  <button type="button" className="bouton-agrandir" aria-label={`Agrandir la photo de ${b.nom}`} tabIndex={ouvert ? 0 : -1} onClick={() => setZoom(true)}>
+                    <IAgrandir size={14} />
+                  </button>
+                )}
+              </span>
               <dl className="dossier-infos">
                 <dt>Type</dt><dd>{libelleType(b)} · {TRAVAUX[b.typeTravail]}</dd>
                 <dt>Réf.</dt><dd>{b.reference}</dd>
@@ -79,6 +90,7 @@ function Dossier({ b, rang, ouvert, onChoisir }: { b: Bijou; rang: number; ouver
 
             {/* Ajout d'heures directement dans le dossier, sans ouvrir la fiche */}
             {ouvert && peutAjouter(b, moi) && <HeuresDuJour b={b} />}
+            {zoom && <Visionneuse photos={photos} depart={Math.max(0, photos.findIndex((x) => x.id === principale?.id))} titre={b.nom} onClose={() => setZoom(false)} />}
             <Link to={`/fiche/${b.id}`} className="btn btn-outline" style={{ minHeight: 44, fontSize: 14 }} tabIndex={ouvert ? 0 : -1}>Ouvrir la fiche<ISuivant size={16} /></Link>
           </div>
         </div>
