@@ -15,6 +15,7 @@ import { EnteteRetour } from '../../components/Phone';
 import { HeuresDuJour } from '../../components/HeuresDuJour';
 import { useAction } from '../../components/Toast';
 import { MenuFiche } from '../../components/Supprimer';
+import { TotalMetaux } from '../../components/TotalMetaux';
 
 export default function Fiche() {
   const { id = '' } = useParams();
@@ -144,6 +145,7 @@ export default function Fiche() {
             </div>
           ))}
           {metauxDe(base, b.id).length === 0 && <span style={{ fontSize: 13, color: 'var(--gris)' }}>Aucun poids saisi.</span>}
+          <TotalMetaux metaux={metauxDe(base, b.id)} />
           <hr className="hr" />
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h2 className="h2">Pierres</h2>

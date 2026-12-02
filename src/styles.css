@@ -606,3 +606,6 @@ a.groupe-ligne:active, button.groupe-ligne:active { background: rgba(26, 20, 22,
 .photo-profil:active { transform: scale(.96); transition-duration: 90ms; }
 .photo-profil:focus-within { outline: 2px solid var(--or); outline-offset: 3px; }
 .photo-profil-badge { position: absolute; right: -2px; bottom: -2px; width: 32px; height: 32px; border-radius: 50%; background: var(--bordeaux); color: var(--ivoire); border: 3px solid var(--papier); display: flex; align-items: center; justify-content: center; }
+
+/* Encadré « Poids total » des métaux */
+.total-metaux { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--sable-clair); border: .5px solid var(--filet); }

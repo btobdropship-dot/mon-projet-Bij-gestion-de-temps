@@ -22,6 +22,8 @@ export function contenuFiche(base: Base, b: Bijou) {
       court: METAUX[m.type].label,
       couleur: METAUX[m.type].couleur,
       poids: fmtPoids(m.poidsFinalGrammes),
+      type: m.type,
+      poidsFinalGrammes: m.poidsFinalGrammes,
     })),
     pierres: pierresDe(base, b.id).map((p) => ({
       label: p.type,

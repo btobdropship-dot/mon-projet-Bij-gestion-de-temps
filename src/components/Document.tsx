@@ -3,9 +3,10 @@ import { useStore } from '../data/store';
 import { utilisateur } from '../data/selectors';
 import type { Bijou } from '../data/types';
 import { contenuFiche } from '../lib/fiche';
-import { fmtJourCourt } from '../lib/format';
+import { fmtJourCourt, fmtPoids } from '../lib/format';
 import { Avatar, BarreTemps } from './Bits';
 import { JewelArt } from './JewelArt';
+import { TotalMetaux, totauxMetaux } from './TotalMetaux';
 
 const rubrique = { margin: 0, fontSize: 11, letterSpacing: '.18em', textTransform: 'uppercase' as const, color: 'var(--or-fonce)', fontWeight: 500 };
 
@@ -58,6 +59,7 @@ export function FicheDocument({ b }: { b: Bijou }) {
             </div>
           ))}
           {f.metaux.length === 0 && <span className="muted" style={{ fontSize: 13 }}>Aucun poids saisi.</span>}
+          <TotalMetaux metaux={f.metaux} />
           <h2 style={{ ...rubrique, marginTop: 10 }}>Pierres</h2>
           {f.pierres.map((p, i) => (
             <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -123,7 +125,7 @@ export function FicheApercu({ b }: { b: Bijou }) {
         <dt className="muted">Client</dt><dd style={{ margin: 0, textAlign: 'right' }}>{f.client}</dd>
         <dt className="muted">Type</dt><dd style={{ margin: 0, textAlign: 'right' }}>{f.type}</dd>
         <dt className="muted">Travail</dt><dd style={{ margin: 0, textAlign: 'right' }}>{f.travail}</dd>
-        <dt className="muted">Métaux</dt><dd style={{ margin: 0, textAlign: 'right' }}>{f.metaux.map((m) => `${m.court} ${m.poids}`).join(' · ') || '—'}</dd>
+        <dt className="muted">Métaux</dt><dd style={{ margin: 0, textAlign: 'right' }}>{f.metaux.map((m) => `${m.court} ${m.poids}`).join(' · ') || '—'}{f.metaux.length > 1 ? ` · total ${fmtPoids(totauxMetaux(f.metaux).total)}` : ''}</dd>
         <dt className="muted">Pierres</dt><dd style={{ margin: 0, textAlign: 'right' }}>{f.pierres.map((p) => `${p.label} ${p.detail}`).join(' · ') || '—'}</dd>
         <dt className="muted">Temps</dt><dd style={{ margin: 0, textAlign: 'right' }}>{f.temps.map((t) => `${t.nom.split(' ·')[0]} ${t.duree}`).join(' · ') || '—'}</dd>
       </dl>

@@ -39,6 +39,7 @@ function CarteProduit({ b, i }: { b: Bijou; i: number }) {
             <>
               <span className="dot" style={{ background: METAUX[ms[0].type].couleur }} />
               {ms.map((m) => `${METAUX[m.type].court} ${fmtPoids(m.poidsFinalGrammes)}`).join(' · ')}
+              {ms.length > 1 && <strong style={{ fontWeight: 600 }}>{` · total ${fmtPoids(ms.reduce((t, m) => t + m.poidsFinalGrammes, 0))}`}</strong>}
             </>
           ) : (
             <span className="muted">Poids non renseigné</span>

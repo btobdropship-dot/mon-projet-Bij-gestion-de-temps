@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { useStore } from '../data/store';
-import type { TypeMetal } from '../data/types';
-import { METAUX, parseDecimal } from '../lib/format';
+import type { Metal, TypeMetal } from '../data/types';
+import { fmtPoids, METAUX, parseDecimal } from '../lib/format';
+import { metauxDe } from '../data/selectors';
+import { totauxMetaux } from './TotalMetaux';
 import { Dialogue } from './Bits';
 import { PhotoBouton } from './PhotoBouton';
 import { useAction } from './Toast';
 
 export function AjoutMetal({ bijouId, onClose }: { bijouId: string; onClose: () => void }) {
-  const { ajouterMetal } = useStore();
+  const { base, ajouterMetal } = useStore();
+  const deja = metauxDe(base, bijouId);
   const agir = useAction();
   const [type, setType] = useState<TypeMetal>('or_jaune_18');
   const [poids, setPoids] = useState('');
@@ -38,9 +41,31 @@ export function AjoutMetal({ bijouId, onClose }: { bijouId: string; onClose: () 
         <label className="field bold">Précision <span style={{ fontWeight: 400 }}>· facultatif</span>
           <input className="input" placeholder="Ex. : griffes" value={precision} onChange={(e) => setPrecision(e.target.value)} />
         </label>
+        {deja.length > 0 && <ApercuTotal deja={deja} type={type} g={g && g > 0 ? g : 0} />}
         <button className="btn btn-primary btn-lg" disabled={!g || g <= 0}>Ajouter</button>
       </form>
     </Dialogue>
+  );
+}
+
+/** Dans la fenêtre d'ajout : ce qui est déjà sur la fiche et le total une fois ce poids ajouté. */
+function ApercuTotal({ deja, type, g }: { deja: Metal[]; type: TypeMetal; g: number }) {
+  const avant = totauxMetaux(deja);
+  const apres = totauxMetaux(g ? [...deja, { type, poidsFinalGrammes: g }] : deja);
+  const memeType = apres.parType.find((t) => t.type === type);
+  return (
+    <div className="total-metaux" style={{ gap: 4 }}>
+      <span style={{ fontSize: 12.5, color: 'var(--gris)' }}>
+        Déjà sur la fiche : {avant.parType.map((t) => `${METAUX[t.type].court} ${fmtPoids(t.g)}`).join(' · ')}
+      </span>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--gris-fonce)' }}>{g ? 'Total après ajout' : 'Total actuel'}</span>
+        <strong className="serif" style={{ fontSize: 22, fontWeight: 600, color: 'var(--bordeaux)', lineHeight: 1 }}>{fmtPoids(apres.total)}</strong>
+      </div>
+      {g > 0 && apres.parType.length > 1 && memeType && (
+        <span style={{ fontSize: 12.5, color: 'var(--gris)' }}>dont {METAUX[type].court.toLowerCase()} {fmtPoids(memeType.g)}</span>
+      )}
+    </div>
   );
 }
 
