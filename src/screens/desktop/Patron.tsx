@@ -115,7 +115,7 @@ function GestionClients() {
         }}
       >
         <label className="sr" htmlFor="nouveau-client">Nouveau client</label>
-        <input id="nouveau-client" className="input creme" placeholder="Nouveau client" value={nom} onChange={(e) => setNom(e.target.value)} />
+        <input maxLength={80} id="nouveau-client" className="input creme" placeholder="Nouveau client" value={nom} onChange={(e) => setNom(e.target.value)} />
         <button className="btn btn-outline" style={{ minHeight: 46, padding: '0 16px' }} disabled={!nom.trim()}>Ajouter</button>
       </form>
     </section>

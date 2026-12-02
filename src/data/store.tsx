@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { get, set } from 'idb-keyval';
 import { fmtDuree, fmtPoids, isoJour, METAUX, uid } from '../lib/format';
 import { creerBaseDemo, VERSION_BASE } from './seed';
+import { assainir } from './validation';
 import { normaliser } from './catalogue';
 import { demarrerSynchro, type EtatSynchro, type Synchro } from './sync';
 import { ANCIENNES_TEINTES, couleurSuivante } from '../lib/couleurs';
@@ -118,13 +119,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     let vivant = true;
     const charger = async () => {
       try {
-        const b = await get<Base>(CLE_BASE);
+        const brut = await get<unknown>(CLE_BASE);
         if (!vivant) return;
+        // Données vérifiées avant usage : une copie abîmée ne fait plus planter l'appli.
+        const b = brut ? assainir(brut, creerBaseDemo) : null;
         if (b && b.version >= 5) {
           // Données de l'atelier : on les garde toujours, on complète seulement ce qui manque.
           const m = migrer(b);
           setBase(m);
-          if (m !== b) await enregistrerLocal(m);
+          await enregistrerLocal(m);
         } else await enregistrerLocal(baseRef.current);
       } catch {
         /* IndexedDB indisponible : on garde la base en mémoire */
@@ -135,7 +138,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!vivant || import.meta.env.VITE_APERCU !== '1') return;
       const s = await demarrerSynchro({
         lire: () => baseRef.current,
-        appliquer: (b) => {
+        appliquer: (recue) => {
+          // Ce qui arrive de la base partagée est vérifié aussi (un appareil pourrait envoyer n'importe quoi).
+          const b = migrer(assainir(recue, () => baseRef.current));
           baseRef.current = b;
           setBase(b);
           enregistrerLocal(b);
@@ -162,7 +167,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   /** Applique une modification, l'enregistre et prévient les autres onglets. */
   const maj = useCallback((f: (b: Base) => Base) => {
-    const suivante = f(baseRef.current);
+    // Chaque changement passe par le même garde-fou que les données reçues (textes trop longs coupés, valeurs impossibles écartées).
+    const suivante = assainir(f(baseRef.current), () => baseRef.current);
     baseRef.current = suivante;
     setBase(suivante);
     synchro.current?.pousser(suivante);
@@ -303,6 +309,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const bj = fiche(s.bijouId);
       exiger(peutAjouter(bj, moiCourant()), 'Cette fiche n’accepte plus d’ajouts.');
       const date = s.date ?? isoJour();
+      exiger(s.minutes <= 200 * 60, 'Durée trop longue pour un seul ajout (200 h au plus).');
       const pts: Pointage[] =
         s.minutes > 0 ? [{ id: uid(), bijouId: bj.id, utilisateurId: moiId, date, minutes: s.minutes, note: s.note || undefined }] : [];
       const mts: Metal[] = (s.metaux ?? []).map((m) => ({ id: uid(), bijouId: bj.id, ajoutePar: moiId, ...m }));
@@ -324,6 +331,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }));
     },
     ajouterMetal: (bijouId, type, g, precision) => {
+      exiger(Number.isFinite(g) && g > 0 && g <= 5000, 'Poids impossible (entre 0 et 5 000 g).');
       exiger(peutAjouter(fiche(bijouId), moiCourant()), 'Cette fiche n’accepte plus d’ajouts.');
       maj((b) => ({
         ...b,

@@ -117,11 +117,11 @@ function FormMembre({ titre, onClose, onValider }: { titre: string; onClose: () 
         <div className="groupe">
           <label className="groupe-ligne">
             <span className="etiquette">Prénom</span>
-            <input className="input" autoFocus={!ecranTactile()} aria-label="Prénom (sert à se connecter)" value={m.prenom} onChange={(e) => setM({ ...m, prenom: e.target.value })} placeholder="Sert à se connecter" />
+            <input maxLength={40} className="input" autoFocus={!ecranTactile()} aria-label="Prénom (sert à se connecter)" value={m.prenom} onChange={(e) => setM({ ...m, prenom: e.target.value })} placeholder="Sert à se connecter" />
           </label>
           <label className="groupe-ligne">
             <span className="etiquette">Métier</span>
-            <input className="input" list="oj-metiers" value={m.titre} onChange={(e) => setM({ ...m, titre: e.target.value })} />
+            <input maxLength={60} className="input" list="oj-metiers" value={m.titre} onChange={(e) => setM({ ...m, titre: e.target.value })} />
             <datalist id="oj-metiers">{['Joaillier', 'Joaillière', 'Joaillier · 3D', 'Bijoutier', 'Bijoutière', 'Sertisseur', 'Sertisseuse', 'Polisseur', 'Polisseuse', 'Modélisation 3D', 'Graveur', 'Graveuse', 'Apprenti', 'Apprentie'].map((t) => <option key={t} value={t} />)}</datalist>
           </label>
         </div>
@@ -216,11 +216,11 @@ export function PageMembre({ ordinateur }: { ordinateur?: boolean }) {
             <div className="groupe">
               <label className="groupe-ligne">
                 <span className="etiquette">Prénom</span>
-                <input className="input" value={f.prenom} onChange={(e) => setF({ ...f, prenom: e.target.value })} aria-describedby="aide-prenom" />
+                <input maxLength={40} className="input" value={f.prenom} onChange={(e) => setF({ ...f, prenom: e.target.value })} aria-describedby="aide-prenom" />
               </label>
               <label className="groupe-ligne">
                 <span className="etiquette">Métier</span>
-                <input className="input" value={f.titre} onChange={(e) => setF({ ...f, titre: e.target.value })} />
+                <input maxLength={60} className="input" value={f.titre} onChange={(e) => setF({ ...f, titre: e.target.value })} />
               </label>
               <label className="groupe-ligne" style={{ cursor: 'pointer' }}>
                 <span className="etiquette" style={{ flex: 1 }}>Modélisation 3D</span>
@@ -232,7 +232,7 @@ export function PageMembre({ ordinateur }: { ordinateur?: boolean }) {
             <div className="groupe">
               <label className="groupe-ligne colonne">
                 <span className="etiquette" style={{ fontSize: 13, color: 'var(--gris)' }}>Présentation</span>
-                <textarea className="input" rows={5} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} placeholder="Spécialités, savoir-faire, outils préférés…" />
+                <textarea maxLength={1000} className="input" rows={5} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} placeholder="Spécialités, savoir-faire, outils préférés…" />
               </label>
             </div>
             <div style={{ display: 'flex', gap: 10 }}>

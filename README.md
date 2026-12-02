@@ -25,11 +25,20 @@ La mise en page bascule automatiquement selon la largeur de l'écran ; le patron
 
 ## Droits
 
-- Seul **l'auteur** d'une fiche la modifie, la supprime, la termine ou la rouvre.
+- Seul **l'auteur** d'une fiche la modifie ; tout membre peut la terminer, la rouvrir ou la supprimer.
 - Les **collègues** ajoutent seulement (heures, poids de métal, pierre, photos) sur une fiche **en cours**, et ne peuvent retirer que leurs propres saisies.
-- Le **patron** consulte tout, ne pointe pas.
+- Le **patron** consulte tout, coche les fiches terminées, gère l'équipe ; lui et les membres autorisés suppriment des clients.
 
 Les règles sont appliquées dans l'interface et dans `src/data/store.tsx` (refus avec message), et côté serveur par les politiques RLS de `supabase/schema.sql`.
+
+## Sécurité
+
+- **Aucune clé secrète dans le code** envoyé au navigateur. Pour Supabase, seules l'URL du projet et la clé publique « anon » vont dans l'appli (variables `VITE_…`). La clé « service_role » ne doit **jamais** y apparaître ni être commitée (`.env` est ignoré par git).
+- **RLS activée sur chaque table** (`supabase/schema.sql`), rien d'accessible au visiteur non connecté, rôle et droits protégés par des déclencheurs, fonctions `security definer` à `search_path` fixé, bucket photos privé limité aux images de 5 Mo.
+  Ces règles ont été attaquées sur une base Postgres locale (visiteur anonyme, compte étranger, employé qui tente de se mettre patron, de modifier ou d'effacer les saisies d'un autre, valeurs absurdes…) : toutes les tentatives sont refusées.
+- **Garde-fou des données** (`src/data/validation.ts`) : tout ce qui arrive (copie locale, base partagée) ou part est vérifié ; une donnée abîmée ou trafiquée est corrigée ou écartée au lieu de faire planter l'appli.
+- **En-têtes de sécurité** du site (`vercel.json`) : CSP stricte, pas d'affichage dans un cadre, pas de fuite de l'adresse, HTTPS forcé.
+- Limite connue tant que Supabase n'est pas branché : la connexion par prénom n'est pas un mot de passe, et les règles ne sont appliquées que par l'appli.
 
 ## Données — état actuel
 
@@ -43,7 +52,7 @@ Pour partager les données entre les téléphones de l'atelier, il reste à bran
 
 ## Technique
 
-Vite + React 18 + TypeScript, React Router, `@react-pdf/renderer` (PDF côté client, chargé à la demande), `idb-keyval`, polices Cormorant Garamond et Manrope embarquées (`@fontsource`).
+Vite + React 18 + TypeScript, React Router 7, `idb-keyval`, police Cormorant Garamond embarquée (`@fontsource`) et police système.
 PWA installable (`public/manifest.webmanifest`, `public/sw.js`) ; les photos passent par l'appareil photo du téléphone (`capture="environment"`) et sont réduites à 1400 px.
 Envoi : partage natif `navigator.share` avec le fichier PDF quand le téléphone le permet, sinon téléchargement du PDF puis ouverture de `https://wa.me/?text=` ou `mailto:`.
 Animations douces (apparition, cartes qui se soulèvent, barres qui se remplissent), désactivées si `prefers-reduced-motion`.

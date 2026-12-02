@@ -1,143 +1,234 @@
 -- oJ · Origine Joaillier — schéma Postgres / Supabase avec règles d'accès (RLS)
--- Règle clé : seul l'auteur d'une fiche la modifie, la supprime ou la termine ;
--- les collègues AJOUTENT seulement (heures, métal, pierre, photo) et ne touchent pas à ce qu'un autre a saisi.
+--
+-- Chaque membre de l'atelier a un vrai compte Supabase (auth.uid()) : le serveur sait qui écrit,
+-- et les règles ci-dessous s'appliquent même si quelqu'un contourne l'appli avec la clé publique.
+--
+-- Règles (identiques à l'appli) :
+--   · tout membre actif lit tout ;
+--   · seul l'auteur modifie sa fiche ; tout membre peut la terminer, la rouvrir ou la supprimer ;
+--   · les collègues AJOUTENT (heures, métal, pierre, photo) en leur nom et ne retirent que leurs propres saisies,
+--     tant que la fiche est en cours ;
+--   · le patron coche les fiches terminées, gère l'équipe ; lui et les membres autorisés suppriment des clients ;
+--   · chacun modifie sa propre page, sans pouvoir changer son rôle ni ses droits.
+--
+-- Sécurité : RLS activée sur CHAQUE table, aucune permission pour le rôle « anon » (visiteur non connecté),
+-- fonctions « security definer » avec search_path fixé, bucket photos privé limité aux images.
 
 create type role_utilisateur as enum ('employe', 'patron');
 create type type_travail as enum ('creation', 'reparation', 'transformation', 'mise_a_taille', 'autre');
 create type statut_fiche as enum ('en_cours', 'termine');
 create type type_metal as enum ('or_jaune_18', 'or_blanc_18', 'or_rose_18', 'platine_950', 'argent_925');
 
-create table utilisateurs (
+-- ---------- Tables ----------
+create table public.utilisateurs (
   id uuid primary key references auth.users on delete cascade,
-  prenom text not null,
+  prenom text not null check (length(btrim(prenom)) between 1 and 40),
   role role_utilisateur not null default 'employe',
-  specialite text,
-  couleur text not null default '#6E1A2B',
-  titre text not null default ''
+  specialite text check (specialite in ('3D')),
+  couleur text not null default '#6E1A2B' check (couleur ~ '^#[0-9A-Fa-f]{6}$'),
+  titre text not null default '' check (length(titre) <= 60),
+  description text check (length(description) <= 1000),
+  photo_chemin text check (length(photo_chemin) <= 200),
+  actif boolean not null default true,
+  gere_clients boolean not null default false
 );
+create unique index utilisateurs_prenom on public.utilisateurs (lower(prenom));
 
-create table bijoux (
+create table public.clients (
+  nom text primary key check (length(btrim(nom)) between 1 and 80),
+  cree_par uuid references public.utilisateurs default auth.uid(),
+  cree_le timestamptz not null default now()
+);
+create unique index clients_nom on public.clients (lower(nom));
+
+create table public.bijoux (
   id uuid primary key default gen_random_uuid(),
-  reference text not null unique,
-  nom text not null,
-  client text not null,
+  reference text not null unique check (length(reference) between 1 and 40),
+  nom text not null check (length(btrim(nom)) between 1 and 120),
+  client text not null check (length(client) <= 80),
   type_travail type_travail not null,
-  forme text not null default 'bague',
-  date_livraison date not null,
+  forme text not null default 'bague' check (length(forme) <= 40),
+  type_perso text check (length(type_perso) <= 80),
+  couleur text check (couleur ~ '^#[0-9A-Fa-f]{6}$'),
+  date_livraison date, -- facultative
   statut statut_fiche not null default 'en_cours',
-  auteur_id uuid not null references utilisateurs default auth.uid(),
+  auteur_id uuid not null references public.utilisateurs default auth.uid(),
   cree_le timestamptz not null default now(),
   termine_le timestamptz,
   vu_le timestamptz, -- coché par le patron
-  notes text not null default ''
+  notes text not null default '' check (length(notes) <= 4000)
 );
 
-create table pointages (
+create table public.pointages (
   id uuid primary key default gen_random_uuid(),
-  bijou_id uuid not null references bijoux on delete cascade,
-  utilisateur_id uuid not null references utilisateurs default auth.uid(),
+  bijou_id uuid not null references public.bijoux on delete cascade,
+  utilisateur_id uuid not null references public.utilisateurs default auth.uid(),
   date date not null default current_date,
-  minutes int not null check (minutes > 0),
-  note text
+  minutes int not null check (minutes between 1 and 12000),
+  note text check (length(note) <= 300)
 );
 
-create table metaux (
+create table public.metaux (
   id uuid primary key default gen_random_uuid(),
-  bijou_id uuid not null references bijoux on delete cascade,
-  ajoute_par uuid not null references utilisateurs default auth.uid(),
+  bijou_id uuid not null references public.bijoux on delete cascade,
+  ajoute_par uuid not null references public.utilisateurs default auth.uid(),
   type type_metal not null,
-  poids_final_grammes numeric(8,2) not null check (poids_final_grammes > 0),
-  precision text
+  poids_final_grammes numeric(8,2) not null check (poids_final_grammes > 0 and poids_final_grammes <= 5000),
+  precision text check (length(precision) <= 80)
 );
 
-create table pierres (
+create table public.pierres (
   id uuid primary key default gen_random_uuid(),
-  bijou_id uuid not null references bijoux on delete cascade,
-  ajoute_par uuid not null references utilisateurs default auth.uid(),
-  type text not null,
-  nombre int not null check (nombre > 0),
-  carats numeric(6,3) not null check (carats >= 0),
+  bijou_id uuid not null references public.bijoux on delete cascade,
+  ajoute_par uuid not null references public.utilisateurs default auth.uid(),
+  type text not null check (length(btrim(type)) between 1 and 80),
+  nombre int not null check (nombre between 1 and 10000),
+  carats numeric(7,3) not null check (carats >= 0 and carats <= 1000),
   fournie_par text not null check (fournie_par in ('client', 'atelier'))
 );
 
-create table photos (
+create table public.photos (
   id uuid primary key default gen_random_uuid(),
-  bijou_id uuid not null references bijoux on delete cascade,
-  ajoute_par uuid not null references utilisateurs default auth.uid(),
+  bijou_id uuid not null references public.bijoux on delete cascade,
+  ajoute_par uuid not null references public.utilisateurs default auth.uid(),
   moment text not null check (moment in ('avant', 'apres')),
-  chemin text not null, -- chemin dans le bucket « photos »
+  chemin text not null check (length(chemin) <= 200), -- chemin dans le bucket « photos » : <bijou_id>/<uuid>.jpg
   cree_le timestamptz not null default now()
 );
 
-create table journal (
+create table public.journal (
   id uuid primary key default gen_random_uuid(),
-  bijou_id uuid not null references bijoux on delete cascade,
-  utilisateur_id uuid not null references utilisateurs default auth.uid(),
-  action text not null,
-  detail text,
+  bijou_id uuid not null references public.bijoux on delete cascade,
+  utilisateur_id uuid not null references public.utilisateurs default auth.uid(),
+  action text not null check (length(action) <= 200),
+  detail text check (length(detail) <= 200),
   date timestamptz not null default now()
 );
 
--- ---------- Fonctions d'aide ----------
-create function est_employe() returns boolean language sql stable security definer as $$
-  select exists (select 1 from utilisateurs where id = auth.uid() and role = 'employe')
+-- ---------- Fonctions d'aide (search_path fixé : pas de détournement possible) ----------
+create function public.est_membre() returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.utilisateurs where id = auth.uid() and actif)
 $$;
-create function est_membre() returns boolean language sql stable security definer as $$
-  select exists (select 1 from utilisateurs where id = auth.uid())
+create function public.est_patron() returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.utilisateurs where id = auth.uid() and actif and role = 'patron')
 $$;
-create function fiche_ouverte(b uuid) returns boolean language sql stable security definer as $$
-  select exists (select 1 from bijoux where id = b and statut = 'en_cours')
+create function public.peut_gerer_clients() returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.utilisateurs where id = auth.uid() and actif and (role = 'patron' or gere_clients))
+$$;
+create function public.fiche_ouverte(b uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.bijoux where id = b and statut = 'en_cours')
 $$;
 
--- ---------- RLS ----------
-alter table utilisateurs enable row level security;
-alter table bijoux enable row level security;
-alter table pointages enable row level security;
-alter table metaux enable row level security;
-alter table pierres enable row level security;
-alter table photos enable row level security;
-alter table journal enable row level security;
+-- ---------- RLS : activée sur chaque table ----------
+alter table public.utilisateurs enable row level security;
+alter table public.clients enable row level security;
+alter table public.bijoux enable row level security;
+alter table public.pointages enable row level security;
+alter table public.metaux enable row level security;
+alter table public.pierres enable row level security;
+alter table public.photos enable row level security;
+alter table public.journal enable row level security;
 
--- Tout membre de l'atelier (employés et patron) lit tout.
-create policy lecture on utilisateurs for select using (est_membre());
-create policy lecture on bijoux for select using (est_membre());
-create policy lecture on pointages for select using (est_membre());
-create policy lecture on metaux for select using (est_membre());
-create policy lecture on pierres for select using (est_membre());
-create policy lecture on photos for select using (est_membre());
-create policy lecture on journal for select using (est_membre());
+-- Lecture : tout membre actif lit tout.
+create policy lecture on public.utilisateurs for select to authenticated using (public.est_membre());
+create policy lecture on public.clients for select to authenticated using (public.est_membre());
+create policy lecture on public.bijoux for select to authenticated using (public.est_membre());
+create policy lecture on public.pointages for select to authenticated using (public.est_membre());
+create policy lecture on public.metaux for select to authenticated using (public.est_membre());
+create policy lecture on public.pierres for select to authenticated using (public.est_membre());
+create policy lecture on public.photos for select to authenticated using (public.est_membre());
+create policy lecture on public.journal for select to authenticated using (public.est_membre());
 
--- Fiches : un employé crée ses fiches ; seul l'auteur modifie / supprime.
-create policy creation on bijoux for insert with check (est_employe() and auteur_id = auth.uid());
-create policy modification on bijoux for update using (auteur_id = auth.uid()) with check (auteur_id = auth.uid());
--- Terminer / rouvrir : tout employé, via cette fonction (ne touche qu'au statut).
-create function changer_statut(b uuid, s statut_fiche) returns void language sql security definer as $$
-  update bijoux set statut = s, termine_le = case when s = 'termine' then now() end, vu_le = null
-  where id = b and est_employe()
-$$;
-create policy suppression on bijoux for delete using (auteur_id = auth.uid());
+-- Équipe : le patron ajoute un membre ; chacun modifie sa propre page (le déclencheur protège rôle et droits).
+create policy ajout_membre on public.utilisateurs for insert to authenticated with check (public.est_patron());
+create policy ma_page on public.utilisateurs for update to authenticated
+  using (id = auth.uid() or public.est_patron()) with check (id = auth.uid() or public.est_patron());
 
--- Ajouts : tout employé, sur une fiche en cours, en son propre nom ; retrait de ses propres saisies seulement.
-create policy ajout on pointages for insert with check (est_employe() and utilisateur_id = auth.uid() and fiche_ouverte(bijou_id));
-create policy retrait on pointages for delete using (utilisateur_id = auth.uid() and fiche_ouverte(bijou_id));
-create policy ajout on metaux for insert with check (est_employe() and ajoute_par = auth.uid() and fiche_ouverte(bijou_id));
-create policy retrait on metaux for delete using (ajoute_par = auth.uid() and fiche_ouverte(bijou_id));
-create policy ajout on pierres for insert with check (est_employe() and ajoute_par = auth.uid() and fiche_ouverte(bijou_id));
-create policy retrait on pierres for delete using (ajoute_par = auth.uid() and fiche_ouverte(bijou_id));
-create policy ajout on photos for insert with check (est_employe() and ajoute_par = auth.uid() and fiche_ouverte(bijou_id));
-create policy retrait on photos for delete using (ajoute_par = auth.uid() and fiche_ouverte(bijou_id));
-create policy ajout on journal for insert with check (est_membre() and utilisateur_id = auth.uid());
+create function public.proteger_utilisateur() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  -- Rôle, droits et présence dans l'équipe : seul le patron les change, et jamais pour lui-même.
+  if (new.role, new.gere_clients, new.actif) is distinct from (old.role, old.gere_clients, old.actif) then
+    if not public.est_patron() or new.id = auth.uid() then
+      raise exception 'Seul le patron change le rôle ou les droits d''un membre.';
+    end if;
+  end if;
+  -- Le patron ne réécrit pas la page d'un autre (prénom, présentation, photo…).
+  if new.id <> auth.uid() and (new.prenom, new.titre, new.description, new.couleur, new.photo_chemin, new.specialite)
+     is distinct from (old.prenom, old.titre, old.description, old.couleur, old.photo_chemin, old.specialite) then
+    raise exception 'Chacun modifie sa propre page.';
+  end if;
+  return new;
+end $$;
+create trigger proteger_utilisateur before update on public.utilisateurs for each row execute function public.proteger_utilisateur();
+
+-- Clients : tout membre en ajoute ; le patron et les membres autorisés en suppriment.
+create policy ajout on public.clients for insert to authenticated with check (public.est_membre() and cree_par = auth.uid());
+create policy suppression on public.clients for delete to authenticated using (public.peut_gerer_clients());
+
+-- Fiches : tout membre crée les siennes ; seul l'auteur les modifie ; tout membre peut en supprimer une.
+create policy creation on public.bijoux for insert to authenticated
+  with check (public.est_membre() and auteur_id = auth.uid() and statut = 'en_cours' and vu_le is null);
+create policy modification on public.bijoux for update to authenticated
+  using (public.est_membre() and auteur_id = auth.uid()) with check (auteur_id = auth.uid());
+create policy suppression on public.bijoux for delete to authenticated using (public.est_membre());
+
+create function public.proteger_bijou() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.auteur_id <> old.auteur_id or new.cree_le <> old.cree_le then
+    raise exception 'L''auteur et la date de création d''une fiche ne changent pas.';
+  end if;
+  -- Statut et coche du patron : seulement par les fonctions dédiées ci-dessous.
+  if (new.statut, new.termine_le, new.vu_le) is distinct from (old.statut, old.termine_le, old.vu_le)
+     and coalesce(current_setting('oj.fonction', true), '') <> 'oui' then
+    raise exception 'Utiliser « terminer / rouvrir » ou la coche du patron.';
+  end if;
+  return new;
+end $$;
+create trigger proteger_bijou before update on public.bijoux for each row execute function public.proteger_bijou();
+
+-- Terminer / rouvrir : tout membre (ne touche qu'au statut).
+create function public.changer_statut(b uuid, s statut_fiche) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.est_membre() then raise exception 'Réservé aux membres de l''atelier.'; end if;
+  perform set_config('oj.fonction', 'oui', true);
+  update public.bijoux set statut = s, termine_le = case when s = 'termine' then now() end, vu_le = null where id = b;
+  perform set_config('oj.fonction', '', true);
+end $$;
 
 -- Le patron coche les fiches terminées dont il a pris les informations.
-create function cocher_vu(b uuid, vu boolean) returns void language sql security definer as $$
-  update bijoux set vu_le = case when vu then now() end
-  where id = b and statut = 'termine' and exists (select 1 from utilisateurs where id = auth.uid() and role = 'patron')
-$$;
+create function public.cocher_vu(b uuid, vu boolean) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.est_patron() then raise exception 'Réservé au patron.'; end if;
+  perform set_config('oj.fonction', 'oui', true);
+  update public.bijoux set vu_le = case when vu then now() end where id = b and statut = 'termine';
+  perform set_config('oj.fonction', '', true);
+end $$;
+
+-- Ajouts : tout membre, sur une fiche en cours, en son propre nom ; retrait de ses propres saisies seulement.
+create policy ajout on public.pointages for insert to authenticated with check (public.est_membre() and utilisateur_id = auth.uid() and public.fiche_ouverte(bijou_id));
+create policy retrait on public.pointages for delete to authenticated using (utilisateur_id = auth.uid() and public.fiche_ouverte(bijou_id));
+create policy ajout on public.metaux for insert to authenticated with check (public.est_membre() and ajoute_par = auth.uid() and public.fiche_ouverte(bijou_id));
+create policy retrait on public.metaux for delete to authenticated using (ajoute_par = auth.uid() and public.fiche_ouverte(bijou_id));
+create policy ajout on public.pierres for insert to authenticated with check (public.est_membre() and ajoute_par = auth.uid() and public.fiche_ouverte(bijou_id));
+create policy retrait on public.pierres for delete to authenticated using (ajoute_par = auth.uid() and public.fiche_ouverte(bijou_id));
+create policy ajout on public.photos for insert to authenticated with check (public.est_membre() and ajoute_par = auth.uid() and public.fiche_ouverte(bijou_id));
+create policy retrait on public.photos for delete to authenticated using (ajoute_par = auth.uid() and public.fiche_ouverte(bijou_id));
+-- Journal : on écrit en son nom, on ne modifie ni n'efface l'historique.
+create policy ajout on public.journal for insert to authenticated with check (public.est_membre() and utilisateur_id = auth.uid());
+
+-- Visiteur non connecté (clé publique seule) : rien du tout. Fonctions réservées aux membres connectés.
+revoke all on all tables in schema public from anon;
+revoke execute on all functions in schema public from public, anon;
+grant execute on all functions in schema public to authenticated;
 
 -- Temps réel pour la synchronisation entre collègues
-alter publication supabase_realtime add table bijoux, pointages, metaux, pierres, photos, journal;
+alter publication supabase_realtime add table public.bijoux, public.pointages, public.metaux, public.pierres, public.photos, public.journal, public.clients, public.utilisateurs;
 
--- Stockage des photos : bucket privé « photos », chemin <bijou_id>/<uuid>.jpg
-insert into storage.buckets (id, name, public) values ('photos', 'photos', false) on conflict do nothing;
-create policy photos_lecture on storage.objects for select using (bucket_id = 'photos' and est_membre());
-create policy photos_ajout on storage.objects for insert with check (bucket_id = 'photos' and est_employe());
+-- ---------- Photos : bucket privé, images seulement, 5 Mo maximum ----------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('photos', 'photos', false, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+create policy photos_lecture on storage.objects for select to authenticated using (bucket_id = 'photos' and public.est_membre());
+create policy photos_ajout on storage.objects for insert to authenticated
+  with check (bucket_id = 'photos' and public.est_membre() and owner = auth.uid());
+create policy photos_retrait on storage.objects for delete to authenticated using (bucket_id = 'photos' and owner = auth.uid());

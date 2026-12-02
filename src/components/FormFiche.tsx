@@ -94,7 +94,7 @@ function ChoixClient({ valeur, onChange, nouveau, setNouveau }: { valeur: string
       <span id="client-label" className="etiquette" style={{ padding: '10px 14px 0' }}>Client</span>
       {nouveau ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 14px 10px' }}>
-          <input
+          <input maxLength={80}
             id="client-nouveau"
             className="input"
             style={{ textAlign: 'left', borderBottom: '1px solid var(--filet)', borderRadius: 0 }}
@@ -150,7 +150,7 @@ export function FormFiche({ initial, titre, onClose, onValider }: { initial?: No
         <div className="groupe">
           <label className="groupe-ligne">
             <span className="etiquette">Nom</span>
-            <input
+            <input maxLength={120}
               className="input"
               required
               aria-label="Nom du bijou"
@@ -170,7 +170,7 @@ export function FormFiche({ initial, titre, onClose, onValider }: { initial?: No
           {d.forme === 'autre' && (
             <label className="groupe-ligne">
               <span className="etiquette">Nom du type</span>
-              <input className="input" value={d.typePerso ?? ''} onChange={(e) => set('typePerso', e.target.value)} placeholder="Ex. : bijou de sac" />
+              <input maxLength={80} className="input" value={d.typePerso ?? ''} onChange={(e) => set('typePerso', e.target.value)} placeholder="Ex. : bijou de sac" />
             </label>
           )}
           <ChoixClient valeur={d.client} onChange={(c) => set('client', c)} nouveau={clientNouveau} setNouveau={setClientNouveau} />
@@ -180,7 +180,7 @@ export function FormFiche({ initial, titre, onClose, onValider }: { initial?: No
         <div className="groupe">
           <label className="groupe-ligne">
             <span className="etiquette">Référence</span>
-            <input className="input" value={d.reference ?? ''} onChange={(e) => set('reference', e.target.value)} placeholder="Automatique" />
+            <input maxLength={40} className="input" value={d.reference ?? ''} onChange={(e) => set('reference', e.target.value)} placeholder="Automatique" />
           </label>
           <label className="groupe-ligne">
             <span className="etiquette">Travail</span>
@@ -196,7 +196,7 @@ export function FormFiche({ initial, titre, onClose, onValider }: { initial?: No
         <div className="groupe">
           <label className="groupe-ligne colonne">
             <span className="etiquette" style={{ fontSize: 13, color: 'var(--gris)' }}>Notes</span>
-            <textarea className="input" rows={3} value={d.notes} onChange={(e) => set('notes', e.target.value)} placeholder="Taille, finition, écrin…" />
+            <textarea maxLength={4000} className="input" rows={3} value={d.notes} onChange={(e) => set('notes', e.target.value)} placeholder="Taille, finition, écrin…" />
           </label>
         </div>
         <button className="btn btn-primary btn-lg" type="submit" disabled={!ok}>{initial ? 'Enregistrer' : 'Créer la fiche'}</button>

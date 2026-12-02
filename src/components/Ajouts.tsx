@@ -35,11 +35,11 @@ export function AjoutMetal({ bijouId, onClose }: { bijouId: string; onClose: () 
             </select>
           </label>
           <label className="field bold" style={{ flex: 1 }}>Poids (g)
-            <input className="input" inputMode="decimal" placeholder="0,00" value={poids} onChange={(e) => setPoids(e.target.value)} autoFocus={!ecranTactile()} />
+            <input maxLength={8} className="input" inputMode="decimal" placeholder="0,00" value={poids} onChange={(e) => setPoids(e.target.value)} autoFocus={!ecranTactile()} />
           </label>
         </div>
         <label className="field bold">Précision <span style={{ fontWeight: 400 }}>· facultatif</span>
-          <input className="input" placeholder="Ex. : griffes" value={precision} onChange={(e) => setPrecision(e.target.value)} />
+          <input maxLength={80} className="input" placeholder="Ex. : griffes" value={precision} onChange={(e) => setPrecision(e.target.value)} />
         </label>
         {deja.length > 0 && <ApercuTotal deja={deja} type={type} g={g && g > 0 ? g : 0} />}
         <button className="btn btn-primary btn-lg" disabled={!g || g <= 0}>Ajouter</button>
@@ -92,17 +92,17 @@ export function AjoutPierre({ bijouId, onClose }: { bijouId: string; onClose: ()
         }}
       >
         <label className="field bold">Pierre
-          <input className="input" list="oj-pierres" placeholder="Ex. : Diamant rond brillant" value={type} onChange={(e) => setType(e.target.value)} autoFocus={!ecranTactile()} />
+          <input maxLength={80} className="input" list="oj-pierres" placeholder="Ex. : Diamant rond brillant" value={type} onChange={(e) => setType(e.target.value)} autoFocus={!ecranTactile()} />
           <datalist id="oj-pierres">
             {['Diamant rond brillant', 'Diamants ronds', 'Saphir', 'Rubis', 'Émeraude', 'Perle de culture', 'Tourmaline', 'Topaze'].map((p) => <option key={p} value={p} />)}
           </datalist>
         </label>
         <div style={{ display: 'flex', gap: 10 }}>
           <label className="field bold" style={{ flex: 1 }}>Nombre
-            <input className="input" inputMode="numeric" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+            <input maxLength={5} className="input" inputMode="numeric" value={nombre} onChange={(e) => setNombre(e.target.value)} />
           </label>
           <label className="field bold" style={{ flex: 1 }}>Carats (par pierre)
-            <input className="input" inputMode="decimal" placeholder="0,50" value={carats} onChange={(e) => setCarats(e.target.value)} />
+            <input maxLength={8} className="input" inputMode="decimal" placeholder="0,50" value={carats} onChange={(e) => setCarats(e.target.value)} />
           </label>
         </div>
         <div className="seg" role="radiogroup" aria-label="Fournie par" style={{ gridTemplateColumns: '1fr 1fr' }}>

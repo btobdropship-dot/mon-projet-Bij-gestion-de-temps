@@ -37,7 +37,7 @@ function decouper(b: Base) {
   return docs;
 }
 
-function recomposer(meta: Record<string, unknown>, fiches: Fiche[], photos: Photo[], local: Base): Base {
+export function recomposer(meta: Record<string, unknown>, fiches: Fiche[], photos: Photo[], local: Base): Base {
   return {
     ...local,
     version: (meta.version as number) ?? local.version,
