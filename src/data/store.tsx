@@ -5,6 +5,7 @@ import { creerBaseDemo, VERSION_BASE } from './seed';
 import { assainir } from './validation';
 import { normaliser } from './catalogue';
 import { demarrerSynchro, type EtatSynchro, type Synchro } from './sync';
+import { baseVide, demarrerSupabase, seConnecter, supabaseActif } from './supabase';
 import { ANCIENNES_TEINTES, couleurSuivante } from '../lib/couleurs';
 import { bijou as trouverBijou, peutAjouter, peutGererClients, peutModifier, peutRetirer, peutSupprimer, peutTerminer, utilisateur } from './selectors';
 import type { Base, Bijou, Journal, Metal, Photo, Pierre, Pointage, TypeMetal, Utilisateur } from './types';
@@ -41,7 +42,10 @@ interface Store {
   pret: boolean;
   moi: Utilisateur;
   connecte: boolean;
-  connecter: (prenom: string) => boolean;
+  /** Vrai si le prénom est reconnu (en ligne : réponse du serveur, d'où la promesse). */
+  connecter: (prenom: string) => boolean | Promise<boolean>;
+  /** Vrai quand les données viennent de Supabase (site en ligne). */
+  enLigne: boolean;
   deconnecter: () => void;
   ajouterMembre: (m: Omit<Utilisateur, 'id' | 'actif'>) => string;
   modifierProfil: (id: string, patch: Partial<Pick<Utilisateur, 'prenom' | 'titre' | 'couleur' | 'description' | 'specialite' | 'photo'>>) => void;
@@ -98,7 +102,7 @@ async function enregistrerLocal(b: Base): Promise<boolean> {
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [base, setBase] = useState<Base>(() => creerBaseDemo());
+  const [base, setBase] = useState<Base>(() => (supabaseActif ? baseVide() : creerBaseDemo()));
   const [pret, setPret] = useState(false);
   // Session : il faut redonner son prénom à chaque ouverture de l'appli (sessionStorage).
   const [sessionId, setMoiId] = useState<string | null>(() => {
@@ -115,7 +119,37 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   baseRef.current = base;
 
   // Chargement initial + synchronisation entre onglets (quasi temps réel en local).
+  // Version en ligne (Supabase) : rien en local, tout vient du serveur une fois le prénom donné.
+  const sessionRef = useRef(sessionId);
+  sessionRef.current = sessionId;
+  const demarrerEnLigne = useCallback(async () => {
+    if (synchro.current) return;
+    synchro.current = await demarrerSupabase({
+      moiId: () => sessionRef.current ?? '',
+      appliquer: (recue) => {
+        const b = migrer(assainir(recue, () => baseRef.current));
+        baseRef.current = b;
+        setBase(b);
+      },
+      etat: (e, detail) => {
+        setEtatSynchro({ etat: e, detail });
+        if (detail?.startsWith('Non enregistré')) window.dispatchEvent(new CustomEvent('oj:alerte', { detail }));
+      },
+    });
+  }, []);
   useEffect(() => {
+    if (!supabaseActif) return;
+    setPret(true);
+    // Rechargement de la page : la session du téléphone est déjà reliée, on reprend directement.
+    if (sessionRef.current) demarrerEnLigne().catch(() => setMoiId(null));
+    return () => {
+      synchro.current?.arreter();
+      synchro.current = null;
+    };
+  }, [demarrerEnLigne]);
+
+  useEffect(() => {
+    if (supabaseActif) return;
     let vivant = true;
     const charger = async () => {
       try {
@@ -172,6 +206,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     baseRef.current = suivante;
     setBase(suivante);
     synchro.current?.pousser(suivante);
+    if (supabaseActif) return;
     enregistrerLocal(suivante).then((ok) => ok && canal.current?.postMessage('maj'));
   }, []);
 
@@ -195,7 +230,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     pret,
     moi,
     connecte,
+    enLigne: supabaseActif,
     connecter: (prenom) => {
+      if (supabaseActif) {
+        return seConnecter(prenom).then(async (id) => {
+          if (!id) return false;
+          sessionRef.current = id;
+          await demarrerEnLigne();
+          setMoiId(id);
+          try {
+            sessionStorage.setItem(CLE_SESSION, id);
+          } catch {
+            /* ignoré */
+          }
+          return true;
+        });
+      }
       const n = normaliser(prenom.trim());
       const u = baseRef.current.utilisateurs.find((x) => x.actif !== false && normaliser(x.prenom) === n);
       if (!u) return false;
@@ -376,7 +426,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       exiger(moiCourant().role === 'patron', 'Seul le patron donne cette autorisation.');
       maj((b) => ({ ...b, utilisateurs: b.utilisateurs.map((u) => (u.id === id ? { ...u, gereClients: oui } : u)) }));
     },
-    reinitialiser: () => maj(() => creerBaseDemo()),
+    reinitialiser: () => {
+      exiger(!supabaseActif, 'Impossible sur la version en ligne.');
+      maj(() => creerBaseDemo());
+    },
   };
 
   const valeur = useMemo(() => store, [base, pret, moiId, connecte, etatSynchro]); // eslint-disable-line react-hooks/exhaustive-deps

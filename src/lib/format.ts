@@ -116,8 +116,15 @@ export function grilleMois(annee: number, mois: number): { iso: string; dansMois
   });
 }
 
-export const uid = () =>
-  crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36);
+export const uid = (): string => {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  // Anciens navigateurs : UUID v4 fabriqué à la main (la base en ligne exige ce format).
+  const o = crypto.getRandomValues(new Uint8Array(16));
+  o[6] = (o[6] & 0x0f) | 0x40;
+  o[8] = (o[8] & 0x3f) | 0x80;
+  const h = [...o].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+};
 
 /** « Bague solitaire » → « Solitaire », « Pendentif goutte » → « Pendentif ». */
 export function nomCourt(nom: string): string {

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ICoche, IFermer } from './Icons';
 
 type Msg = { id: number; texte: ReactNode; erreur?: boolean };
@@ -12,6 +12,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setMsgs((m) => [...m.slice(-2), { id, texte, erreur }]);
     setTimeout(() => setMsgs((m) => m.filter((x) => x.id !== id)), erreur ? 5000 : 3200);
   }, []);
+  // Alertes venues des données (ex. un changement refusé par le serveur).
+  useEffect(() => {
+    const ecoute = (e: Event) => afficher(String((e as CustomEvent).detail), true);
+    window.addEventListener('oj:alerte', ecoute);
+    return () => window.removeEventListener('oj:alerte', ecoute);
+  }, [afficher]);
   return (
     <Ctx.Provider value={afficher}>
       {children}

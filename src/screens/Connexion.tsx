@@ -6,14 +6,24 @@ import { Monogramme } from '../components/Bits';
 export default function Connexion() {
   const { connecter } = useStore();
   const [prenom, setPrenom] = useState('');
-  const [erreur, setErreur] = useState(false);
+  const [erreur, setErreur] = useState<string | false>(false);
+  const [attente, setAttente] = useState(false);
   return (
     <div className="connexion">
       <form
         className="connexion-carte oj-rise"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!connecter(prenom)) setErreur(true);
+          if (attente) return;
+          const r = connecter(prenom);
+          if (typeof r === 'boolean') {
+            if (!r) setErreur('inconnu');
+            return;
+          }
+          setAttente(true);
+          r.then((ok) => !ok && setErreur('inconnu'))
+            .catch((x) => setErreur(x instanceof Error ? x.message : 'reseau'))
+            .finally(() => setAttente(false));
         }}
       >
         <Monogramme size={64} />
@@ -35,14 +45,14 @@ export default function Connexion() {
             }}
             placeholder="Ex. : Baptiste"
             style={{ fontSize: 18, minHeight: 52, textAlign: 'center' }}
-            aria-invalid={erreur}
+            aria-invalid={!!erreur}
             aria-describedby="connexion-aide"
           />
         </label>
         <p id="connexion-aide" role={erreur ? 'alert' : undefined} style={{ margin: 0, fontSize: 13, color: erreur ? '#8B2A2A' : 'var(--gris)', textAlign: 'center', minHeight: 20 }}>
-          {erreur ? 'Prénom inconnu. Demandez au patron de vous ajouter à l’équipe.' : 'On vous le redemande à chaque ouverture de l’appli.'}
+          {erreur === 'inconnu' ? 'Prénom inconnu. Demandez au patron de vous ajouter à l’équipe.' : erreur ? `Connexion impossible (${erreur}). Vérifiez le réseau et réessayez.` : 'On vous le redemande à chaque ouverture de l’appli.'}
         </p>
-        <button className="btn btn-primary btn-lg btn-block" disabled={!prenom.trim()}>Entrer</button>
+        <button className="btn btn-primary btn-lg btn-block" disabled={!prenom.trim() || attente}>{attente ? 'Connexion…' : 'Entrer'}</button>
       </form>
     </div>
   );
