@@ -251,6 +251,10 @@ create policy ajout on public.journal for insert to authenticated with check (pu
 revoke all on all tables in schema public from anon;
 revoke execute on all functions in schema public from public, anon;
 grant execute on all functions in schema public to authenticated;
+-- Membres connectés : accès aux tables accordé explicitement (les nouveaux projets Supabase ne le donnent plus
+-- par défaut). Ce sont les règles RLS ci-dessus qui décident ensuite ligne par ligne.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
 
 -- Temps réel pour la synchronisation entre collègues
 alter publication supabase_realtime add table public.bijoux, public.pointages, public.metaux, public.pierres, public.photos, public.journal, public.clients, public.utilisateurs;
