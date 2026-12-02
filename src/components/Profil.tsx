@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useStore } from '../data/store';
 import { ANIMATIONS, apercuAnimation, ecrireStyle, lireStyle, type StyleAnim } from './FinAnimation';
 import { Avatar, Dialogue } from './Bits';
-import { ICoche, IEquipe, ISuivant } from './Icons';
+import { ICoche, IEquipe, IFiche, ISuivant } from './Icons';
+import { FeuilleClients } from './GestionClients';
+import { peutGererClients } from '../data/selectors';
 
 /** Menu de la personne connectée : sa page, l'animation de fin, la déconnexion. */
 export function Profil({ onClose }: { onClose: () => void }) {
@@ -11,6 +13,7 @@ export function Profil({ onClose }: { onClose: () => void }) {
   const nav = useNavigate();
   const [anim, setAnim] = useState<StyleAnim>(lireStyle);
   const [confirmer, setConfirmer] = useState(false);
+  const [clients, setClients] = useState(false);
   const aller = (to: string) => {
     onClose();
     nav(to);
@@ -34,7 +37,18 @@ export function Profil({ onClose }: { onClose: () => void }) {
           </span>
           <ISuivant size={16} style={{ color: '#B9ADA4' }} />
         </button>
+        {peutGererClients(moi) && (
+          <button className="groupe-ligne" onClick={() => setClients(true)}>
+            <span style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--sable)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--or-fonce)' }}><IFiche size={19} /></span>
+            <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              <span style={{ fontSize: 15, fontWeight: 600 }}>Clients</span>
+              <span style={{ fontSize: 12, color: 'var(--gris)' }}>Supprimer des clients de la liste</span>
+            </span>
+            <ISuivant size={16} style={{ color: '#B9ADA4' }} />
+          </button>
+        )}
       </div>
+      {clients && <FeuilleClients onClose={() => setClients(false)} />}
 
       <p className="groupe-titre">Animation quand une fiche est terminée</p>
       <div className="groupe" role="radiogroup" aria-label="Animation quand une fiche est terminée">

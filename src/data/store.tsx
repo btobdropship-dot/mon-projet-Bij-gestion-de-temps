@@ -5,7 +5,7 @@ import { creerBaseDemo, VERSION_BASE } from './seed';
 import { normaliser } from './catalogue';
 import { demarrerSynchro, type EtatSynchro, type Synchro } from './sync';
 import { ANCIENNES_TEINTES, couleurSuivante } from '../lib/couleurs';
-import { bijou as trouverBijou, peutAjouter, peutModifier, peutRetirer, peutSupprimer, peutTerminer, utilisateur } from './selectors';
+import { bijou as trouverBijou, peutAjouter, peutGererClients, peutModifier, peutRetirer, peutSupprimer, peutTerminer, utilisateur } from './selectors';
 import type { Base, Bijou, Journal, Metal, Photo, Pierre, Pointage, TypeMetal, Utilisateur } from './types';
 
 const CLE_BASE = 'oj-base';
@@ -58,6 +58,8 @@ interface Store {
   retirer: (table: 'pointages' | 'metaux' | 'pierres' | 'photos', id: string) => void;
   ajouterClient: (nom: string) => void;
   retirerClient: (nom: string) => void;
+  /** Le patron autorise (ou non) un membre à supprimer des clients. */
+  autoriserClients: (id: string, oui: boolean) => void;
   reinitialiser: () => void;
 }
 
@@ -358,7 +360,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       exiger(!baseRef.current.clients.some((c) => c.toLowerCase() === n.toLowerCase()), `Le client ${n} existe déjà.`);
       maj((b) => ({ ...b, clients: [...b.clients, n].sort((x, y) => x.localeCompare(y, 'fr')) }));
     },
-    retirerClient: (nom) => maj((b) => ({ ...b, clients: b.clients.filter((c) => c !== nom) })),
+    retirerClient: (nom) => {
+      exiger(peutGererClients(moiCourant()), 'Seuls Florian et les personnes autorisées suppriment des clients.');
+      maj((b) => ({ ...b, clients: b.clients.filter((c) => c !== nom) }));
+    },
+    autoriserClients: (id, oui) => {
+      exiger(moiCourant().role === 'patron', 'Seul le patron donne cette autorisation.');
+      maj((b) => ({ ...b, utilisateurs: b.utilisateurs.map((u) => (u.id === id ? { ...u, gereClients: oui } : u)) }));
+    },
     reinitialiser: () => maj(() => creerBaseDemo()),
   };
 

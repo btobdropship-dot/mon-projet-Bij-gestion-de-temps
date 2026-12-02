@@ -13,6 +13,8 @@ export interface Utilisateur {
   description?: string;
   /** Photo de profil (petite image JPEG en data URL). */
   photo?: string;
+  /** Peut supprimer des clients de la liste (le patron le peut toujours). */
+  gereClients?: boolean;
   /** Faux quand le patron a retiré la personne de l'équipe (ses saisies restent). */
   actif?: boolean;
 }

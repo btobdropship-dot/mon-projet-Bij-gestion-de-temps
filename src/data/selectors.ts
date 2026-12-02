@@ -85,6 +85,10 @@ export function listesAtelier(base: Base) {
 // ---------- Droits ----------
 
 /** Seul l'auteur modifie sa fiche. */
+/** Supprimer des clients : le patron, et les membres qu'il a autorisés (Baptiste par défaut). */
+export const peutGererClients = (u: Utilisateur) =>
+  u.actif !== false && (u.role === 'patron' || (u.gereClients ?? u.id === 'baptiste'));
+
 export const peutModifier = (b: Bijou, moi: Utilisateur) => b.auteurId === moi.id;
 /** Tout le monde (patron compris) peut supprimer une fiche, en cours ou terminée. */
 export const peutSupprimer = (moi: Utilisateur) => moi.actif !== false;

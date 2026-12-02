@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../data/store';
-import { fichesDuBijoutier, photoPrincipale } from '../data/selectors';
+import { fichesDuBijoutier, photoPrincipale, peutGererClients } from '../data/selectors';
 import type { Role, Utilisateur } from '../data/types';
 import { fmtDuree, isoJour } from '../lib/format';
 import { Avatar, Dialogue, ecranTactile } from '../components/Bits';
@@ -172,7 +172,7 @@ function PhotoProfil({ u, taille, modifiable, onChange }: { u: Utilisateur; tail
 /** Page d'un membre ; chacun peut modifier la sienne. */
 export function PageMembre({ ordinateur }: { ordinateur?: boolean }) {
   const { id = '' } = useParams();
-  const { base, moi, modifierProfil, activerMembre } = useStore();
+  const { base, moi, modifierProfil, activerMembre, autoriserClients } = useStore();
   const agir = useAction();
   const nav = useNavigate();
   const u = base.utilisateurs.find((x) => x.id === id);
@@ -260,6 +260,17 @@ export function PageMembre({ ordinateur }: { ordinateur?: boolean }) {
         </section>
       )}
 
+      {moi.role === 'patron' && !soi && u.role !== 'patron' && (
+        <div className="groupe">
+          <label className="groupe-ligne" style={{ cursor: 'pointer' }}>
+            <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              <span style={{ fontSize: 15 }}>Peut supprimer des clients</span>
+              <span style={{ fontSize: 12, color: 'var(--gris)' }}>Dans son menu : Clients</span>
+            </span>
+            <input type="checkbox" className="interrupteur" checked={peutGererClients(u)} onChange={(e) => agir(() => autoriserClients(u.id, e.target.checked))} />
+          </label>
+        </div>
+      )}
       {moi.role === 'patron' && !soi && (
         <button
           className="btn-danger-text"
