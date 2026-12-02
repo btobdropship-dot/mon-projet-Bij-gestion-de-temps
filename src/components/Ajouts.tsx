@@ -4,7 +4,7 @@ import type { Metal, TypeMetal } from '../data/types';
 import { fmtPoids, METAUX, parseDecimal } from '../lib/format';
 import { metauxDe } from '../data/selectors';
 import { totauxMetaux } from './TotalMetaux';
-import { Dialogue } from './Bits';
+import { Dialogue, ecranTactile } from './Bits';
 import { PhotoBouton } from './PhotoBouton';
 import { useAction } from './Toast';
 
@@ -35,7 +35,7 @@ export function AjoutMetal({ bijouId, onClose }: { bijouId: string; onClose: () 
             </select>
           </label>
           <label className="field bold" style={{ flex: 1 }}>Poids (g)
-            <input className="input" inputMode="decimal" placeholder="0,00" value={poids} onChange={(e) => setPoids(e.target.value)} autoFocus />
+            <input className="input" inputMode="decimal" placeholder="0,00" value={poids} onChange={(e) => setPoids(e.target.value)} autoFocus={!ecranTactile()} />
           </label>
         </div>
         <label className="field bold">Précision <span style={{ fontWeight: 400 }}>· facultatif</span>
@@ -92,7 +92,7 @@ export function AjoutPierre({ bijouId, onClose }: { bijouId: string; onClose: ()
         }}
       >
         <label className="field bold">Pierre
-          <input className="input" list="oj-pierres" placeholder="Ex. : Diamant rond brillant" value={type} onChange={(e) => setType(e.target.value)} autoFocus />
+          <input className="input" list="oj-pierres" placeholder="Ex. : Diamant rond brillant" value={type} onChange={(e) => setType(e.target.value)} autoFocus={!ecranTactile()} />
           <datalist id="oj-pierres">
             {['Diamant rond brillant', 'Diamants ronds', 'Saphir', 'Rubis', 'Émeraude', 'Perle de culture', 'Tourmaline', 'Topaze'].map((p) => <option key={p} value={p} />)}
           </datalist>

@@ -609,3 +609,15 @@ a.groupe-ligne:active, button.groupe-ligne:active { background: rgba(26, 20, 22,
 
 /* Encadré « Poids total » des métaux */
 .total-metaux { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--sable-clair); border: .5px solid var(--filet); }
+
+/* Feuille ouverte : la page derrière ne bouge plus */
+html[data-feuilles], html[data-feuilles] body { overflow: hidden; overscroll-behavior: none; }
+.overlay .dialog { max-height: calc(100% - 10px); overscroll-behavior: contain; }
+@media (min-width: 960px) { .overlay .dialog { max-height: calc(100% - 48px); } }
+
+/* Choix du client : une pastille par client */
+.choix-clients { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px 14px; }
+.choix-client { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--filet); background: var(--ivoire); font-size: 15px; color: var(--noir); transition: background-color 160ms ease, color 160ms ease, transform 160ms var(--ressort); }
+.choix-client:active { transform: scale(.96); }
+.choix-client[aria-checked='true'] { background: var(--bordeaux); border-color: var(--bordeaux); color: #fff; font-weight: 600; }
+.choix-client.ajout { border-style: dashed; color: var(--bordeaux); background: transparent; }

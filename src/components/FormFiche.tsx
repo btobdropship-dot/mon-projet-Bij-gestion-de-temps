@@ -3,7 +3,7 @@ import { chercherTypes, familleDe, FAMILLES, typeBijou, typeDepuisNom } from '..
 import { useStore, type NouveauBijou } from '../data/store';
 import type { TypeTravail } from '../data/types';
 import { TRAVAUX } from '../lib/format';
-import { Dialogue } from './Bits';
+import { Dialogue, ecranTactile } from './Bits';
 import { ICoche, IDescendre, IRecherche } from './Icons';
 import { JewelArt } from './JewelArt';
 import { CouleurFiche } from './CouleurFiche';
@@ -51,7 +51,7 @@ export function ChoixType({ valeur, onChange, auto = false }: { valeur: string; 
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, padding: '0 12px', borderBottom: '1px solid var(--filet)', color: 'var(--gris)' }}>
             <IRecherche size={17} />
             <span className="sr">Rechercher un type de bijou</span>
-            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher : diadème, chevalière…" style={{ border: 0, outline: 0, background: 'transparent', fontSize: 16, flex: 1, minWidth: 0, color: 'var(--noir)', minHeight: 44 }} />
+            <input autoFocus={!ecranTactile()} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher : diadème, chevalière…" style={{ border: 0, outline: 0, background: 'transparent', fontSize: 16, flex: 1, minWidth: 0, color: 'var(--noir)', minHeight: 44 }} />
           </label>
           <div className="liste-types-defile" role="listbox" aria-labelledby="type-bijou-label">
             {familles.map((f) => (
@@ -79,47 +79,45 @@ export function ChoixType({ valeur, onChange, auto = false }: { valeur: string; 
   );
 }
 
-/** Choix du client dans la liste de l'atelier, avec ajout d'un nouveau client. */
-function ChoixClient({ valeur, onChange }: { valeur: string; onChange: (c: string) => void }) {
-  const { base, ajouterClient } = useStore();
-  const [nouveau, setNouveau] = useState(false);
-  const [nom, setNom] = useState('');
-  const liste = base.clients.includes(valeur) || !valeur ? base.clients : [...base.clients, valeur];
-  if (nouveau) {
-    const valider = () => {
-      if (!nom.trim()) return;
-      try {
-        ajouterClient(nom);
-      } catch {
-        /* déjà dans la liste */
-      }
-      onChange(nom.trim());
-      setNouveau(false);
-      setNom('');
-    };
-    return (
-      <div className="groupe-ligne">
-        <label className="etiquette" htmlFor="client-nouveau">Nouveau client</label>
-        <input id="client-nouveau" className="input" autoFocus value={nom} onChange={(e) => setNom(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), valider())} placeholder="Nom" />
-        <button type="button" className="btn-text" style={{ minHeight: 40 }} disabled={!nom.trim()} onClick={valider}>OK</button>
-      </div>
-    );
-  }
+/**
+ * Choix du client : une pastille par client de l'atelier, un seul toucher.
+ * « + Nouveau » ouvre un champ ; le nom tapé compte tout de suite (pas besoin de valider),
+ * et un nom déjà connu (« belfont ») reprend le client existant (« Belfont »).
+ */
+function ChoixClient({ valeur, onChange, nouveau, setNouveau }: { valeur: string; onChange: (c: string) => void; nouveau: boolean; setNouveau: (v: boolean) => void }) {
+  const { base } = useStore();
+  const connu = (n: string) => base.clients.find((c) => c.toLowerCase() === n.trim().toLowerCase());
+  // Client d'une ancienne fiche qui n'est plus dans la liste : on le garde affiché.
+  const liste = !valeur || nouveau || connu(valeur) ? base.clients : [...base.clients, valeur];
   return (
-    <label className="groupe-ligne">
-      <span className="etiquette">Client</span>
-      <select
-        className="input"
-        required
-        aria-label="Client"
-        value={valeur}
-        onChange={(e) => (e.target.value === '__nouveau' ? setNouveau(true) : onChange(e.target.value))}
-      >
-        <option value="" disabled>Choisir</option>
-        {liste.map((c) => <option key={c} value={c}>{c}</option>)}
-        <option value="__nouveau">+ Nouveau client…</option>
-      </select>
-    </label>
+    <div className="groupe-ligne colonne" style={{ padding: 0 }}>
+      <span id="client-label" className="etiquette" style={{ padding: '10px 14px 0' }}>Client</span>
+      {nouveau ? (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 14px 10px' }}>
+          <input
+            id="client-nouveau"
+            className="input"
+            style={{ textAlign: 'left', borderBottom: '1px solid var(--filet)', borderRadius: 0 }}
+            autoFocus
+            aria-label="Nom du nouveau client"
+            value={valeur}
+            onChange={(e) => onChange(e.target.value)}
+            onBlur={() => { const c = connu(valeur); if (c) { onChange(c); setNouveau(false); } }}
+            placeholder="Nom du nouveau client"
+            enterKeyHint="done"
+            autoCapitalize="words"
+          />
+          <button type="button" className="btn-text" style={{ minHeight: 44, color: 'var(--gris)' }} onClick={() => { onChange(''); setNouveau(false); }}>Annuler</button>
+        </div>
+      ) : (
+        <div className="choix-clients" role="radiogroup" aria-labelledby="client-label">
+          {liste.map((c) => (
+            <button type="button" key={c} role="radio" aria-checked={c === valeur} className="choix-client" onClick={() => onChange(c)}>{c}</button>
+          ))}
+          <button type="button" className="choix-client ajout" onClick={() => { onChange(''); setNouveau(true); }}>+ Nouveau</button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -132,6 +130,9 @@ export function FormFiche({ initial, titre, onClose, onValider }: { initial?: No
   // Le dessin suit le nom tant qu'on n'a pas choisi le type à la main.
   const [typeManuel, setTypeManuel] = useState(!!initial);
   const [typeAuto, setTypeAuto] = useState(false);
+  const [clientNouveau, setClientNouveau] = useState(false);
+  const { base, ajouterClient } = useStore();
+  const manque = [!d.nom.trim() && 'le nom', !d.client.trim() && 'le client'].filter(Boolean).join(' et ');
   const set = <K extends keyof NouveauBijou>(k: K, v: NouveauBijou[K]) => setD((x) => ({ ...x, [k]: v }));
   return (
     <Dialogue titre={titre} surtitre="Fiche bijou" onClose={onClose}>
@@ -139,7 +140,11 @@ export function FormFiche({ initial, titre, onClose, onValider }: { initial?: No
         style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
         onSubmit={(e) => {
           e.preventDefault();
-          if (ok) onValider({ ...d, nom: d.nom.trim(), client: d.client.trim(), notes: d.notes.trim(), typePerso: d.typePerso?.trim() || undefined, dateLivraison: d.dateLivraison || undefined });
+          if (!ok) return;
+          // Nouveau client tapé : on l'ajoute à la liste de l'atelier (ou on reprend l'existant, même écrit autrement).
+          const existant = base.clients.find((c) => c.toLowerCase() === d.client.trim().toLowerCase());
+          if (!existant) ajouterClient(d.client);
+          onValider({ ...d, nom: d.nom.trim(), client: existant ?? d.client.trim(), notes: d.notes.trim(), typePerso: d.typePerso?.trim() || undefined, dateLivraison: d.dateLivraison || undefined });
         }}
       >
         <div className="groupe">
@@ -157,7 +162,9 @@ export function FormFiche({ initial, titre, onClose, onValider }: { initial?: No
                 if (!typeManuel) setTypeAuto(!!devine);
               }}
               placeholder="Votre nom pour ce bijou"
-              autoFocus
+              autoFocus={!ecranTactile()}
+              enterKeyHint="next"
+              autoCapitalize="sentences"
             />
           </label>
           {d.forme === 'autre' && (
@@ -166,11 +173,11 @@ export function FormFiche({ initial, titre, onClose, onValider }: { initial?: No
               <input className="input" value={d.typePerso ?? ''} onChange={(e) => set('typePerso', e.target.value)} placeholder="Ex. : bijou de sac" />
             </label>
           )}
+          <ChoixClient valeur={d.client} onChange={(c) => set('client', c)} nouveau={clientNouveau} setNouveau={setClientNouveau} />
         </div>
         <ChoixType valeur={d.forme} auto={typeAuto && !typeManuel} onChange={(id) => { set('forme', id); setTypeManuel(true); }} />
         <CouleurFiche valeur={d.couleur} onChange={(c) => set('couleur', c)} />
         <div className="groupe">
-          <ChoixClient valeur={d.client} onChange={(c) => set('client', c)} />
           <label className="groupe-ligne">
             <span className="etiquette">Référence</span>
             <input className="input" value={d.reference ?? ''} onChange={(e) => set('reference', e.target.value)} placeholder="Automatique" />
@@ -193,6 +200,7 @@ export function FormFiche({ initial, titre, onClose, onValider }: { initial?: No
           </label>
         </div>
         <button className="btn btn-primary btn-lg" type="submit" disabled={!ok}>{initial ? 'Enregistrer' : 'Créer la fiche'}</button>
+        {manque && <p style={{ margin: '-6px 0 0', fontSize: 13, color: 'var(--gris)', textAlign: 'center' }}>Il manque {manque}.</p>}
       </form>
     </Dialogue>
   );

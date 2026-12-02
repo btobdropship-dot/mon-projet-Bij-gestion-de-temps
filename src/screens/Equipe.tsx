@@ -4,7 +4,7 @@ import { useStore } from '../data/store';
 import { fichesDuBijoutier, photoPrincipale } from '../data/selectors';
 import type { Role, Utilisateur } from '../data/types';
 import { fmtDuree, isoJour } from '../lib/format';
-import { Avatar, Dialogue } from '../components/Bits';
+import { Avatar, Dialogue, ecranTactile } from '../components/Bits';
 import { ICrayon, IPlus, ISuivant } from '../components/Icons';
 import { libelleType, Vignette } from '../components/JewelArt';
 import { BottomNav, EnteteRetour } from '../components/Phone';
@@ -117,7 +117,7 @@ function FormMembre({ titre, onClose, onValider }: { titre: string; onClose: () 
         <div className="groupe">
           <label className="groupe-ligne">
             <span className="etiquette">Prénom</span>
-            <input className="input" autoFocus aria-label="Prénom (sert à se connecter)" value={m.prenom} onChange={(e) => setM({ ...m, prenom: e.target.value })} placeholder="Sert à se connecter" />
+            <input className="input" autoFocus={!ecranTactile()} aria-label="Prénom (sert à se connecter)" value={m.prenom} onChange={(e) => setM({ ...m, prenom: e.target.value })} placeholder="Sert à se connecter" />
           </label>
           <label className="groupe-ligne">
             <span className="etiquette">Métier</span>

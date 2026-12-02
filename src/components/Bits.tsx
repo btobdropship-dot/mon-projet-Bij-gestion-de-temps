@@ -53,11 +53,53 @@ export function BarreTemps({ pct, couleur, h = 6 }: { pct: number; couleur: stri
  * (le doigt la tient 1:1 ; l'élan du geste décide si elle se ferme), par la croix ou en touchant le fond.
  * Sur ordinateur : fenêtre centrée qui apparaît en douceur.
  */
+/** Téléphone / tablette : on évite d'ouvrir le clavier tout seul (il fait sauter la feuille sur iPhone). */
+export const ecranTactile = () => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
+
 export function Dialogue({ titre, surtitre, onClose, children }: { titre: string; surtitre?: string; onClose: () => void; children: ReactNode }) {
   const [visible, setVisible] = useState(false);
   const feuille = useRef<HTMLDivElement>(null);
   const geste = useRef<{ y0: number; t: number; pts: { y: number; t: number }[] } | null>(null);
   const fermeture = useRef(false);
+  const voile = useRef<HTMLDivElement>(null);
+
+  // La page derrière ne défile plus tant qu'une feuille est ouverte (compteur : feuilles imbriquées).
+  useEffect(() => {
+    const html = document.documentElement;
+    html.dataset.feuilles = String(Number(html.dataset.feuilles ?? 0) + 1);
+    return () => {
+      const n = Number(html.dataset.feuilles ?? 1) - 1;
+      if (n > 0) html.dataset.feuilles = String(n);
+      else delete html.dataset.feuilles;
+    };
+  }, []);
+
+  // La feuille suit la partie visible de l'écran : quand le clavier s'ouvre, elle remonte au-dessus
+  // au lieu de passer dessous, et le champ touché est ramené au milieu.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const o = voile.current;
+    if (!vv || !o) return;
+    const caler = () => {
+      o.style.top = `${vv.offsetTop}px`;
+      o.style.height = `${vv.height}px`;
+      o.style.bottom = 'auto';
+    };
+    caler();
+    vv.addEventListener('resize', caler);
+    vv.addEventListener('scroll', caler);
+    const auFocus = (e: FocusEvent) => {
+      const t = e.target as HTMLElement;
+      if (!t.matches('input, textarea') || !ecranTactile()) return;
+      setTimeout(() => t.scrollIntoView({ block: 'center', behavior: 'smooth' }), 320);
+    };
+    o.addEventListener('focusin', auFocus);
+    return () => {
+      vv.removeEventListener('resize', caler);
+      vv.removeEventListener('scroll', caler);
+      o.removeEventListener('focusin', auFocus);
+    };
+  }, []);
 
   useEffect(() => {
     const r = requestAnimationFrame(() => setVisible(true));
@@ -114,7 +156,7 @@ export function Dialogue({ titre, surtitre, onClose, children }: { titre: string
 
   // Rendue directement dans la page (portail) : jamais coincée dans un bloc animé.
   return createPortal(
-    <div className={`overlay${visible ? ' visible' : ''}`} role="presentation" onClick={(e) => e.target === e.currentTarget && fermer()}>
+    <div ref={voile} className={`overlay${visible ? ' visible' : ''}`} role="presentation" onClick={(e) => e.target === e.currentTarget && fermer()}>
       <div ref={feuille} className="dialog" role="dialog" aria-modal="true" aria-label={titre}>
         <div className="dialog-tete" onPointerDown={debut} onPointerMove={bouge} onPointerUp={fin} onPointerCancel={fin} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <span className="poignee" aria-hidden="true" />
