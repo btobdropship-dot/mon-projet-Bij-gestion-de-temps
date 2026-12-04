@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useStore } from '../data/store';
-import { metauxDe, photoPrincipale, tempsDe, tempsTotal, utilisateur } from '../data/selectors';
+import { autresResponsables, metauxDe, photoPrincipale, tempsDe, tempsTotal, utilisateur } from '../data/selectors';
 import type { Bijou } from '../data/types';
 import { fmtDuree, fmtJourCourt, livraisonRelative, METAUX, TRAVAUX } from '../lib/format';
 import { PastilleMetal } from './Bits';
@@ -31,9 +31,10 @@ export function CarteBijou({ b, mode, classe = '' }: { b: Bijou; mode: 'mien' | 
   const { base, moi } = useStore();
   const photo = photoPrincipale(base, b.id)?.url;
   const auteur = utilisateur(base, b.auteurId);
+  const avec = autresResponsables(base, b, moi.id).map((u) => u.prenom);
   const sousTitre =
     mode === 'mien'
-      ? `${b.client} · ${libelleType(b)} · ${TRAVAUX[b.typeTravail]}`
+      ? `${avec.length ? `Avec ${avec.join(', ')} · ` : ''}${b.client} · ${libelleType(b)} · ${TRAVAUX[b.typeTravail]}`
       : mode === 'collegue'
         ? `Créé par ${auteur.prenom} · ${b.client}`
         : `${b.client} · ${TRAVAUX[b.typeTravail]} · terminée le ${fmtJourCourt(b.termineLe ?? b.creeLe)}`;

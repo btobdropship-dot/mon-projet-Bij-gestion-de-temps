@@ -16,6 +16,7 @@ import { HeuresDuJour } from '../../components/HeuresDuJour';
 import { useAction } from '../../components/Toast';
 import { MenuFiche } from '../../components/Supprimer';
 import { TotalMetaux } from '../../components/TotalMetaux';
+import { Coresponsables } from '../../components/Coresponsables';
 
 export default function Fiche() {
   const { id = '' } = useParams();
@@ -32,7 +33,9 @@ export default function Fiche() {
     );
   }
   const auteur = utilisateur(base, b.auteurId);
-  const estAuteur = peutModifier(b, moi);
+  // L'auteur, ou un collègue qui a ajouté la fiche à ses fiches (« + Mes fiches »).
+  const gere = peutModifier(b, moi);
+  const estAuteur = b.auteurId === moi.id;
   const ajout = peutAjouter(b, moi);
   const fini = b.statut === 'termine';
   const temps = tempsParPersonne(base, b.id);
@@ -40,7 +43,9 @@ export default function Fiche() {
   const avant = photoPrincipale(base, b.id, 'avant');
   const apres = photoPrincipale(base, b.id, 'apres');
   const toutes = photosDe(base, b.id);
-  const mesPointages = pointagesDe(base, b.id).filter((p) => p.utilisateurId === moi.id).sort((a, c) => c.date.localeCompare(a.date));
+  // Ses heures, plus celles des autres responsables quand on gère la fiche (on peut les retirer).
+  const mesPointages = pointagesDe(base, b.id).filter((p) => peutRetirer(b, p.utilisateurId, moi)).sort((a, c) => c.date.localeCompare(a.date));
+  const seulementMoi = mesPointages.every((p) => p.utilisateurId === moi.id);
   const autres = temps.filter((t) => !t.auteur).map((t) => t.u.prenom);
 
   return (
@@ -52,7 +57,7 @@ export default function Fiche() {
           droite={
             <>
               <span className={`pill ${fini ? 'pill-fin' : 'pill-cours'}`}>{fini ? 'Terminée' : 'En cours'}</span>
-              <MenuFiche b={b} peutModifier={estAuteur && !fini} onModifier={() => setDlg('modifier')} />
+              <MenuFiche b={b} peutModifier={gere && !fini} onModifier={() => setDlg('modifier')} />
             </>
           }
         />
@@ -61,9 +66,11 @@ export default function Fiche() {
           <span className="eyebrow">{b.reference} · {libelleType(b)} · {TRAVAUX[b.typeTravail]}</span>
           <h1 className="h1" style={{ fontSize: 36 }}>{b.nom}</h1>
           <span style={{ fontSize: 13, color: 'var(--gris)' }}>
-            {b.client}{b.dateLivraison ? ` · ${texteLivraison(b.dateLivraison)}` : ''}{!estAuteur ? ` · fiche de ${auteur.prenom}` : ''}
+            {b.client}{b.dateLivraison ? ` · ${texteLivraison(b.dateLivraison)}` : ''}{!gere ? ` · fiche de ${auteur.prenom}` : ''}
           </span>
         </div>
+
+        <div className="oj-rise oj-d1"><Coresponsables b={b} /></div>
 
         <div className="oj-rise oj-d2" style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 10 }}>
           {([['avant', avant], ['apres', apres]] as const).map(([m, ph]) => (
@@ -118,11 +125,11 @@ export default function Fiche() {
           </div>
           {mesPointages.length > 0 && !fini && (
             <details>
-              <summary style={{ fontSize: 13, fontWeight: 600, color: 'var(--bordeaux)', cursor: 'pointer', minHeight: 32 }}>Mes heures ({mesPointages.length})</summary>
+              <summary style={{ fontSize: 13, fontWeight: 600, color: 'var(--bordeaux)', cursor: 'pointer', minHeight: 32 }}>{seulementMoi ? 'Mes heures' : 'Détail des heures'} ({mesPointages.length})</summary>
               <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {mesPointages.map((p) => (
                   <li key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
-                    <span style={{ flex: 1 }}>{fmtJourSemaine(p.date)}{p.note ? ` · ${p.note}` : ''}</span>
+                    <span style={{ flex: 1 }}>{p.utilisateurId !== moi.id ? `${utilisateur(base, p.utilisateurId).prenom} · ` : ''}{fmtJourSemaine(p.date)}{p.note ? ` · ${p.note}` : ''}</span>
                     <strong>{fmtDuree(p.minutes)}</strong>
                     <button className="mini-x" aria-label={`Retirer ${fmtDuree(p.minutes)} du ${fmtJourSemaine(p.date)}`} onClick={() => agir(() => retirer('pointages', p.id), 'Pointage retiré')}><ICorbeille size={15} /></button>
                   </li>
@@ -139,7 +146,7 @@ export default function Fiche() {
           </div>
           {metauxDe(base, b.id).map((m) => (
             <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 14, gap: 8 }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1 }}><PastilleMetal type={m.type} size={10} />{METAUX[m.type].label}{m.precision ? ` · ${m.precision}` : ''}</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1 }}><PastilleMetal type={m.type} size={10} />{METAUX[m.type].label}{m.precision ? ` · ${m.precision}` : ''}{gere && m.ajoutePar !== moi.id ? ` · ${utilisateur(base, m.ajoutePar).prenom}` : ''}</span>
               <strong>{fmtPoids(m.poidsFinalGrammes)}</strong>
               {peutRetirer(b, m.ajoutePar, moi) && <button className="mini-x" aria-label="Retirer ce métal" onClick={() => agir(() => retirer('metaux', m.id))}><IFermer size={14} /></button>}
             </div>
@@ -170,8 +177,10 @@ export default function Fiche() {
         <p className="oj-rise oj-d5" style={{ margin: 0, display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 12, lineHeight: 1.45, color: 'var(--gris)' }}>
           <IEquipe size={16} style={{ color: 'var(--or-fonce)', flexShrink: 0, marginTop: 1 }} />
           {estAuteur
-              ? `Vous avez créé cette fiche. ${autres.length ? autres.join(' et ') + (autres.length > 1 ? ' peuvent' : ' peut') : 'Vos collègues peuvent'} y ajouter leurs heures, un poids et des photos, sans rien supprimer.`
-              : `Fiche de ${auteur.prenom} : vous pouvez ajouter vos heures, un poids et des photos. Vous pouvez aussi la marquer terminée ; seule la personne qui l’a créée peut la modifier.`}
+              ? `Vous avez créé cette fiche. ${autres.length ? autres.join(' et ') + (autres.length > 1 ? ' peuvent' : ' peut') : 'Vos collègues peuvent'} y ajouter leurs heures, un poids et des photos ; avec « + Mes fiches », ils peuvent aussi la gérer comme vous.`
+              : gere
+                ? `Fiche de ${auteur.prenom}, dans vos fiches : vous la gérez comme ${auteur.prenom}. Le menu « … » permet de la retirer de vos fiches ; ce que vous avez saisi reste.`
+                : `Fiche de ${auteur.prenom} : vous pouvez ajouter vos heures, un poids et des photos, et la marquer terminée. Pour la modifier, ajoutez-la à vos fiches avec « + Mes fiches ».`}
         </p>
       </div>
 
@@ -183,8 +192,8 @@ export default function Fiche() {
         )}
         {(
           <button
-            className={`btn ${fini || !estAuteur ? 'btn-outline' : 'btn-primary btn-lg'}`}
-            style={fini || !estAuteur ? { borderColor: fini ? 'var(--filet-fort)' : undefined, minHeight: 46 } : undefined}
+            className={`btn ${fini || !gere ? 'btn-outline' : 'btn-primary btn-lg'}`}
+            style={fini || !gere ? { borderColor: fini ? 'var(--filet-fort)' : undefined, minHeight: 46 } : undefined}
             onClick={() => agir(() => (fini ? rouvrir(b.id) : terminer(b.id)), fini ? 'Fiche rouverte' : 'Fiche terminée — visible par le patron')}
           >
             {fini ? 'Rouvrir la fiche' : 'Marquer comme terminée'}

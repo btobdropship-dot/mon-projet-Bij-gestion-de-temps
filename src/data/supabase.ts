@@ -55,6 +55,7 @@ const versBijou = (r: Ligne): Bijou => ({
   id: r.id as string, reference: r.reference as string, nom: r.nom as string, client: r.client as string,
   typeTravail: r.type_travail as Bijou['typeTravail'], forme: r.forme as string, typePerso: ou(r.type_perso as string), couleur: ou(r.couleur as string),
   dateLivraison: ou(r.date_livraison as string), statut: r.statut as Bijou['statut'], auteurId: r.auteur_id as string,
+  coAuteurs: Array.isArray(r.co_auteurs) ? (r.co_auteurs as string[]) : [],
   creeLe: r.cree_le as string, termineLe: ou(r.termine_le as string), vuLe: ou(r.vu_le as string), notes: (r.notes as string) ?? '',
 });
 const versPointage = (r: Ligne): Pointage => ({ id: r.id as string, bijouId: r.bijou_id as string, utilisateurId: r.utilisateur_id as string, date: r.date as string, minutes: r.minutes as number, note: ou(r.note as string) });
@@ -167,6 +168,10 @@ async function envoyer(avant: Base, apres: Base, moiId: string) {
       await ok(sb().from('bijoux').insert({ ...ligneBijou(b), cree_le: b.creeLe }));
       continue;
     }
+    // Rejoindre / quitter la fiche d'abord : la modification qui suit peut en dépendre.
+    const dedans = (x: Bijou) => (x.coAuteurs ?? []).includes(moiId);
+    if (dedans(b) && !dedans(v)) await ok(sb().rpc('rejoindre_fiche', { b: b.id }));
+    if (!dedans(b) && dedans(v)) await ok(sb().rpc('quitter_fiche', { b: b.id }));
     if (!pareil(ligneBijou(b), ligneBijou(v))) await ok(sb().from('bijoux').update(ligneBijou(b)).eq('id', b.id));
     if (b.statut !== v.statut) await ok(sb().rpc('changer_statut', { b: b.id, s: b.statut }));
     if (!!b.vuLe !== !!v.vuLe && b.statut === 'termine') await ok(sb().rpc('cocher_vu', { b: b.id, vu: !!b.vuLe }));

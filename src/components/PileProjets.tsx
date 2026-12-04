@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { familleDe } from '../data/catalogue';
 import { useStore } from '../data/store';
-import { peutAjouter, photoPrincipale, photosDe, tempsDe, tempsTotal, utilisateur } from '../data/selectors';
+import { autresResponsables, estResponsable, peutAjouter, photoPrincipale, photosDe, tempsDe, tempsTotal, utilisateur } from '../data/selectors';
 import { HeuresDuJour } from './HeuresDuJour';
 import type { Bijou } from '../data/types';
 import { fmtDuree, fmtJourSemaine, TRAVAUX } from '../lib/format';
@@ -56,7 +56,11 @@ function Dossier({ b, rang, ouvert, onChoisir }: { b: Bijou; rang: number; ouver
   const [zoom, setZoom] = useState(false);
   const total = tempsTotal(base, b.id);
   const mien = tempsDe(base, b.id, moi.id);
-  const auteur = b.auteurId === moi.id ? null : utilisateur(base, b.auteurId).prenom;
+  // « Fiche de Nico » si on y a seulement travaillé ; « Avec Nico » si on la gère ensemble (« + Mes fiches »).
+  const autres = autresResponsables(base, b, moi.id).map((u) => u.prenom);
+  const mention = !estResponsable(b, moi.id)
+    ? `Fiche de ${utilisateur(base, b.auteurId).prenom} · `
+    : autres.length ? `Avec ${autres.join(', ')} · ` : '';
 
   return (
     <div role="listitem" className={`dossier${ouvert ? ' ouvert' : ''}${estSombre(b.couleur) ? ' sombre' : estMoyen(b.couleur) ? ' moyen' : ''}`} style={{ zIndex: rang + 1, ['--teinte' as string]: b.couleur || f.fond, ['--trait' as string]: f.trait }}>
@@ -64,7 +68,7 @@ function Dossier({ b, rang, ouvert, onChoisir }: { b: Bijou; rang: number; ouver
         <Vignette forme={b.forme} fond={b.couleur} photo={photo} size={38} radius={11} art={26} />
         <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
           <span className="serif dossier-nom">{b.nom}</span>
-          <span className="dossier-sous">{auteur ? `Fiche de ${auteur} · ` : ''}{b.client}</span>
+          <span className="dossier-sous">{mention}{b.client}</span>
         </span>
         <span className="dossier-heures">{fmtDuree(total)}</span>
       </button>

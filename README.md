@@ -26,6 +26,7 @@ La mise en page bascule automatiquement selon la largeur de l'écran ; le patron
 ## Droits
 
 - Seul **l'auteur** d'une fiche la modifie ; tout membre peut la terminer, la rouvrir ou la supprimer.
+- **« + Mes fiches »** : un collègue qui travaille sur la fiche en cours d'un autre peut l'ajouter à ses fiches. Il devient co-responsable (mêmes droits que l'auteur, y compris retirer les saisies des autres responsables). Il peut ensuite la « Retirer de mes fiches » : ce qu'il a saisi ou modifié reste. Sur une base Supabase déjà en place, exécuter une fois `supabase/co-responsables.sql`.
 - Les **collègues** ajoutent seulement (heures, poids de métal, pierre, photos) sur une fiche **en cours**, et ne peuvent retirer que leurs propres saisies.
 - Le **patron** consulte tout, coche les fiches terminées, gère l'équipe ; lui et les membres autorisés suppriment des clients.
 

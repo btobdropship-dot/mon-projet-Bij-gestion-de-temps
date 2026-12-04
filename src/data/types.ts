@@ -39,6 +39,8 @@ export interface Bijou {
   dateLivraison?: string; // ISO date, facultative
   statut: Statut;
   auteurId: string;
+  /** Collègues qui ont ajouté la fiche à leurs fiches (« + Mes fiches ») : mêmes droits que l'auteur. */
+  coAuteurs?: string[];
   creeLe: string; // ISO datetime
   termineLe?: string;
   /** Coché par le patron quand il a pris les informations de la fiche terminée. */

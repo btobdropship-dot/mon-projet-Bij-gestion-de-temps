@@ -648,3 +648,16 @@ html[data-feuilles], html[data-feuilles] body { overflow: hidden; overscroll-beh
 .visionneuse-points span { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .3); transition: background-color 200ms ease; }
 .visionneuse-points span.actif { background: #fff; }
 @media (prefers-reduced-motion: reduce) { .visionneuse, .visionneuse-page img { transition: none; transform: none; } }
+
+/* « + Mes fiches » : rejoindre la fiche d'un collègue */
+.encadre-rejoindre { display: flex; align-items: center; gap: 12px; background: var(--papier); border: 1px solid var(--filet); border-radius: 16px; padding: 10px 10px 10px 14px; }
+.encadre-rejoindre p { margin: 0; flex: 1; min-width: 0; font-size: 13px; line-height: 1.4; color: var(--gris); }
+.encadre-rejoindre strong { color: var(--noir); font-weight: 600; }
+.btn-rejoindre { position: relative; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--bordeaux); color: var(--papier); font: 600 14px var(--sans); white-space: nowrap; cursor: pointer; transition: transform 200ms var(--ease), background 200ms var(--ease); }
+.btn-rejoindre:hover { background: var(--bordeaux-profond); }
+.btn-rejoindre:active { transform: scale(.96); }
+.btn-rejoindre:focus-visible { outline: 2px solid var(--or); outline-offset: 3px; }
+.btn-rejoindre::after { content: ''; position: absolute; inset: -5px; border-radius: 999px; border: 2px solid var(--or); opacity: 0; animation: oj-appel 2.2s var(--ease) 0.8s 3; pointer-events: none; }
+@keyframes oj-appel { from { opacity: .9; transform: scale(.92); } to { opacity: 0; transform: scale(1.14); } }
+@media (prefers-reduced-motion: reduce) { .btn-rejoindre::after { animation: none; } }
+.ligne-responsables { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--gris); }

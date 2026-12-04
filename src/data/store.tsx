@@ -7,7 +7,7 @@ import { normaliser } from './catalogue';
 import { demarrerSynchro, type EtatSynchro, type Synchro } from './sync';
 import { baseVide, demarrerSupabase, seConnecter, supabaseActif } from './supabase';
 import { ANCIENNES_TEINTES, couleurSuivante } from '../lib/couleurs';
-import { bijou as trouverBijou, peutAjouter, peutGererClients, peutModifier, peutRetirer, peutSupprimer, peutTerminer, utilisateur } from './selectors';
+import { bijou as trouverBijou, peutAjouter, peutGererClients, peutModifier, peutQuitter, peutRejoindre, peutRetirer, peutSupprimer, peutTerminer, utilisateur } from './selectors';
 import type { Base, Bijou, Journal, Metal, Photo, Pierre, Pointage, TypeMetal, Utilisateur } from './types';
 
 const CLE_BASE = 'oj-base';
@@ -53,6 +53,10 @@ interface Store {
   creerBijou: (d: NouveauBijou) => string;
   modifierBijou: (id: string, patch: Partial<NouveauBijou>) => void;
   supprimerBijou: (id: string) => void;
+  /** « + Mes fiches » : rejoindre la fiche d'un collègue pour la gérer comme lui. */
+  rejoindre: (id: string) => void;
+  /** « Retirer de mes fiches » : ce qu'on a saisi ou modifié reste sur la fiche. */
+  quitter: (id: string) => void;
   terminer: (id: string) => void;
   rouvrir: (id: string) => void;
   cocherVu: (id: string, vu: boolean) => void;
@@ -303,7 +307,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return id;
     },
     modifierBijou: (id, patch) => {
-      exiger(peutModifier(fiche(id), moiCourant()), 'Seul l’auteur peut modifier cette fiche.');
+      exiger(peutModifier(fiche(id), moiCourant()), 'Ajoutez d’abord cette fiche à vos fiches (« + Mes fiches ») pour la modifier.');
       const ref = patch.reference?.trim();
       exiger(!ref || refLibre(baseRef.current, ref, id), `La référence ${ref} existe déjà.`);
       if (!ref) delete patch.reference;
@@ -324,6 +328,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         pierres: b.pierres.filter((x) => x.bijouId !== id),
         photos: b.photos.filter((x) => x.bijouId !== id),
         journal: b.journal.filter((x) => x.bijouId !== id),
+      }));
+    },
+    rejoindre: (id) => {
+      exiger(peutRejoindre(fiche(id), moiCourant()), 'Cette fiche est déjà dans vos fiches, ou elle est terminée.');
+      maj((b) => ({
+        ...b,
+        bijoux: b.bijoux.map((x) => (x.id === id ? { ...x, coAuteurs: [...(x.coAuteurs ?? []), moiId] } : x)),
+        journal: [...b.journal, journal(id, 'a rejoint la fiche')],
+      }));
+    },
+    quitter: (id) => {
+      exiger(peutQuitter(fiche(id), moiCourant()), 'Seuls les collègues qui ont rejoint la fiche peuvent s’en retirer.');
+      maj((b) => ({
+        ...b,
+        bijoux: b.bijoux.map((x) => (x.id === id ? { ...x, coAuteurs: (x.coAuteurs ?? []).filter((c) => c !== moiId) } : x)),
+        journal: [...b.journal, journal(id, 's’est retiré de la fiche')],
       }));
     },
     terminer: (id) => {
@@ -409,7 +429,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const ligne = (baseRef.current[table] as (Pointage | Metal | Pierre | Photo)[]).find((x) => x.id === id);
       if (!ligne) return;
       const auteur = 'utilisateurId' in ligne ? ligne.utilisateurId : ligne.ajoutePar;
-      exiger(peutRetirer(fiche(ligne.bijouId), auteur, moiCourant()), 'Vous ne pouvez retirer que vos propres saisies.');
+      exiger(peutRetirer(fiche(ligne.bijouId), auteur, moiCourant()), 'Vous ne pouvez pas retirer cette saisie.');
       maj((b) => ({ ...b, [table]: (b[table] as { id: string }[]).filter((x) => x.id !== id) }));
     },
     ajouterClient: (nom) => {

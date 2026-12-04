@@ -65,12 +65,20 @@ export const aContribue = (base: Base, bijouId: string, utilisateurId: string) =
 const parLivraison = (a: Bijou, b: Bijou) => b.creeLe.localeCompare(a.creeLe);
 const parFin = (a: Bijou, b: Bijou) => (b.termineLe ?? '').localeCompare(a.termineLe ?? '');
 
+/** Auteur ou collègue qui a ajouté la fiche à ses fiches : gère la fiche comme l'auteur. */
+export const estResponsable = (b: Bijou, utilisateurId: string) =>
+  b.auteurId === utilisateurId || (b.coAuteurs ?? []).includes(utilisateurId);
+
+/** Les autres responsables de la fiche (pour « avec Nico »). */
+export const autresResponsables = (base: Base, b: Bijou, moiId: string): Utilisateur[] =>
+  [b.auteurId, ...(b.coAuteurs ?? [])].filter((id) => id !== moiId).map((id) => utilisateur(base, id));
+
 export function listesEmploye(base: Base, moiId: string) {
   return {
-    enCours: base.bijoux.filter((b) => b.statut === 'en_cours' && b.auteurId === moiId).sort(parLivraison),
-    collegues: base.bijoux.filter((b) => b.statut === 'en_cours' && b.auteurId !== moiId).sort(parLivraison),
+    enCours: base.bijoux.filter((b) => b.statut === 'en_cours' && estResponsable(b, moiId)).sort(parLivraison),
+    collegues: base.bijoux.filter((b) => b.statut === 'en_cours' && !estResponsable(b, moiId)).sort(parLivraison),
     termines: base.bijoux
-      .filter((b) => b.statut === 'termine' && (b.auteurId === moiId || aContribue(base, b.id, moiId)))
+      .filter((b) => b.statut === 'termine' && (estResponsable(b, moiId) || aContribue(base, b.id, moiId)))
       .sort(parFin),
   };
 }
@@ -84,35 +92,42 @@ export function listesAtelier(base: Base) {
 
 // ---------- Droits ----------
 
-/** Seul l'auteur modifie sa fiche. */
 /** Supprimer des clients : le patron, et les membres qu'il a autorisés (Baptiste par défaut). */
 export const peutGererClients = (u: Utilisateur) =>
   u.actif !== false && (u.role === 'patron' || (u.gereClients ?? u.id === 'baptiste'));
 
-export const peutModifier = (b: Bijou, moi: Utilisateur) => b.auteurId === moi.id;
+/** L'auteur et les collègues qui ont ajouté la fiche à leurs fiches la modifient. */
+export const peutModifier = (b: Bijou, moi: Utilisateur) => moi.actif !== false && estResponsable(b, moi.id);
+/** « + Mes fiches » : sur la fiche en cours d'un collègue, quand on n'en est pas déjà responsable. */
+export const peutRejoindre = (b: Bijou, moi: Utilisateur) => moi.actif !== false && b.statut === 'en_cours' && !estResponsable(b, moi.id);
+/** « Retirer de mes fiches » : les co-responsables seulement (l'auteur reste toujours sur sa fiche). */
+export const peutQuitter = (b: Bijou, moi: Utilisateur) => (b.coAuteurs ?? []).includes(moi.id);
 /** Tout le monde (patron compris) peut supprimer une fiche, en cours ou terminée. */
 export const peutSupprimer = (moi: Utilisateur) => moi.actif !== false;
 /** Tout le monde (patron compris) peut terminer une fiche ou la rouvrir. */
 export const peutTerminer = (moi: Utilisateur) => moi.actif !== false;
 /** Tout employé peut ajouter du temps, un poids, une pierre ou des photos à une fiche en cours. */
 export const peutAjouter = (b: Bijou, moi: Utilisateur) => moi.actif !== false && b.statut === 'en_cours';
-/** On ne supprime que ce qu'on a saisi soi-même, sur une fiche en cours. */
+/**
+ * Sur une fiche en cours, on retire ses propres saisies. Les responsables de la fiche (auteur et co-responsables)
+ * retirent aussi celles des autres responsables ; les saisies des simples collègues restent protégées.
+ */
 export const peutRetirer = (b: Bijou, ajoutePar: string, moi: Utilisateur) =>
-  b.statut === 'en_cours' && ajoutePar === moi.id;
+  b.statut === 'en_cours' && moi.actif !== false && (ajoutePar === moi.id || (estResponsable(b, moi.id) && estResponsable(b, ajoutePar)));
 
 /** Les fiches du bijoutier : ses projets en cours (les siennes + celles où il a travaillé), puis celles qu'il a terminées. */
 export function fichesDuBijoutier(base: Base, moiId: string) {
   return {
     enCours: base.bijoux
-      .filter((b) => b.statut === 'en_cours' && (b.auteurId === moiId || aContribue(base, b.id, moiId)))
+      .filter((b) => b.statut === 'en_cours' && (estResponsable(b, moiId) || aContribue(base, b.id, moiId)))
       .sort(parLivraison),
-    terminees: base.bijoux.filter((b) => b.statut === 'termine' && b.auteurId === moiId).sort(parFin),
+    terminees: base.bijoux.filter((b) => b.statut === 'termine' && estResponsable(b, moiId)).sort(parFin),
   };
 }
 
 /** Onglet Atelier : les fiches des collègues. */
 export function fichesAtelier(base: Base, moiId: string) {
-  const autres = base.bijoux.filter((b) => b.auteurId !== moiId);
+  const autres = base.bijoux.filter((b) => !estResponsable(b, moiId));
   return {
     enCours: autres.filter((b) => b.statut === 'en_cours').sort(parLivraison),
     terminees: autres.filter((b) => b.statut === 'termine').sort(parFin),

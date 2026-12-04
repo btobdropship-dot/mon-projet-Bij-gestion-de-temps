@@ -16,6 +16,9 @@ Quand le bijou est fini, le patron voit la fiche terminée et la coche quand il 
 - Clients : tout le monde en ajoute (en créant une fiche) ; seuls le patron et les membres qu'il autorise (Baptiste par défaut) en suppriment, depuis le menu du profil → « Clients ».
 - Connexion à chaque ouverture de l'appli en tapant son prénom (pas de mot de passe). Chacun modifie sa propre page (photo de profil, prénom, métier, couleur, présentation).
 - Règle clé : seul **l'auteur** d'une fiche peut la modifier ; tout membre de l'atelier peut la marquer terminée, la rouvrir ou la supprimer (en cours ou terminée, bouton « … » en haut de la fiche).
+  **« + Mes fiches »** : sur la fiche en cours d'un collègue, un membre peut l'ajouter à ses fiches (sans accord de l'auteur, à plusieurs si besoin).
+  Il devient co-responsable : mêmes droits que l'auteur (modifier la fiche, retirer les saisies de l'auteur et des autres co-responsables),
+  la fiche apparaît dans ses « En cours » avec « Avec Nico ». « Retirer de mes fiches » (menu « … ») : ce qu'il a saisi ou modifié reste ; l'auteur ne peut pas se retirer.
   Les **collègues** peuvent seulement **ajouter** sur la fiche d'un autre : leurs heures, un poids de métal, des photos.
   Ils ne peuvent rien modifier ni supprimer de ce qu'un autre a saisi.
 

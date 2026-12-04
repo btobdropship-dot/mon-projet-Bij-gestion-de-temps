@@ -67,6 +67,9 @@ function bijouOk(x: unknown): Bijou | null {
     dateLivraison: dateOpt(x.dateLivraison),
     statut,
     auteurId: x.auteurId as string,
+    coAuteurs: Array.isArray(x.coAuteurs)
+      ? [...new Set(x.coAuteurs.filter((c): c is string => !!id(c) && c !== x.auteurId))].slice(0, 20)
+      : undefined,
     creeLe,
     termineLe: statut === 'termine' ? dateOpt(x.termineLe) : undefined,
     vuLe: statut === 'termine' ? dateOpt(x.vuLe) : undefined,

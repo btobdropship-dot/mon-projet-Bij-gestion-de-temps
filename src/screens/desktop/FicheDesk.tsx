@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useStore } from '../../data/store';
-import { bijou as trouver, metauxDe, peutAjouter, peutModifier, peutRetirer, photosDe, pierresDe, pointagesDe } from '../../data/selectors';
+import { bijou as trouver, metauxDe, peutAjouter, peutModifier, peutRetirer, photosDe, pierresDe, pointagesDe, utilisateur } from '../../data/selectors';
 import { fmtCarats, fmtDuree, fmtJourCourt, fmtJourSemaine, fmtPoids, METAUX } from '../../lib/format';
 import { AjoutMetal, AjoutPhotos, AjoutPierre } from '../../components/Ajouts';
 import { FicheDocument, JournalFiche } from '../../components/Document';
@@ -10,6 +10,7 @@ import { ICorbeille, ICrayon, IPhoto } from '../../components/Icons';
 import { useAction } from '../../components/Toast';
 import { MenuFiche } from '../../components/Supprimer';
 import { HeuresDuJour } from '../../components/HeuresDuJour';
+import { Coresponsables } from '../../components/Coresponsables';
 
 export default function FicheDesk() {
   const { id = '' } = useParams();
@@ -21,12 +22,15 @@ export default function FicheDesk() {
   const fini = b.statut === 'termine';
   const auteur = peutModifier(b, moi);
   const ajout = peutAjouter(b, moi);
+  // Ses saisies, plus celles des autres responsables quand on gère la fiche.
+  const qui = (id: string) => (id === moi.id ? '' : `${utilisateur(base, id).prenom} · `);
   const mesSaisies = [
-    ...pointagesDe(base, b.id).filter((p) => p.utilisateurId === moi.id).map((p) => ({ t: 'pointages' as const, id: p.id, txt: `${fmtDuree(p.minutes)} · ${fmtJourSemaine(p.date)}${p.note ? ' · ' + p.note : ''}`, aj: p.utilisateurId })),
-    ...metauxDe(base, b.id).filter((m) => m.ajoutePar === moi.id).map((m) => ({ t: 'metaux' as const, id: m.id, txt: `${METAUX[m.type].label} · ${fmtPoids(m.poidsFinalGrammes)}`, aj: m.ajoutePar })),
-    ...pierresDe(base, b.id).filter((p) => p.ajoutePar === moi.id).map((p) => ({ t: 'pierres' as const, id: p.id, txt: `${p.type} · ${p.nombre} × ${fmtCarats(p.carats)}`, aj: p.ajoutePar })),
-    ...photosDe(base, b.id).filter((p) => p.ajoutePar === moi.id).map((p) => ({ t: 'photos' as const, id: p.id, txt: `Photo ${p.moment === 'avant' ? 'avant' : 'après'} · ${fmtJourCourt(p.creeLe)}`, aj: p.ajoutePar })),
+    ...pointagesDe(base, b.id).map((p) => ({ t: 'pointages' as const, id: p.id, txt: `${qui(p.utilisateurId)}${fmtDuree(p.minutes)} · ${fmtJourSemaine(p.date)}${p.note ? ' · ' + p.note : ''}`, aj: p.utilisateurId })),
+    ...metauxDe(base, b.id).map((m) => ({ t: 'metaux' as const, id: m.id, txt: `${qui(m.ajoutePar)}${METAUX[m.type].label} · ${fmtPoids(m.poidsFinalGrammes)}`, aj: m.ajoutePar })),
+    ...pierresDe(base, b.id).map((p) => ({ t: 'pierres' as const, id: p.id, txt: `${qui(p.ajoutePar)}${p.type} · ${p.nombre} × ${fmtCarats(p.carats)}`, aj: p.ajoutePar })),
+    ...photosDe(base, b.id).map((p) => ({ t: 'photos' as const, id: p.id, txt: `${qui(p.ajoutePar)}Photo ${p.moment === 'avant' ? 'avant' : 'après'} · ${fmtJourCourt(p.creeLe)}`, aj: p.ajoutePar })),
   ].filter((x) => peutRetirer(b, x.aj, moi));
+  const seulementMoi = mesSaisies.every((x) => x.aj === moi.id);
 
   return (
     <div style={{ maxWidth: 1280, width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -50,9 +54,10 @@ export default function FicheDesk() {
         <aside className="no-print" style={{ flex: '1 1 340px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
           {!fini && (
             <section className="oj-rise oj-d1" style={{ background: 'var(--papier)', border: '1px solid var(--filet-fort)', borderRadius: 24, padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <h2 className="h1" style={{ fontSize: 28 }}>{auteur ? 'Ma fiche' : 'Fiche d’un collègue'}</h2>
+              <h2 className="h1" style={{ fontSize: 28 }}>{b.auteurId === moi.id ? 'Ma fiche' : auteur ? 'Dans mes fiches' : 'Fiche d’un collègue'}</h2>
+              <Coresponsables b={b} />
               <p style={{ margin: 0, fontSize: 13, color: 'var(--gris)', lineHeight: 1.5 }}>
-                {auteur ? 'Ajoutez du temps, des poids, des pierres et des photos ; marquez-la terminée quand la pièce est finie.' : 'Vous pouvez ajouter vos heures, un poids, une pierre et des photos, et la marquer terminée. Rien de ce qu’un autre a saisi ne peut être modifié.'}
+                {auteur ? 'Ajoutez du temps, des poids, des pierres et des photos ; marquez-la terminée quand la pièce est finie.' : 'Vous pouvez ajouter vos heures, un poids, une pierre et des photos, et la marquer terminée. Pour la modifier, ajoutez-la à vos fiches avec « + Mes fiches ».'}
               </p>
               {ajout && (
                 <>
@@ -66,7 +71,7 @@ export default function FicheDesk() {
               )}
               {mesSaisies.length > 0 && (
                 <details>
-                  <summary style={{ fontSize: 13, fontWeight: 600, color: 'var(--bordeaux)', cursor: 'pointer', minHeight: 32 }}>Mes saisies ({mesSaisies.length})</summary>
+                  <summary style={{ fontSize: 13, fontWeight: 600, color: 'var(--bordeaux)', cursor: 'pointer', minHeight: 32 }}>{seulementMoi ? 'Mes saisies' : 'Saisies modifiables'} ({mesSaisies.length})</summary>
                   <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
                     {mesSaisies.map((x) => (
                       <li key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
@@ -78,7 +83,7 @@ export default function FicheDesk() {
                 </details>
               )}
               {(
-                <button className="btn btn-dark btn-lg" onClick={() => agir(() => terminer(b.id), 'Fiche terminée — visible par le patron')}>Marquer comme terminée</button>
+                <button className={`btn btn-lg ${auteur ? 'btn-primary' : 'btn-dark'}`} onClick={() => agir(() => terminer(b.id), 'Fiche terminée — visible par le patron')}>Marquer comme terminée</button>
               )}
             </section>
           )}

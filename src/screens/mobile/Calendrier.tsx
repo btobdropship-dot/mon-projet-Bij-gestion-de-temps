@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../../data/store';
-import { bijouxDuJour, photoPrincipale, utilisateur } from '../../data/selectors';
+import { bijouxDuJour, estResponsable, photoPrincipale, utilisateur } from '../../data/selectors';
 import { fmtDuree, fmtJourSemaine, fmtMois, isoJour, jourVersDate } from '../../lib/format';
 import { IRetour, ISuivant } from '../../components/Icons';
 import { Pastille, Vignette } from '../../components/JewelArt';
@@ -82,7 +82,7 @@ export default function Calendrier() {
               <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <span style={{ fontSize: 14, fontWeight: 600 }}>{b.nom}</span>
                 <span style={{ fontSize: 12, color: 'var(--gris)' }}>
-                  {b.client} · {b.statut === 'termine' ? 'terminé' : b.auteurId === moi.id ? 'ma fiche' : `fiche de ${utilisateur(base, b.auteurId).prenom}`}
+                  {b.client} · {b.statut === 'termine' ? 'terminé' : estResponsable(b, moi.id) ? 'ma fiche' : `fiche de ${utilisateur(base, b.auteurId).prenom}`}
                 </span>
               </span>
               {!qui && <span style={{ display: 'flex' }}>{[...new Set(base.pointages.filter((p) => p.date === sel && p.bijouId === b.id).map((p) => p.utilisateurId))].map((id) => <span key={id} style={{ marginLeft: -6 }}><Avatar u={utilisateur(base, id)} size={24} bord="var(--papier)" /></span>)}</span>}
