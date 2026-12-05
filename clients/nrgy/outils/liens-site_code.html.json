@@ -1,0 +1,11 @@
+{
+ "externes": [
+  "https://www.google.com/maps/dir/?api=1&destination=43+Rue+de+Gen%C3%A8ve%2C+01630+Saint-Genis-Pouilly&destination_place_id=ChIJSy8DyIlijEcRN0YGOIr6NiE"
+ ],
+ "todos": [
+  "confirm|[À CONFIRMER : en 2016, vous proposiez aussi un accès au code en ligne. Toujours d’actualité ?]",
+  "complete|[À COMPLÉTER : où et comment l’élève passe-t-il l’examen du code ?]",
+  "photo|[PHOTO À FOURNIR : la salle de code, rangée et éclairée]",
+  "confirm|[À CONFIRMER : Google, votre panneau de 2020 et les annuaires donnent des horaires différents. Lesquels sont les bons ? Et les horaires des leçons ?]"
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "externes": [
+  "https://www.google.com/maps/place/?q=place_id:ChIJSy8DyIlijEcRN0YGOIr6NiE",
+  "https://www.google.com/maps/dir/?api=1&destination=43+Rue+de+Gen%C3%A8ve%2C+01630+Saint-Genis-Pouilly&destination_place_id=ChIJSy8DyIlijEcRN0YGOIr6NiE",
+  "https://www.google.com/maps/dir/?api=1&destination=43+Rue+de+Gen%C3%A8ve%2C+01630+Saint-Genis-Pouilly&destination_place_id=ChIJSy8DyIlijEcRN0YGOIr6NiE"
+ ],
+ "todos": [
+  "photo|[PHOTO À FOURNIR : la voiture école, avec son décor de bulles]",
+  "complete|[À COMPLÉTER : boîte manuelle ou automatique ? conduite accompagnée ? forfaits ?]",
+  "photo|[PHOTO À FOURNIR : les motos école alignées devant l’agence]",
+  "complete|[À COMPLÉTER : quelles catégories : AM, A1, A2, A ? quels forfaits ?]",
+  "complete|[À COMPLÉTER : code en ligne ? passage de l’examen ?]",
+  "complete|[À COMPLÉTER : vos tarifs — les élèves comparent les prix en ligne]",
+  "complete|[À COMPLÉTER : contenu et prix]",
+  "complete|[À COMPLÉTER : contenu et prix]",
+  "complete|[À COMPLÉTER : contenu et prix]",
+  "confirm|[À CONFIRMER : Résidence du Lion]",
+  "photo|[PHOTO À FOURNIR : la façade avec l’enseigne, puis le chemin depuis le rond-point (2 à 3 photos)]",
+  "confirm|[À CONFIRMER : Google, votre panneau de 2020 et les annuaires donnent des horaires différents. Lesquels sont les bons ? Et les horaires des leçons ?]",
+  "complete|[À COMPLÉTER : adresse e-mail]",
+  "complete|[À COMPLÉTER : délai de réponse aux messages (ex. « sous 48 h »)]"
+ ]
+}

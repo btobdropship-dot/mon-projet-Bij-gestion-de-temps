@@ -1,0 +1,41 @@
+{
+ "externes": [
+  "https://permisdeconduire.ants.gouv.fr/"
+ ],
+ "todos": [
+  "photo|[PHOTO À FOURNIR : la voiture école, avec son décor de bulles]",
+  "complete|[À COMPLÉTER : boîte manuelle ou automatique ? conduite accompagnée ? forfaits ?]",
+  "photo|[PHOTO À FOURNIR : les motos école alignées devant l’agence]",
+  "complete|[À COMPLÉTER : quelles catégories : AM, A1, A2, A ? quels forfaits ?]",
+  "complete|[À COMPLÉTER : code en ligne ? passage de l’examen ?]",
+  "complete|[À COMPLÉTER : vos tarifs — les élèves comparent les prix en ligne]",
+  "complete|[À COMPLÉTER : contenu et prix]",
+  "complete|[À COMPLÉTER : contenu et prix]",
+  "complete|[À COMPLÉTER : contenu et prix]",
+  "photo|[PHOTO À FOURNIR : la façade avec l’enseigne, puis le chemin depuis le rond-point (2 à 3 photos)]",
+  "confirm|[À CONFIRMER : Google, votre panneau de 2020 et les annuaires donnent des horaires différents. Lesquels sont les bons ? Et les horaires des leçons ?]",
+  "complete|[À COMPLÉTER : adresse e-mail]",
+  "complete|[À COMPLÉTER : délai de réponse aux messages (ex. « sous 48 h »)]",
+  "confirm|[À CONFIRMER : en 2016, votre ancien site proposait la formation classique, la conduite accompagnée (AAC) et la formation remorque B96. Est-ce toujours le cas ?]",
+  "complete|[À COMPLÉTER : boîte manuelle, automatique, ou les deux ?]",
+  "complete|[À COMPLÉTER : forfaits voiture : nombre d’heures, prix, frais de dossier]",
+  "photo|[PHOTO À FOURNIR : un moniteur et un élève en leçon (accord écrit de l’élève)]",
+  "confirm|[À CONFIRMER : en 2016, votre ancien site annonçait les permis A, A2, A1 et AM (ex-BSR). Lesquels proposez-vous aujourd’hui ?]",
+  "complete|[À COMPLÉTER : où se trouve le plateau ? quelles motos ? prêt d’équipement (casque, gants) ?]",
+  "complete|[À COMPLÉTER : forfaits moto : heures de plateau et de circulation, prix]",
+  "photo|[PHOTO À FOURNIR : un élève moto sur le plateau, casqué et ganté, avec les plots]",
+  "photo|[PHOTO À FOURNIR : la remorque auto-moto-école avec les motos]",
+  "confirm|[À CONFIRMER : en 2016, vous proposiez aussi un accès au code en ligne. Toujours d’actualité ?]",
+  "complete|[À COMPLÉTER : où et comment l’élève passe-t-il l’examen du code ?]",
+  "photo|[PHOTO À FOURNIR : la salle de code, rangée et éclairée]",
+  "confirm|[À CONFIRMER : Google, votre panneau de 2020 et les annuaires donnent des horaires différents. Lesquels sont les bons ? Et les horaires des leçons ?]",
+  "complete|[À COMPLÉTER : liste des pièces demandées par l’école]",
+  "confirm|[À CONFIRMER : l’école fait-elle la démarche ANTS pour l’élève ?]",
+  "complete|[À COMPLÉTER : raison sociale et forme juridique]",
+  "complete|[À COMPLÉTER : SIRET]",
+  "complete|[À COMPLÉTER : n° d’agrément préfectoral]",
+  "complete|[À COMPLÉTER : nom et fonction]",
+  "complete|[À COMPLÉTER : hébergeur (Netlify prévu : nom, adresse, téléphone)]",
+  "complete|[À COMPLÉTER : politique de confidentialité pour la version en ligne (formulaire, durée de conservation)]"
+ ]
+}

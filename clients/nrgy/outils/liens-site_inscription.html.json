@@ -1,0 +1,10 @@
+{
+ "externes": [
+  "https://permisdeconduire.ants.gouv.fr/",
+  "https://www.google.com/maps/dir/?api=1&destination=43+Rue+de+Gen%C3%A8ve%2C+01630+Saint-Genis-Pouilly&destination_place_id=ChIJSy8DyIlijEcRN0YGOIr6NiE"
+ ],
+ "todos": [
+  "complete|[À COMPLÉTER : liste des pièces demandées par l’école]",
+  "confirm|[À CONFIRMER : l’école fait-elle la démarche ANTS pour l’élève ?]"
+ ]
+}

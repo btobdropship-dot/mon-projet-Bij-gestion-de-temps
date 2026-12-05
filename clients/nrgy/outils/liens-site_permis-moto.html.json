@@ -1,0 +1,12 @@
+{
+ "externes": [
+  "https://www.google.com/maps/dir/?api=1&destination=43+Rue+de+Gen%C3%A8ve%2C+01630+Saint-Genis-Pouilly&destination_place_id=ChIJSy8DyIlijEcRN0YGOIr6NiE"
+ ],
+ "todos": [
+  "confirm|[À CONFIRMER : en 2016, votre ancien site annonçait les permis A, A2, A1 et AM (ex-BSR). Lesquels proposez-vous aujourd’hui ?]",
+  "complete|[À COMPLÉTER : où se trouve le plateau ? quelles motos ? prêt d’équipement (casque, gants) ?]",
+  "complete|[À COMPLÉTER : forfaits moto : heures de plateau et de circulation, prix]",
+  "photo|[PHOTO À FOURNIR : un élève moto sur le plateau, casqué et ganté, avec les plots]",
+  "photo|[PHOTO À FOURNIR : la remorque auto-moto-école avec les motos]"
+ ]
+}

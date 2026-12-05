@@ -1,0 +1,24 @@
+{
+ "externes": [
+  "https://www.google.com/maps/place/?q=place_id:ChIJSy8DyIlijEcRN0YGOIr6NiE",
+  "https://www.google.com/maps/dir/?api=1&destination=43+Rue+de+Gen%C3%A8ve%2C+01630+Saint-Genis-Pouilly&destination_place_id=ChIJSy8DyIlijEcRN0YGOIr6NiE",
+  "https://www.google.com/maps/dir/?api=1&destination=43+Rue+de+Gen%C3%A8ve%2C+01630+Saint-Genis-Pouilly&destination_place_id=ChIJSy8DyIlijEcRN0YGOIr6NiE"
+ ],
+ "todos": [
+  "trad|[TRADUCTION À VALIDER : English translation of the French site, to be checked by the school]",
+  "photo|[PHOTO À FOURNIR : the school car with its bubble livery]",
+  "complete|[À COMPLÉTER : manual or automatic? accompanied driving? packages?]",
+  "photo|[PHOTO À FOURNIR : the school motorbikes lined up outside]",
+  "complete|[À COMPLÉTER : which categories: AM, A1, A2, A? which packages?]",
+  "complete|[À COMPLÉTER : online theory course? where is the exam taken?]",
+  "complete|[À COMPLÉTER : your prices — students compare prices online]",
+  "complete|[À COMPLÉTER : content and price]",
+  "complete|[À COMPLÉTER : content and price]",
+  "complete|[À COMPLÉTER : content and price]",
+  "confirm|[À CONFIRMER : Résidence du Lion]",
+  "photo|[PHOTO À FOURNIR : the shopfront with the sign, then the way from the roundabout (2–3 photos)]",
+  "confirm|[À CONFIRMER : Google, your 2020 sign and directories show different hours. Which are right? And lesson hours?]",
+  "complete|[À COMPLÉTER : email address]",
+  "complete|[À COMPLÉTER : how quickly you answer messages (e.g. “within 48 h”)]"
+ ]
+}

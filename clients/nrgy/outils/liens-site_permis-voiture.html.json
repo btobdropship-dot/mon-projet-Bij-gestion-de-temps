@@ -1,0 +1,11 @@
+{
+ "externes": [
+  "https://www.google.com/maps/dir/?api=1&destination=43+Rue+de+Gen%C3%A8ve%2C+01630+Saint-Genis-Pouilly&destination_place_id=ChIJSy8DyIlijEcRN0YGOIr6NiE"
+ ],
+ "todos": [
+  "confirm|[À CONFIRMER : en 2016, votre ancien site proposait la formation classique, la conduite accompagnée (AAC) et la formation remorque B96. Est-ce toujours le cas ?]",
+  "complete|[À COMPLÉTER : boîte manuelle, automatique, ou les deux ?]",
+  "complete|[À COMPLÉTER : forfaits voiture : nombre d’heures, prix, frais de dossier]",
+  "photo|[PHOTO À FOURNIR : un moniteur et un élève en leçon (accord écrit de l’élève)]"
+ ]
+}

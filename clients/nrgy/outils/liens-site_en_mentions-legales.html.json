@@ -1,0 +1,14 @@
+{
+ "externes": [
+  "https://www.google.com/maps/dir/?api=1&destination=43+Rue+de+Gen%C3%A8ve%2C+01630+Saint-Genis-Pouilly&destination_place_id=ChIJSy8DyIlijEcRN0YGOIr6NiE"
+ ],
+ "todos": [
+  "trad|[TRADUCTION À VALIDER : English translation of the French site, to be checked by the school]",
+  "complete|[À COMPLÉTER : company name and legal form]",
+  "confirm|[À CONFIRMER : SIRET 808 009 807 00013 (from the vroomvroom directory)]",
+  "confirm|[À CONFIRMER : prefectoral approval no. E1400100200 (from the vroomvroom directory)]",
+  "complete|[À COMPLÉTER : name and role]",
+  "complete|[À COMPLÉTER : host (Netlify planned: name, address, phone)]",
+  "complete|[À COMPLÉTER : privacy policy for the live version (form, retention period)]"
+ ]
+}

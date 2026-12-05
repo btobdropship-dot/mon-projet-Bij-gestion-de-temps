@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Mot pour N’RGY</title>
+<style>
+@font-face { font-family: "Nunito"; src: url("site/fonts/nunito.woff2") format("woff2"); font-weight: 200 1000; }
+@font-face { font-family: "Inter"; src: url("site/fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+@page { size: A6 landscape; margin: 0; }
+body { margin: 0; background: #eef2f5; font: 11pt/1.45 "Inter", system-ui, sans-serif; color: #24303C; }
+.carte { width: 148mm; height: 105mm; margin: 10mm auto; background: #fff; display: grid; grid-template-columns: 1fr 38mm; gap: 6mm; padding: 9mm 9mm 8mm; box-sizing: border-box; position: relative; overflow: hidden; }
+.carte::before { content: ""; position: absolute; right: -14mm; top: -14mm; width: 34mm; height: 34mm; border-radius: 50%; background: #1272C6; }
+.carte::after { content: ""; position: absolute; right: 14mm; top: -6mm; width: 13mm; height: 13mm; border-radius: 50%; background: #8CC63F; }
+p { margin: 0 0 2.2mm; }
+.sign { margin-top: 4mm; font-family: "Nunito", sans-serif; font-weight: 800; }
+.qr { align-self: end; text-align: center; font-size: 8pt; color: #55606B; position: relative; z-index: 1; }
+.qr img, .qr .vide { width: 36mm; height: 36mm; display: block; margin: 0 auto 2mm; }
+.qr .vide { border: 1.5px dashed #9DB3C8; border-radius: 3mm; display: grid; place-items: center; font-size: 7.5pt; padding: 2mm; box-sizing: border-box; }
+@media print { body { background: #fff; } .carte { margin: 0; } }
+</style>
+</head>
+<body>
+<div class="carte">
+  <div>
+    <p>Bonjour,</p>
+    <p>Votre auto-moto-école a 113 avis Google, mais pas encore de site.</p>
+    <p>Vos élèves ne trouvent en ligne ni vos formations, ni vos forfaits, ni des horaires à jour.</p>
+    <p>J’ai préparé une maquette à vos couleurs, avec vos bulles : scannez le QR code pour la voir.</p>
+    <p>Il reste à la compléter ensemble, sans engagement.</p>
+    <p class="sign">[Prénom] — [téléphone], du coin.</p>
+  </div>
+  <div class="qr">
+    <img src="qr-maquette.svg" alt="QR code vers la maquette du site" onerror="this.outerHTML='&lt;div class=&quot;vide&quot;&gt;QR à créer : python3 outils/qr.py https://…&lt;/div&gt;'">
+    La maquette de votre site
+  </div>
+</div>
+</body>
+</html>

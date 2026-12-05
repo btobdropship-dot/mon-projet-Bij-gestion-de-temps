@@ -1,0 +1,13 @@
+{
+ "externes": [
+  "https://www.google.com/maps/dir/?api=1&destination=43+Rue+de+Gen%C3%A8ve%2C+01630+Saint-Genis-Pouilly&destination_place_id=ChIJSy8DyIlijEcRN0YGOIr6NiE"
+ ],
+ "todos": [
+  "complete|[À COMPLÉTER : raison sociale et forme juridique]",
+  "confirm|[À CONFIRMER : SIRET 808 009 807 00013 (relevé sur l’annuaire vroomvroom)]",
+  "confirm|[À CONFIRMER : n° d’agrément préfectoral E1400100200 (relevé sur l’annuaire vroomvroom)]",
+  "complete|[À COMPLÉTER : nom et fonction]",
+  "complete|[À COMPLÉTER : hébergeur (Netlify prévu : nom, adresse, téléphone)]",
+  "complete|[À COMPLÉTER : politique de confidentialité pour la version en ligne (formulaire, durée de conservation)]"
+ ]
+}

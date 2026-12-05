@@ -1,0 +1,12 @@
+{
+ "externes": [
+  "https://www.google.com/maps/dir/?api=1&destination=43+Rue+de+Gen%C3%A8ve%2C+01630+Saint-Genis-Pouilly&destination_place_id=ChIJSy8DyIlijEcRN0YGOIr6NiE"
+ ],
+ "todos": [
+  "trad|[TRADUCTION À VALIDER : English translation of the French site, to be checked by the school]",
+  "confirm|[À CONFIRMER : in 2016 you also offered online theory access. Still the case?]",
+  "complete|[À COMPLÉTER : where and how do students take the theory exam?]",
+  "photo|[PHOTO À FOURNIR : the theory room, tidy and well lit]",
+  "confirm|[À CONFIRMER : Google, your 2020 sign and directories show different hours. Which are right? And lesson hours?]"
+ ]
+}

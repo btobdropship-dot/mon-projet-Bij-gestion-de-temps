@@ -1,0 +1,13 @@
+{
+ "externes": [
+  "https://www.google.com/maps/dir/?api=1&destination=43+Rue+de+Gen%C3%A8ve%2C+01630+Saint-Genis-Pouilly&destination_place_id=ChIJSy8DyIlijEcRN0YGOIr6NiE"
+ ],
+ "todos": [
+  "trad|[TRADUCTION À VALIDER : English translation of the French site, to be checked by the school]",
+  "confirm|[À CONFIRMER : in 2016 your former website listed the A, A2, A1 and AM licences. Which ones do you offer today?]",
+  "complete|[À COMPLÉTER : where is the training track? which bikes? is gear (helmet, gloves) lent?]",
+  "complete|[À COMPLÉTER : motorbike packages: track and road hours, price]",
+  "photo|[PHOTO À FOURNIR : a motorbike student on the track, with helmet, gloves and cones]",
+  "photo|[PHOTO À FOURNIR : the school trailer with the bikes]"
+ ]
+}

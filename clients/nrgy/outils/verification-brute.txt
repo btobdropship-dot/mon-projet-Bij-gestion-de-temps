@@ -1,0 +1,350 @@
+OK    site/index.html @390 pas de défilement horizontal
+OK    site/index.html @390 aucune erreur JS 
+OK    site/index.html @390 barre collante visible
+OK    site/index.html @390 menu mobile s'ouvre (Entrée) et se ferme (Échap)
+OK    site/index.html @390 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/index.html @1440 pas de défilement horizontal
+OK    site/index.html @1440 aucune erreur JS 
+OK    site/index.html @1440 barre collante masquée
+OK    site/index.html @1440 4 liens tel:, tous = tel:+33450402984
+OK    site/index.html @1440 un seul h1 (1)
+OK    site/index.html @1440 noindex
+OK    site/index.html @1440 mention « Maquette de démonstration – non officielle »
+OK    site/index.html @1440 aucune icône / lien de réseau social
+OK    site/index.html @1440 aucune image <img> (donc aucune photo Google ni Unsplash)
+OK    site/index.html @1440 title + meta description
+OK    site/index.html @1440 JSON-LD DrivingSchool valide (sans note ni horaires)
+OK    site/index.html @1440 ancre #contenu existe
+OK    site/index.html @1440 lien interne index.html
+OK    site/index.html @1440 lien interne permis-voiture.html
+OK    site/index.html @1440 lien interne permis-moto.html
+OK    site/index.html @1440 lien interne code.html
+OK    site/index.html @1440 lien interne inscription.html
+OK    site/index.html @1440 lien interne index.html#acces
+OK    site/index.html @1440 lien interne index.html#contact
+OK    site/index.html @1440 lien interne en/index.html
+OK    site/index.html @1440 lien interne mentions-legales.html
+OK    site/index.html @1440 formulaire vide : 4 messages d'erreur, rien envoyé
+OK    site/index.html @1440 e-mail invalide refusé
+OK    site/index.html @1440 formulaire valide : « Maquette de démonstration : formulaire non envoyé. », pas de navigation
+OK    site/index.html @1440 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/permis-voiture.html @390 pas de défilement horizontal
+OK    site/permis-voiture.html @390 aucune erreur JS 
+OK    site/permis-voiture.html @390 barre collante visible
+OK    site/permis-voiture.html @390 menu mobile s'ouvre (Entrée) et se ferme (Échap)
+OK    site/permis-voiture.html @390 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/permis-voiture.html @1440 pas de défilement horizontal
+OK    site/permis-voiture.html @1440 aucune erreur JS 
+OK    site/permis-voiture.html @1440 barre collante masquée
+OK    site/permis-voiture.html @1440 4 liens tel:, tous = tel:+33450402984
+OK    site/permis-voiture.html @1440 un seul h1 (1)
+OK    site/permis-voiture.html @1440 noindex
+OK    site/permis-voiture.html @1440 mention « Maquette de démonstration – non officielle »
+OK    site/permis-voiture.html @1440 aucune icône / lien de réseau social
+OK    site/permis-voiture.html @1440 aucune image <img> (donc aucune photo Google ni Unsplash)
+OK    site/permis-voiture.html @1440 title + meta description
+OK    site/permis-voiture.html @1440 ancre #contenu existe
+OK    site/permis-voiture.html @1440 lien interne index.html
+OK    site/permis-voiture.html @1440 lien interne permis-voiture.html
+OK    site/permis-voiture.html @1440 lien interne permis-moto.html
+OK    site/permis-voiture.html @1440 lien interne code.html
+OK    site/permis-voiture.html @1440 lien interne inscription.html
+OK    site/permis-voiture.html @1440 lien interne index.html#acces
+OK    site/permis-voiture.html @1440 lien interne index.html#contact
+OK    site/permis-voiture.html @1440 lien interne en/permis-voiture.html
+OK    site/permis-voiture.html @1440 lien interne mentions-legales.html
+OK    site/permis-voiture.html @1440 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/permis-moto.html @390 pas de défilement horizontal
+OK    site/permis-moto.html @390 aucune erreur JS 
+OK    site/permis-moto.html @390 barre collante visible
+OK    site/permis-moto.html @390 menu mobile s'ouvre (Entrée) et se ferme (Échap)
+OK    site/permis-moto.html @390 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/permis-moto.html @1440 pas de défilement horizontal
+OK    site/permis-moto.html @1440 aucune erreur JS 
+OK    site/permis-moto.html @1440 barre collante masquée
+OK    site/permis-moto.html @1440 4 liens tel:, tous = tel:+33450402984
+OK    site/permis-moto.html @1440 un seul h1 (1)
+OK    site/permis-moto.html @1440 noindex
+OK    site/permis-moto.html @1440 mention « Maquette de démonstration – non officielle »
+OK    site/permis-moto.html @1440 aucune icône / lien de réseau social
+OK    site/permis-moto.html @1440 aucune image <img> (donc aucune photo Google ni Unsplash)
+OK    site/permis-moto.html @1440 title + meta description
+OK    site/permis-moto.html @1440 ancre #contenu existe
+OK    site/permis-moto.html @1440 lien interne index.html
+OK    site/permis-moto.html @1440 lien interne permis-voiture.html
+OK    site/permis-moto.html @1440 lien interne permis-moto.html
+OK    site/permis-moto.html @1440 lien interne code.html
+OK    site/permis-moto.html @1440 lien interne inscription.html
+OK    site/permis-moto.html @1440 lien interne index.html#acces
+OK    site/permis-moto.html @1440 lien interne index.html#contact
+OK    site/permis-moto.html @1440 lien interne en/permis-moto.html
+OK    site/permis-moto.html @1440 lien interne mentions-legales.html
+OK    site/permis-moto.html @1440 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/code.html @390 pas de défilement horizontal
+OK    site/code.html @390 aucune erreur JS 
+OK    site/code.html @390 barre collante visible
+OK    site/code.html @390 menu mobile s'ouvre (Entrée) et se ferme (Échap)
+OK    site/code.html @390 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/code.html @1440 pas de défilement horizontal
+OK    site/code.html @1440 aucune erreur JS 
+OK    site/code.html @1440 barre collante masquée
+OK    site/code.html @1440 4 liens tel:, tous = tel:+33450402984
+OK    site/code.html @1440 un seul h1 (1)
+OK    site/code.html @1440 noindex
+OK    site/code.html @1440 mention « Maquette de démonstration – non officielle »
+OK    site/code.html @1440 aucune icône / lien de réseau social
+OK    site/code.html @1440 aucune image <img> (donc aucune photo Google ni Unsplash)
+OK    site/code.html @1440 title + meta description
+OK    site/code.html @1440 ancre #contenu existe
+OK    site/code.html @1440 lien interne index.html
+OK    site/code.html @1440 lien interne permis-voiture.html
+OK    site/code.html @1440 lien interne permis-moto.html
+OK    site/code.html @1440 lien interne code.html
+OK    site/code.html @1440 lien interne inscription.html
+OK    site/code.html @1440 lien interne index.html#acces
+OK    site/code.html @1440 lien interne index.html#contact
+OK    site/code.html @1440 lien interne en/code.html
+OK    site/code.html @1440 lien interne mentions-legales.html
+OK    site/code.html @1440 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/inscription.html @390 pas de défilement horizontal
+OK    site/inscription.html @390 aucune erreur JS 
+OK    site/inscription.html @390 barre collante visible
+OK    site/inscription.html @390 menu mobile s'ouvre (Entrée) et se ferme (Échap)
+OK    site/inscription.html @390 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/inscription.html @1440 pas de défilement horizontal
+OK    site/inscription.html @1440 aucune erreur JS 
+OK    site/inscription.html @1440 barre collante masquée
+OK    site/inscription.html @1440 3 liens tel:, tous = tel:+33450402984
+OK    site/inscription.html @1440 un seul h1 (1)
+OK    site/inscription.html @1440 noindex
+OK    site/inscription.html @1440 mention « Maquette de démonstration – non officielle »
+OK    site/inscription.html @1440 aucune icône / lien de réseau social
+OK    site/inscription.html @1440 aucune image <img> (donc aucune photo Google ni Unsplash)
+OK    site/inscription.html @1440 title + meta description
+OK    site/inscription.html @1440 ancre #contenu existe
+OK    site/inscription.html @1440 lien interne index.html
+OK    site/inscription.html @1440 lien interne permis-voiture.html
+OK    site/inscription.html @1440 lien interne permis-moto.html
+OK    site/inscription.html @1440 lien interne code.html
+OK    site/inscription.html @1440 lien interne inscription.html
+OK    site/inscription.html @1440 lien interne index.html#acces
+OK    site/inscription.html @1440 lien interne index.html#contact
+OK    site/inscription.html @1440 lien interne en/inscription.html
+OK    site/inscription.html @1440 lien interne mentions-legales.html
+OK    site/inscription.html @1440 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/mentions-legales.html @390 pas de défilement horizontal
+OK    site/mentions-legales.html @390 aucune erreur JS 
+OK    site/mentions-legales.html @390 barre collante visible
+OK    site/mentions-legales.html @390 menu mobile s'ouvre (Entrée) et se ferme (Échap)
+OK    site/mentions-legales.html @390 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/mentions-legales.html @1440 pas de défilement horizontal
+OK    site/mentions-legales.html @1440 aucune erreur JS 
+OK    site/mentions-legales.html @1440 barre collante masquée
+OK    site/mentions-legales.html @1440 2 liens tel:, tous = tel:+33450402984
+OK    site/mentions-legales.html @1440 un seul h1 (1)
+OK    site/mentions-legales.html @1440 noindex
+OK    site/mentions-legales.html @1440 mention « Maquette de démonstration – non officielle »
+OK    site/mentions-legales.html @1440 aucune icône / lien de réseau social
+OK    site/mentions-legales.html @1440 aucune image <img> (donc aucune photo Google ni Unsplash)
+OK    site/mentions-legales.html @1440 title + meta description
+OK    site/mentions-legales.html @1440 ancre #contenu existe
+OK    site/mentions-legales.html @1440 lien interne index.html
+OK    site/mentions-legales.html @1440 lien interne permis-voiture.html
+OK    site/mentions-legales.html @1440 lien interne permis-moto.html
+OK    site/mentions-legales.html @1440 lien interne code.html
+OK    site/mentions-legales.html @1440 lien interne inscription.html
+OK    site/mentions-legales.html @1440 lien interne index.html#acces
+OK    site/mentions-legales.html @1440 lien interne index.html#contact
+OK    site/mentions-legales.html @1440 lien interne en/mentions-legales.html
+OK    site/mentions-legales.html @1440 lien interne mentions-legales.html
+OK    site/mentions-legales.html @1440 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/en/index.html @390 pas de défilement horizontal
+OK    site/en/index.html @390 aucune erreur JS 
+OK    site/en/index.html @390 barre collante visible
+OK    site/en/index.html @390 menu mobile s'ouvre (Entrée) et se ferme (Échap)
+OK    site/en/index.html @390 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/en/index.html @1440 pas de défilement horizontal
+OK    site/en/index.html @1440 aucune erreur JS 
+OK    site/en/index.html @1440 barre collante masquée
+OK    site/en/index.html @1440 4 liens tel:, tous = tel:+33450402984
+OK    site/en/index.html @1440 un seul h1 (1)
+OK    site/en/index.html @1440 noindex
+OK    site/en/index.html @1440 mention « Maquette de démonstration – non officielle »
+OK    site/en/index.html @1440 aucune icône / lien de réseau social
+OK    site/en/index.html @1440 aucune image <img> (donc aucune photo Google ni Unsplash)
+OK    site/en/index.html @1440 title + meta description
+OK    site/en/index.html @1440 JSON-LD DrivingSchool valide (sans note ni horaires)
+OK    site/en/index.html @1440 ancre #contenu existe
+OK    site/en/index.html @1440 lien interne index.html
+OK    site/en/index.html @1440 lien interne permis-voiture.html
+OK    site/en/index.html @1440 lien interne permis-moto.html
+OK    site/en/index.html @1440 lien interne code.html
+OK    site/en/index.html @1440 lien interne inscription.html
+OK    site/en/index.html @1440 lien interne index.html#acces
+OK    site/en/index.html @1440 lien interne index.html#contact
+OK    site/en/index.html @1440 lien interne ../index.html
+OK    site/en/index.html @1440 lien interne mentions-legales.html
+OK    site/en/index.html @1440 formulaire vide : 4 messages d'erreur, rien envoyé
+OK    site/en/index.html @1440 e-mail invalide refusé
+OK    site/en/index.html @1440 formulaire valide : « Demo mock-up: form not sent. », pas de navigation
+OK    site/en/index.html @1440 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/en/permis-voiture.html @390 pas de défilement horizontal
+OK    site/en/permis-voiture.html @390 aucune erreur JS 
+OK    site/en/permis-voiture.html @390 barre collante visible
+OK    site/en/permis-voiture.html @390 menu mobile s'ouvre (Entrée) et se ferme (Échap)
+OK    site/en/permis-voiture.html @390 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/en/permis-voiture.html @1440 pas de défilement horizontal
+OK    site/en/permis-voiture.html @1440 aucune erreur JS 
+OK    site/en/permis-voiture.html @1440 barre collante masquée
+OK    site/en/permis-voiture.html @1440 4 liens tel:, tous = tel:+33450402984
+OK    site/en/permis-voiture.html @1440 un seul h1 (1)
+OK    site/en/permis-voiture.html @1440 noindex
+OK    site/en/permis-voiture.html @1440 mention « Maquette de démonstration – non officielle »
+OK    site/en/permis-voiture.html @1440 aucune icône / lien de réseau social
+OK    site/en/permis-voiture.html @1440 aucune image <img> (donc aucune photo Google ni Unsplash)
+OK    site/en/permis-voiture.html @1440 title + meta description
+OK    site/en/permis-voiture.html @1440 ancre #contenu existe
+OK    site/en/permis-voiture.html @1440 lien interne index.html
+OK    site/en/permis-voiture.html @1440 lien interne permis-voiture.html
+OK    site/en/permis-voiture.html @1440 lien interne permis-moto.html
+OK    site/en/permis-voiture.html @1440 lien interne code.html
+OK    site/en/permis-voiture.html @1440 lien interne inscription.html
+OK    site/en/permis-voiture.html @1440 lien interne index.html#acces
+OK    site/en/permis-voiture.html @1440 lien interne index.html#contact
+OK    site/en/permis-voiture.html @1440 lien interne ../permis-voiture.html
+OK    site/en/permis-voiture.html @1440 lien interne mentions-legales.html
+OK    site/en/permis-voiture.html @1440 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/en/permis-moto.html @390 pas de défilement horizontal
+OK    site/en/permis-moto.html @390 aucune erreur JS 
+OK    site/en/permis-moto.html @390 barre collante visible
+OK    site/en/permis-moto.html @390 menu mobile s'ouvre (Entrée) et se ferme (Échap)
+OK    site/en/permis-moto.html @390 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/en/permis-moto.html @1440 pas de défilement horizontal
+OK    site/en/permis-moto.html @1440 aucune erreur JS 
+OK    site/en/permis-moto.html @1440 barre collante masquée
+OK    site/en/permis-moto.html @1440 4 liens tel:, tous = tel:+33450402984
+OK    site/en/permis-moto.html @1440 un seul h1 (1)
+OK    site/en/permis-moto.html @1440 noindex
+OK    site/en/permis-moto.html @1440 mention « Maquette de démonstration – non officielle »
+OK    site/en/permis-moto.html @1440 aucune icône / lien de réseau social
+OK    site/en/permis-moto.html @1440 aucune image <img> (donc aucune photo Google ni Unsplash)
+OK    site/en/permis-moto.html @1440 title + meta description
+OK    site/en/permis-moto.html @1440 ancre #contenu existe
+OK    site/en/permis-moto.html @1440 lien interne index.html
+OK    site/en/permis-moto.html @1440 lien interne permis-voiture.html
+OK    site/en/permis-moto.html @1440 lien interne permis-moto.html
+OK    site/en/permis-moto.html @1440 lien interne code.html
+OK    site/en/permis-moto.html @1440 lien interne inscription.html
+OK    site/en/permis-moto.html @1440 lien interne index.html#acces
+OK    site/en/permis-moto.html @1440 lien interne index.html#contact
+OK    site/en/permis-moto.html @1440 lien interne ../permis-moto.html
+OK    site/en/permis-moto.html @1440 lien interne mentions-legales.html
+OK    site/en/permis-moto.html @1440 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/en/code.html @390 pas de défilement horizontal
+OK    site/en/code.html @390 aucune erreur JS 
+OK    site/en/code.html @390 barre collante visible
+OK    site/en/code.html @390 menu mobile s'ouvre (Entrée) et se ferme (Échap)
+OK    site/en/code.html @390 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/en/code.html @1440 pas de défilement horizontal
+OK    site/en/code.html @1440 aucune erreur JS 
+OK    site/en/code.html @1440 barre collante masquée
+OK    site/en/code.html @1440 4 liens tel:, tous = tel:+33450402984
+OK    site/en/code.html @1440 un seul h1 (1)
+OK    site/en/code.html @1440 noindex
+OK    site/en/code.html @1440 mention « Maquette de démonstration – non officielle »
+OK    site/en/code.html @1440 aucune icône / lien de réseau social
+OK    site/en/code.html @1440 aucune image <img> (donc aucune photo Google ni Unsplash)
+OK    site/en/code.html @1440 title + meta description
+OK    site/en/code.html @1440 ancre #contenu existe
+OK    site/en/code.html @1440 lien interne index.html
+OK    site/en/code.html @1440 lien interne permis-voiture.html
+OK    site/en/code.html @1440 lien interne permis-moto.html
+OK    site/en/code.html @1440 lien interne code.html
+OK    site/en/code.html @1440 lien interne inscription.html
+OK    site/en/code.html @1440 lien interne index.html#acces
+OK    site/en/code.html @1440 lien interne index.html#contact
+OK    site/en/code.html @1440 lien interne ../code.html
+OK    site/en/code.html @1440 lien interne mentions-legales.html
+OK    site/en/code.html @1440 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/en/inscription.html @390 pas de défilement horizontal
+OK    site/en/inscription.html @390 aucune erreur JS 
+OK    site/en/inscription.html @390 barre collante visible
+OK    site/en/inscription.html @390 menu mobile s'ouvre (Entrée) et se ferme (Échap)
+OK    site/en/inscription.html @390 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/en/inscription.html @1440 pas de défilement horizontal
+OK    site/en/inscription.html @1440 aucune erreur JS 
+OK    site/en/inscription.html @1440 barre collante masquée
+OK    site/en/inscription.html @1440 3 liens tel:, tous = tel:+33450402984
+OK    site/en/inscription.html @1440 un seul h1 (1)
+OK    site/en/inscription.html @1440 noindex
+OK    site/en/inscription.html @1440 mention « Maquette de démonstration – non officielle »
+OK    site/en/inscription.html @1440 aucune icône / lien de réseau social
+OK    site/en/inscription.html @1440 aucune image <img> (donc aucune photo Google ni Unsplash)
+OK    site/en/inscription.html @1440 title + meta description
+OK    site/en/inscription.html @1440 ancre #contenu existe
+OK    site/en/inscription.html @1440 lien interne index.html
+OK    site/en/inscription.html @1440 lien interne permis-voiture.html
+OK    site/en/inscription.html @1440 lien interne permis-moto.html
+OK    site/en/inscription.html @1440 lien interne code.html
+OK    site/en/inscription.html @1440 lien interne inscription.html
+OK    site/en/inscription.html @1440 lien interne index.html#acces
+OK    site/en/inscription.html @1440 lien interne index.html#contact
+OK    site/en/inscription.html @1440 lien interne ../inscription.html
+OK    site/en/inscription.html @1440 lien interne mentions-legales.html
+OK    site/en/inscription.html @1440 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/en/mentions-legales.html @390 pas de défilement horizontal
+OK    site/en/mentions-legales.html @390 aucune erreur JS 
+OK    site/en/mentions-legales.html @390 barre collante visible
+OK    site/en/mentions-legales.html @390 menu mobile s'ouvre (Entrée) et se ferme (Échap)
+OK    site/en/mentions-legales.html @390 aucune requête réseau externe au chargement ni au formulaire 
+OK    site/en/mentions-legales.html @1440 pas de défilement horizontal
+OK    site/en/mentions-legales.html @1440 aucune erreur JS 
+OK    site/en/mentions-legales.html @1440 barre collante masquée
+OK    site/en/mentions-legales.html @1440 2 liens tel:, tous = tel:+33450402984
+OK    site/en/mentions-legales.html @1440 un seul h1 (1)
+OK    site/en/mentions-legales.html @1440 noindex
+OK    site/en/mentions-legales.html @1440 mention « Maquette de démonstration – non officielle »
+OK    site/en/mentions-legales.html @1440 aucune icône / lien de réseau social
+OK    site/en/mentions-legales.html @1440 aucune image <img> (donc aucune photo Google ni Unsplash)
+OK    site/en/mentions-legales.html @1440 title + meta description
+OK    site/en/mentions-legales.html @1440 ancre #contenu existe
+OK    site/en/mentions-legales.html @1440 lien interne index.html
+OK    site/en/mentions-legales.html @1440 lien interne permis-voiture.html
+OK    site/en/mentions-legales.html @1440 lien interne permis-moto.html
+OK    site/en/mentions-legales.html @1440 lien interne code.html
+OK    site/en/mentions-legales.html @1440 lien interne inscription.html
+OK    site/en/mentions-legales.html @1440 lien interne index.html#acces
+OK    site/en/mentions-legales.html @1440 lien interne index.html#contact
+OK    site/en/mentions-legales.html @1440 lien interne ../mentions-legales.html
+OK    site/en/mentions-legales.html @1440 lien interne mentions-legales.html
+OK    site/en/mentions-legales.html @1440 aucune requête réseau externe au chargement ni au formulaire 
+OK    apercu-anonyme/index.html @390 pas de défilement horizontal
+OK    apercu-anonyme/index.html @390 aucune erreur JS 
+OK    apercu-anonyme/index.html @390 barre collante visible
+OK    apercu-anonyme/index.html @390 menu mobile s'ouvre (Entrée) et se ferme (Échap)
+OK    apercu-anonyme/index.html @390 aucune requête réseau externe au chargement ni au formulaire 
+OK    apercu-anonyme/index.html @1440 pas de défilement horizontal
+OK    apercu-anonyme/index.html @1440 aucune erreur JS 
+OK    apercu-anonyme/index.html @1440 barre collante masquée
+OK    apercu-anonyme/index.html @1440 aucun lien tel: dans l'aperçu
+OK    apercu-anonyme/index.html @1440 un seul h1 (1)
+OK    apercu-anonyme/index.html @1440 noindex
+OK    apercu-anonyme/index.html @1440 mention « Maquette de démonstration – non officielle »
+OK    apercu-anonyme/index.html @1440 aucune icône / lien de réseau social
+OK    apercu-anonyme/index.html @1440 aucune image <img> (donc aucune photo Google ni Unsplash)
+OK    apercu-anonyme/index.html @1440 title + meta description
+OK    apercu-anonyme/index.html @1440 JSON-LD DrivingSchool valide (sans note ni horaires)
+OK    apercu-anonyme/index.html @1440 ancre #contenu existe
+OK    apercu-anonyme/index.html @1440 ancre #accueil existe
+OK    apercu-anonyme/index.html @1440 ancre #voiture existe
+OK    apercu-anonyme/index.html @1440 ancre #moto existe
+OK    apercu-anonyme/index.html @1440 ancre #code existe
+OK    apercu-anonyme/index.html @1440 ancre #inscription existe
+OK    apercu-anonyme/index.html @1440 ancre #acces existe
+OK    apercu-anonyme/index.html @1440 ancre #contact existe
+OK    apercu-anonyme/index.html @1440 ancre #mentions existe
+OK    apercu-anonyme/index.html @1440 lien #demo seulement dans l'aperçu
+OK    apercu-anonyme/index.html @1440 formulaire vide : 4 messages d'erreur, rien envoyé
+OK    apercu-anonyme/index.html @1440 e-mail invalide refusé
+OK    apercu-anonyme/index.html @1440 formulaire valide : « Maquette de démonstration : formulaire non envoyé. », pas de navigation
+OK    apercu-anonyme/index.html @1440 aucune requête réseau externe au chargement ni au formulaire 
